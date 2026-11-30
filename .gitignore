@@ -1,0 +1,14 @@
+# Chat workspace: release archives and screenshots are shared separately, not versioned
+files/
+shots/
+
+# Dependencies and build output (rebuilt with npm ci / npm run build)
+node_modules/
+dist/
+
+# Local secrets and noise
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store

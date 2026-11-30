@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+
+    <title>AgriNova — Grow Smart, Farm Better</title>
+    <meta
+      name="description"
+      content="AgriNova connects Pakistani farmers, buyers, storage and transport providers with crop advice, harvest records, a live marketplace and verified logistics — with no commission on inquiries."
+    />
+    <meta name="theme-color" content="#123D2A" />
+    <meta name="color-scheme" content="light" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://agrinova.pk/" />
+
+    <!-- Icons and installable app -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+
+    <!-- Self-hosted fonts: preloaded, swap, no third-party request -->
+    <link rel="preload" href="/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin />
+
+    <!-- Social cards -->
+    <meta property="og:site_name" content="AgriNova" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_PK" />
+    <meta property="og:title" content="AgriNova — Grow Smart, Farm Better" />
+    <meta
+      property="og:description"
+      content="Crop advice, harvest records, a live marketplace, and verified storage and transport for Pakistani farmers."
+    />
+    <meta property="og:url" content="https://agrinova.pk/" />
+    <meta property="og:image" content="https://agrinova.pk/og-default.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Rice fields in Punjab at sunrise" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="AgriNova — Grow Smart, Farm Better" />
+    <meta
+      name="twitter:description"
+      content="Crop advice, harvest records, a live marketplace, and verified storage and transport for Pakistani farmers."
+    />
+    <meta name="twitter:image" content="https://agrinova.pk/og-default.jpg" />
+
+    <!-- Preload the hero image (the LCP element) only on the homepage -->
+    <script>
+      (function () {
+        var p = location.pathname.replace(/\/+$/, '');
+        if (!p || p === '/index.html') {
+          var l = document.createElement('link');
+          l.rel = 'preload';
+          l.as = 'image';
+          l.type = 'image/avif';
+          l.href = '/images/hero-fields-960.avif';
+          l.imageSrcset =
+            '/images/hero-fields-640.avif 640w, /images/hero-fields-960.avif 960w, /images/hero-fields-1280.avif 1280w, /images/hero-fields-1920.avif 1920w';
+          l.imageSizes = '100vw';
+          l.setAttribute('fetchpriority', 'high');
+          document.head.appendChild(l);
+        }
+      })();
+    </script>
+
+    <!-- Structured data: Organization + WebSite -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://agrinova.pk/#organization",
+            "name": "AgriNova",
+            "url": "https://agrinova.pk/",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "https://agrinova.pk/icon-512.png",
+              "width": 512,
+              "height": 512
+            },
+            "description": "A farm-to-market platform for Pakistani farmers: crop advice, harvest records, a live marketplace and verified storage and transport.",
+            "areaServed": { "@type": "Country", "name": "Pakistan" },
+            "email": "hello@agrinova.pk"
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://agrinova.pk/#website",
+            "url": "https://agrinova.pk/",
+            "name": "AgriNova",
+            "description": "Smart agriculture and farm-to-market tools for Pakistani farmers.",
+            "publisher": { "@id": "https://agrinova.pk/#organization" },
+            "inLanguage": "en-PK"
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <noscript>
+      <p style="font-family: system-ui, sans-serif; padding: 24px">
+        AgriNova needs JavaScript enabled. You can still browse the static
+        <a href="/sitemap.xml">sitemap</a>.
+      </p>
+    </noscript>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

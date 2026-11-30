@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220" role="img" aria-label="AgriNova emblem">
+<defs>
+ <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a4f044"/><stop offset="1" stop-color="#45b928"/></linearGradient>
+ <linearGradient id="field" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#70d83a"/><stop offset="1" stop-color="#168447"/></linearGradient>
+</defs>
+<circle cx="110" cy="110" r="104" fill="#123D2A"/>
+<path d="M177 24A91 91 0 1 0 193 162" fill="none" stroke="#F4C542" stroke-width="8" stroke-linecap="round"/>
+<path d="M107 141V85" stroke="#8ce044" stroke-width="5" stroke-linecap="round"/>
+<path d="M106 106C62 102 49 77 49 55c35 1 58 17 57 51Z" fill="url(#leaf)"/>
+<path d="M109 91c3-39 29-57 61-58-2 35-21 58-61 58Z" fill="url(#leaf)"/>
+<path d="M105 143c-26-24-53-23-74-10 27 27 52 35 78 30 29-6 49-3 76 13" fill="none" stroke="url(#field)" stroke-width="9" stroke-linecap="round"/>
+<path d="M111 150c26-20 49-19 74-7" fill="none" stroke="#65D927" stroke-width="6" stroke-linecap="round"/>
+<g fill="none" stroke="#a6e96b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M130 111V82l18-15V48"/><path d="M146 115V91l23-18V58"/><path d="M121 117V99l-12-12V73"/>
+</g><g fill="#F4C542"><circle cx="148" cy="46" r="6"/><circle cx="170" cy="56" r="6"/><circle cx="108" cy="69" r="5"/></g>
+</svg>

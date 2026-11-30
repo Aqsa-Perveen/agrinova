@@ -1,0 +1,135 @@
+AgriNova - Release Notes
+========================
+
+Project:        AgriNova - Smart Agriculture and Farm-to-Market Platform
+Version:        2.1.0
+Release date:   30 November 2026
+Project type:   Front-end demo (no server, no database)
+Platform:       Web browser, works on desktop and phone
+
+
+WHAT AGRINOVA DOES
+------------------
+AgriNova brings Pakistani farmers, buyers, storage companies and transport companies into one
+place. A farmer can record a harvest, get crop advice before sowing, check whether it is better
+to sell now or store the crop, and put the harvest on a public marketplace. Buyers browse the
+marketplace, open a listing and send an inquiry. Storage and transport providers list their
+services, and farmers book them. An administrator approves every provider and every service
+listing before it can be used.
+
+
+WHAT IS NEW IN 2.1.0
+--------------------
+1. Real web addresses. Pages now have normal links such as /marketplace and /marketplace/hv_01
+   instead of links with a # in them. You can copy a link, bookmark it, send it on WhatsApp, and
+   search engines can read it. Old # links that people saved earlier still open the right page.
+
+2. Three new pages: About (/about), Privacy (/privacy) and Terms of use (/terms). They are linked
+   from the top menu, the mobile menu and the footer. They describe honestly what this demo does
+   and does not do.
+
+3. WhatsApp sharing. Every crop listing has a "Share on WhatsApp" button. It opens WhatsApp with a
+   ready-made message: the crop, grade, quantity available, price per unit, village and district,
+   and a link to that listing.
+
+4. Better search-engine information. Each page has its own title and description, and links point
+   at the real address of the page.
+
+5. Safer deployment. A small file tells hosting services (Netlify, Cloudflare Pages) to show the
+   app for any address, so a shared deep link no longer shows a "page not found" screen. The
+   README explains the same rule for Apache and nginx.
+
+
+MAIN FEATURES (ALL WORKING IN THIS VERSION)
+-------------------------------------------
+- Five roles: farmer, buyer, storage provider, transport provider, administrator.
+- Sign in and registration with one-click demo accounts (demo passwords only).
+- Farmer: dashboard, farm profile, crop advisor, harvest records, buyer inquiries, find storage,
+  find transport, bookings, shared logistics, sell-or-store calculator.
+- Buyer: dashboard, inquiry tracking, buyer profile.
+- Storage and transport providers: dashboard, service listings, booking requests with accept /
+  reject / complete, business profile.
+- Administrator: dashboard, users, provider approvals, service listings, harvest listings,
+  bookings, shared logistics, reports and platform activity.
+- Two-level approval: a provider must be approved, and each of its listings must be approved,
+  before it appears publicly.
+- Public marketplace with search, filters and sorting; listing detail page with farmer details
+  and an inquiry form.
+- Notifications, settings, profile photo upload, installable app with an offline page, and a
+  "Reset demo data" button.
+- Design: one agricultural theme with real photography, background video on the homepage and
+  sign-in / registration panels, charts, and full phone layout.
+
+
+IMPROVEMENTS
+------------
+- Every internal link in the app now points at a real page address.
+- Menu highlighting follows the real address, so the correct menu item stays lit after a reload.
+- Canonical links and share links use full addresses.
+- Redirects after sign-in and registration use real addresses too.
+- Small style additions for the new long-form pages; the existing design is unchanged.
+
+
+BUG FIXES
+---------
+- Opening a page link directly (for example a listing link sent to a friend) now works instead of
+  showing the wrong page or a not-found screen, provided the host has the rewrite rule.
+- Landmark links on the homepage that went nowhere now open the correct page.
+- The automated page test was updated for the new address scheme.
+
+
+KNOWN LIMITATIONS (PLEASE READ)
+------------------------------
+- This is a demonstration. There is no server and no database. All data is stored inside the
+  browser and disappears if the browser's site data is cleared.
+- Sign-in is simulated and demo passwords are visible in the browser; never use a real password.
+- No payments, no SMS, no email, and no real document or business verification.
+- The crop advisor is a rule-based comparison, not a trained artificial-intelligence model.
+- Distance and cost figures are straight-line estimates, not transport quotes.
+- When a listing is shared on WhatsApp, the preview picture is the site's default picture, not
+  that listing's photo. A per-listing preview needs a server.
+- The domain in the metadata is a placeholder (https://agrinova.pk) until the real domain is set.
+
+
+TECHNOLOGY STACK
+----------------
+HTML5, CSS3, vanilla JavaScript (ES modules), Vite 7, Tailwind CSS 4 with the project's own design
+system, Chart.js 4, localStorage for data, inline SVG icons, self-hosted fonts. Tests run with Node
+and jsdom. No framework and no backend.
+
+
+HOW TO RUN IT
+-------------
+1. Install Node.js LTS (version 20 or newer) from https://nodejs.org
+2. Open a terminal in this folder.
+3. Run:  npm install
+4. Run:  npm run dev
+5. Open the address printed in the terminal (usually http://localhost:5173).
+
+Other commands:
+   npm run build        create a production build in dist/
+   npm run preview      preview the production build
+   npm run test:logic   run the services tests
+   npm run test:pages   render every page and check for errors
+
+Demo sign-in: any of the demo accounts on the sign-in page, password demo123.
+
+
+CHECKED ON RELEASE DAY (30 November 2026)
+-----------------------------------------
+- Production build: passed.
+- Services tests: 109 passed, 0 failed.
+- Page render test: 91 pages checked, 0 failed.
+- Asset check: every image, video, font and manifest file referenced by the code exists.
+- Not checked: appearance in a real browser (no browser was available in the build environment);
+  the checks above were done without a screen.
+
+
+FILES IN THIS RELEASE
+---------------------
+README.md            how to install, run and deploy
+CHANGELOG.md         full history of changes by version
+AI_CHANGE_LOG.md     what AI assistants changed, and how it was tested
+PROJECT_TIMELINE.md  dated project history, with what is confirmed and what is not
+KNOWN_ISSUES.md      open issues and limitations
+WHAT-CHANGED.txt     this file

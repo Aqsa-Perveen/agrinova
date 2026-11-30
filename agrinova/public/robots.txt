@@ -1,0 +1,17 @@
+# AgriNova — public site
+User-agent: *
+Allow: /
+Disallow: /404.html
+Disallow: /offline.html
+
+# Private role dashboards are client-rendered and require sign-in;
+# they are also marked noindex in the page head.
+Disallow: /admin
+Disallow: /farmer
+Disallow: /buyer
+Disallow: /storage
+Disallow: /transport
+Disallow: /settings
+Disallow: /notifications
+
+Sitemap: https://agrinova.pk/sitemap.xml

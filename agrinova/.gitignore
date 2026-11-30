@@ -1,0 +1,27 @@
+# Dependencies (installed with `npm ci`, never committed)
+node_modules
+
+# Build output
+dist
+.vite
+
+# Logs and test output
+*.log
+npm-debug.log*
+coverage
+
+# Local secrets — never commit env files
+.env
+.env.*
+!.env.example
+
+# Release archives (shared separately, not tracked)
+*.zip
+
+# Editor and OS noise
+.DS_Store
+Thumbs.db
+.idea
+*.swp
+*.bak
+*.tmp

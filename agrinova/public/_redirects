@@ -1,0 +1,4 @@
+# Real URLs need one rule: every path is served the app shell, and the client
+# router renders the right page. Netlify and Cloudflare Pages read this file.
+# (Apache / nginx equivalents are in the README, under "Deploying with real URLs".)
+/*    /index.html   200

@@ -1,0 +1,24 @@
+{
+  "name": "AgriNova — Grow Smart, Farm Better",
+  "short_name": "AgriNova",
+  "description": "Crop advice, harvest records, a live marketplace and verified storage and transport for Pakistani farmers.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FAF8F0",
+  "theme_color": "#123D2A",
+  "lang": "en-PK",
+  "dir": "ltr",
+  "categories": ["business", "productivity", "shopping"],
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Marketplace", "short_name": "Market", "url": "/#/marketplace" },
+    { "name": "Sign in", "short_name": "Sign in", "url": "/#/login" }
+  ]
+}

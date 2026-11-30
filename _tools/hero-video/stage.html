@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>AgriNova hero stage</title>
+<style>
+  @font-face {
+    font-family: 'Jakarta';
+    src: url('../../agrinova/public/fonts/plus-jakarta-sans-latin.woff2') format('woff2');
+    font-weight: 200 800;
+    font-display: block;
+  }
+  @font-face {
+    font-family: 'Fraunces';
+    src: url('../../agrinova/public/fonts/fraunces-latin.woff2') format('woff2');
+    font-weight: 100 900;
+    font-display: block;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #0B1B12; }
+  body { font-family: 'Jakarta', sans-serif; -webkit-font-smoothing: antialiased; }
+
+  .stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #0B1B12; }
+
+  /* ------------------------------------------------ scene + camera */
+  .camera {
+    position: absolute; inset: 0;
+    animation: camera 12s ease-in-out infinite;
+    will-change: transform;
+  }
+  @keyframes camera {
+    0%   { transform: scale(1.045) translate3d(0, 0, 0); }
+    50%  { transform: scale(1.075) translate3d(-16px, -9px, 0); }
+    100% { transform: scale(1.045) translate3d(0, 0, 0); }
+  }
+  .bg {
+    position: absolute; inset: -2px; width: calc(100% + 4px); height: calc(100% + 4px);
+    object-fit: cover; object-position: center 46%;
+    filter: contrast(1.03) saturate(1.04);
+  }
+
+  /* Light bloom, then the scrims the homepage headline sits on. */
+  .bloom {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(58% 62% at 82% 16%, rgba(255, 196, 118, .30), rgba(255, 176, 92, .10) 46%, transparent 72%),
+      radial-gradient(46% 40% at 12% 6%, rgba(255, 232, 186, .12), transparent 70%);
+    mix-blend-mode: screen;
+    animation: bloom 12s ease-in-out infinite;
+  }
+  @keyframes bloom {
+    0%, 100% { opacity: .82; }
+    50%      { opacity: 1; }
+  }
+  .scrim {
+    position: absolute; inset: 0;
+    background:
+      linear-gradient(90deg, rgba(6, 22, 15, .50) 0%, rgba(7, 26, 18, .24) 34%, rgba(7, 26, 18, .03) 58%, transparent 70%),
+      linear-gradient(0deg, rgba(6, 22, 15, .36) 0%, rgba(6, 22, 15, .07) 26%, transparent 46%),
+      linear-gradient(180deg, rgba(6, 22, 15, .26) 0%, transparent 26%),
+      radial-gradient(120% 100% at 50% 50%, transparent 58%, rgba(5, 18, 12, .30) 100%);
+  }
+  /* Fine static grain: keeps gradients from banding after encoding. */
+  .grain {
+    position: absolute; inset: 0; opacity: .055; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='180' height='180' filter='url(%23n)'/></svg>");
+    background-size: 180px 180px;
+  }
+
+  /* ------------------------------------------------ deck */
+  .deck {
+    position: absolute; top: 172px; right: 58px; width: 806px;
+    display: grid; grid-template-columns: repeat(2, 393px); gap: 20px;
+    animation: deckFloat 12s ease-in-out infinite;
+    will-change: transform;
+  }
+  @keyframes deckFloat {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    50%      { transform: translate3d(0, -9px, 0); }
+  }
+
+  .panel {
+    position: relative; height: 232px; border-radius: 19px; overflow: hidden;
+    background: rgba(10, 28, 19, .46);
+    border: 1px solid rgba(255, 255, 255, .30);
+    box-shadow:
+      0 30px 62px -26px rgba(3, 14, 9, .92),
+      0 8px 22px -12px rgba(3, 14, 9, .7),
+      inset 0 1px 0 rgba(255, 255, 255, .30);
+    backdrop-filter: blur(20px) saturate(1.16);
+    -webkit-backdrop-filter: blur(20px) saturate(1.16);
+  }
+  /* Glass highlight across the top edge and a faint reflection. */
+  .panel::before {
+    content: ''; position: absolute; inset: 0; z-index: 4; pointer-events: none;
+    background:
+      linear-gradient(168deg, rgba(255, 255, 255, .20) 0%, rgba(255, 255, 255, .05) 22%, transparent 46%),
+      linear-gradient(180deg, rgba(4, 16, 10, .66) 0%, rgba(4, 16, 10, .16) 26%, transparent 40%),
+      linear-gradient(0deg, rgba(6, 20, 13, .82) 0%, rgba(6, 20, 13, .22) 34%, transparent 62%);
+  }
+  .panel::after {
+    content: ''; position: absolute; inset: 0; z-index: 5; pointer-events: none;
+    border-radius: 19px;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07);
+  }
+
+  .shot { position: absolute; inset: 0; overflow: hidden; }
+  .shot img {
+    width: 100%; height: 100%; object-fit: cover;
+    transform: scale(1.06);
+    will-change: transform;
+  }
+  /* Each feed drifts on its own 12-second cycle so nothing looks looped. */
+  .shot.a img { animation: kbA 12s ease-in-out infinite; }
+  .shot.b img { animation: kbB 12s ease-in-out infinite; }
+  .shot.c img { animation: kbC 12s ease-in-out infinite; }
+  .shot.d img { animation: kbD 12s ease-in-out infinite; }
+  @keyframes kbA {
+    0%, 100% { transform: scale(1.06) translate3d(0, 0, 0); }
+    50%      { transform: scale(1.12) translate3d(-8px, -6px, 0); }
+  }
+  @keyframes kbB {
+    0%, 100% { transform: scale(1.10) translate3d(4px, 0, 0); }
+    50%      { transform: scale(1.05) translate3d(-6px, -4px, 0); }
+  }
+  @keyframes kbC {
+    0%, 100% { transform: scale(1.08) translate3d(-10px, 2px, 0); }
+    50%      { transform: scale(1.14) translate3d(6px, -3px, 0); }
+  }
+  @keyframes kbD {
+    0%, 100% { transform: scale(1.05) translate3d(0, 2px, 0); }
+    50%      { transform: scale(1.11) translate3d(-4px, -6px, 0); }
+  }
+
+  /* ------------------------------------------------ panel chrome */
+  .head {
+    position: absolute; top: 13px; left: 15px; right: 15px; z-index: 6;
+    display: flex; align-items: center; gap: 7px;
+    font-size: 10px; letter-spacing: .17em; text-transform: uppercase;
+    font-weight: 700; color: rgba(255, 255, 255, .94);
+    text-shadow: 0 1px 8px rgba(0, 0, 0, .55);
+  }
+  .dot {
+    width: 5px; height: 5px; border-radius: 50%; background: #A8F06A;
+    box-shadow: 0 0 8px rgba(168, 240, 106, .9);
+    animation: blink 6s ease-in-out infinite;
+  }
+  @keyframes blink { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+  .head .spacer { flex: 1; }
+  .head .tag {
+    font-size: 8.5px; letter-spacing: .1em; font-weight: 600;
+    color: rgba(255, 255, 255, .72); padding: 3px 7px; border-radius: 99px;
+    background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .18);
+  }
+
+  .foot {
+    position: absolute; left: 15px; right: 15px; bottom: 13px; z-index: 6;
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 10px;
+    color: #fff;
+  }
+  .foot .cap { font-size: 8.5px; letter-spacing: .14em; text-transform: uppercase; color: rgba(255, 255, 255, .66); font-weight: 600; }
+  .foot .val { font-size: 14px; font-weight: 700; letter-spacing: -.01em; margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .foot .val b { font-family: 'Fraunces', serif; font-weight: 600; font-size: 17px; color: #EAF7C9; }
+  .foot .side { text-align: right; }
+  .foot .side .val { color: #DFF6C8; font-size: 12.5px; }
+
+  /* Storage ring */
+  .ring {
+    position: absolute; top: 40px; right: 15px; z-index: 6;
+    width: 58px; height: 58px; border-radius: 50%;
+    background: conic-gradient(#A8F06A 0deg 281deg, rgba(255, 255, 255, .18) 281deg 360deg);
+    display: grid; place-items: center;
+    box-shadow: 0 10px 24px -8px rgba(0, 0, 0, .7);
+    animation: ringGlow 12s ease-in-out infinite;
+  }
+  .ring::after {
+    content: ''; position: absolute; inset: 5px; border-radius: 50%;
+    background: rgba(9, 26, 18, .82);
+    border: 1px solid rgba(255, 255, 255, .14);
+  }
+  .ring span {
+    position: relative; z-index: 2; font-size: 11.5px; font-weight: 700; color: #EAF7C9;
+    font-variant-numeric: tabular-nums;
+  }
+  @keyframes ringGlow {
+    0%, 100% { filter: brightness(.92); }
+    50%      { filter: brightness(1.1); }
+  }
+
+  /* Transport route overlay */
+  .route { position: absolute; inset: 0; z-index: 6; }
+  .route svg { width: 100%; height: 100%; }
+  .route .line {
+    fill: none; stroke: rgba(168, 240, 106, .95); stroke-width: 2;
+    stroke-linecap: round; stroke-dasharray: 6 8;
+    filter: drop-shadow(0 0 5px rgba(168, 240, 106, .7));
+    animation: dash 12s linear infinite;
+  }
+  @keyframes dash { 0% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -28; } }
+  .route .pin { fill: #EAF7C9; filter: drop-shadow(0 0 6px rgba(168, 240, 106, .95)); }
+
+  /* Buyer chips */
+  .chips { position: absolute; left: 15px; bottom: 58px; z-index: 6; display: flex; gap: 6px; }
+  .chip {
+    font-size: 9px; font-weight: 600; letter-spacing: .03em; color: rgba(255, 255, 255, .9);
+    background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .22);
+    padding: 3px 8px; border-radius: 99px; backdrop-filter: blur(6px);
+    animation: chipLift 12s ease-in-out infinite;
+  }
+  .chip:nth-child(2) { animation-delay: -4s; }
+  .chip:nth-child(3) { animation-delay: -8s; }
+  @keyframes chipLift {
+    0%, 100% { transform: translateY(0); opacity: .86; }
+    50%      { transform: translateY(-2px); opacity: 1; }
+  }
+
+  /* ------------------------------------------------ data panels (5 + 6) */
+  /* These two carry interface instead of a photograph, so they get a deeper
+     glass tint and a blurred hint of the field behind them. */
+  .panel.ui {
+    background: linear-gradient(158deg, rgba(16, 48, 32, .90) 0%, rgba(9, 28, 19, .84) 58%, rgba(6, 20, 14, .78) 100%);
+    border-color: rgba(255, 255, 255, .26);
+  }
+  .panel.ui .glassfield {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    filter: blur(26px) saturate(1.1); opacity: .26;
+  }
+  .panel.ui::before {
+    background:
+      linear-gradient(168deg, rgba(255, 255, 255, .16) 0%, rgba(255, 255, 255, .04) 26%, transparent 52%),
+      linear-gradient(0deg, rgba(5, 18, 12, .55) 0%, transparent 52%);
+  }
+  .data { position: absolute; inset: 0; z-index: 6; padding: 38px 15px 14px; }
+  .recs { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  .rec {
+    background: rgba(255, 255, 255, .10); border: 1px solid rgba(255, 255, 255, .18);
+    border-radius: 11px; padding: 8px 9px 9px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16);
+  }
+  .rec .top { display: flex; align-items: baseline; justify-content: space-between; }
+  .rec b { font-size: 11px; font-weight: 700; color: #fff; letter-spacing: .01em; }
+  .rec s { text-decoration: none; font-size: 9.5px; font-weight: 700; color: #CBF39B; font-variant-numeric: tabular-nums; }
+  .rec .meter { height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .20); margin-top: 7px; overflow: hidden; }
+  .rec .meter i { display: block; height: 100%; border-radius: 2px; background: linear-gradient(90deg, #7CC96A, #E5F9A8); transform-origin: left; }
+  .rec .meter i.m1 { animation: grow1 12s ease-in-out infinite; }
+  .rec .meter i.m2 { animation: grow2 12s ease-in-out infinite; }
+  .rec .meter i.m3 { animation: grow3 12s ease-in-out infinite; }
+  .rec .meter i.m4 { animation: grow4 12s ease-in-out infinite; }
+  @keyframes grow1 { 0%, 100% { transform: scaleX(.86); } 50% { transform: scaleX(1); } }
+  @keyframes grow2 { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(.9); } }
+  @keyframes grow3 { 0%, 100% { transform: scaleX(.92); } 50% { transform: scaleX(1); } }
+  @keyframes grow4 { 0%, 100% { transform: scaleX(.8); } 50% { transform: scaleX(.95); } }
+
+  .advice {
+    margin-top: 9px; display: flex; align-items: center; gap: 8px;
+    font-size: 9px; color: rgba(255, 255, 255, .82); letter-spacing: .02em;
+  }
+  .advice em { font-style: normal; color: #CBF39B; font-weight: 700; }
+  .advice .rule { flex: 1; height: 1px; background: rgba(255, 255, 255, .18); }
+
+  /* Soil-moisture trend under the recommendation cards. */
+  .trend { position: absolute; left: 15px; right: 15px; bottom: 13px; height: 40px; }
+  .trend .lbl {
+    position: absolute; left: 0; top: 0; font-size: 8px; font-weight: 600;
+    letter-spacing: .14em; text-transform: uppercase; color: rgba(255, 255, 255, .56);
+  }
+  .trend .now {
+    position: absolute; right: 0; top: 0; font-size: 9px; font-weight: 700; color: #DAFFB2;
+    font-variant-numeric: tabular-nums;
+  }
+  .trend svg { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 26px; overflow: visible; }
+  .trend .area { fill: url(#moss); opacity: .55; }
+  .trend .stroke {
+    fill: none; stroke: #CBF39B; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
+    filter: drop-shadow(0 0 5px rgba(168, 240, 106, .55));
+  }
+  .trend .end { fill: #EDFFD0; filter: drop-shadow(0 0 6px rgba(168, 240, 106, .9)); }
+
+  .rows { display: grid; gap: 6px; }
+  .row {
+    display: flex; align-items: center; gap: 7px;
+    background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .12);
+    border-radius: 8px; padding: 5px 8px; font-size: 9.5px; color: rgba(255, 255, 255, .88);
+  }
+  .row .who { flex: 1; letter-spacing: .01em; }
+  .row .pill {
+    font-size: 7.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+    padding: 2px 6px; border-radius: 99px;
+    background: rgba(168, 240, 106, .20); color: #DAFFB2; border: 1px solid rgba(168, 240, 106, .34);
+  }
+  .row .pill.wait { background: rgba(240, 200, 122, .18); color: #FFE3AE; border-color: rgba(240, 200, 122, .30); }
+  .row .av { width: 15px; height: 15px; border-radius: 50%; background: rgba(255, 255, 255, .22); }
+
+  .bars { position: absolute; left: 15px; right: 15px; bottom: 13px; height: 46px; display: flex; align-items: flex-end; gap: 7px; }
+  .bars i {
+    flex: 1; border-radius: 4px 4px 1px 1px; transform-origin: bottom;
+    background: linear-gradient(180deg, #E4FBB8, rgba(150, 226, 98, .62));
+    box-shadow: 0 0 14px -4px rgba(168, 240, 106, .55);
+  }
+  .admin-sum {
+    position: absolute; left: 15px; right: 15px; bottom: 66px; display: flex; align-items: baseline;
+    justify-content: space-between; font-size: 8px; font-weight: 600; letter-spacing: .14em;
+    text-transform: uppercase; color: rgba(255, 255, 255, .56);
+  }
+  .admin-sum b { font-size: 11px; letter-spacing: 0; text-transform: none; color: #DAFFB2; font-weight: 700; }
+  .bars i:nth-child(1) { height: 44%; animation: barA 12s ease-in-out infinite; }
+  .bars i:nth-child(2) { height: 62%; animation: barB 12s ease-in-out infinite; }
+  .bars i:nth-child(3) { height: 52%; animation: barC 12s ease-in-out infinite; }
+  .bars i:nth-child(4) { height: 78%; animation: barA 12s ease-in-out infinite; animation-delay: -3s; }
+  .bars i:nth-child(5) { height: 66%; animation: barB 12s ease-in-out infinite; animation-delay: -6s; }
+  .bars i:nth-child(6) { height: 90%; animation: barC 12s ease-in-out infinite; animation-delay: -2s; }
+  @keyframes barA { 0%, 100% { transform: scaleY(.9); } 50% { transform: scaleY(1.06); } }
+  @keyframes barB { 0%, 100% { transform: scaleY(1.04); } 50% { transform: scaleY(.88); } }
+  @keyframes barC { 0%, 100% { transform: scaleY(.94); } 50% { transform: scaleY(1.1); } }
+
+  .data .head { top: 13px; }
+  .data .divider { position: absolute; left: 15px; right: 15px; top: 33px; height: 1px; background: rgba(255, 255, 255, .12); }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="camera">
+    <img class="bg" src="src/field.jpg" alt="" />
+    <div class="bloom"></div>
+    <div class="scrim"></div>
+    <div class="grain"></div>
+  </div>
+
+  <div class="deck">
+    <!-- 1. Farmer -->
+    <article class="panel">
+      <div class="shot a"><img src="src/panel-farmer.jpg" alt="" /></div>
+      <div class="head"><span class="dot"></span>Farmer<span class="spacer"></span><span class="tag">Live</span></div>
+      <div class="foot">
+        <div><div class="cap">Crop advisory</div><div class="val">Wheat · <b>91%</b></div></div>
+        <div class="side"><div class="cap">Field</div><div class="val">4.5 acre</div></div>
+      </div>
+    </article>
+
+    <!-- 2. Storage -->
+    <article class="panel">
+      <div class="shot b"><img src="src/panel-storage.jpg" alt="" /></div>
+      <div class="head"><span class="dot"></span>Storage<span class="spacer"></span><span class="tag">Godown</span></div>
+      <div class="ring"><span>78%</span></div>
+      <div class="foot">
+        <div><div class="cap">Capacity</div><div class="val"><b>312</b> t free</div></div>
+        <div class="side"><div class="cap">Rate</div><div class="val">Rs 2.1 / kg</div></div>
+      </div>
+    </article>
+
+    <!-- 3. Transport -->
+    <article class="panel">
+      <div class="shot c"><img src="src/panel-transport.jpg" alt="" /></div>
+      <div class="head"><span class="dot"></span>Transport<span class="spacer"></span><span class="tag">En route</span></div>
+      <div class="route">
+        <svg viewBox="0 0 393 232" preserveAspectRatio="none" aria-hidden="true">
+          <path class="line" d="M32 190 C 110 176, 128 142, 196 134 S 300 108, 352 74" />
+          <circle class="pin" cx="32" cy="190" r="3.4" />
+          <circle class="pin" cx="352" cy="74" r="3.4" />
+        </svg>
+      </div>
+      <div class="foot">
+        <div><div class="cap">Load</div><div class="val"><b>18</b> t wheat</div></div>
+        <div class="side"><div class="cap">Route</div><div class="val">Okara → Lahore</div></div>
+      </div>
+    </article>
+
+    <!-- 4. Buyer marketplace -->
+    <article class="panel">
+      <div class="shot d"><img src="src/panel-buyer.jpg" alt="" /></div>
+      <div class="head"><span class="dot"></span>Marketplace<span class="spacer"></span><span class="tag">Buyer</span></div>
+      <div class="chips"><span class="chip">Wheat</span><span class="chip">Rice</span><span class="chip">Maize</span></div>
+      <div class="foot">
+        <div><div class="cap">Today's price</div><div class="val"><b>Rs 3,850</b> / maund</div></div>
+        <div class="side"><div class="cap">Listings</div><div class="val">1,284 live</div></div>
+      </div>
+    </article>
+
+    <!-- 5. AI crop recommendation -->
+    <article class="panel ui">
+      <img class="glassfield" src="src/field.jpg" alt="" />
+      <div class="data">
+        <div class="head"><span class="dot"></span>Crop advisor<span class="spacer"></span><span class="tag">AI</span></div>
+        <div class="divider"></div>
+        <div class="recs">
+          <div class="rec"><div class="top"><b>Wheat</b><s>96%</s></div><div class="meter"><i class="m1" style="width:96%"></i></div></div>
+          <div class="rec"><div class="top"><b>Maize</b><s>84%</s></div><div class="meter"><i class="m2" style="width:84%"></i></div></div>
+          <div class="rec"><div class="top"><b>Rice</b><s>72%</s></div><div class="meter"><i class="m3" style="width:72%"></i></div></div>
+          <div class="rec"><div class="top"><b>Potato</b><s>61%</s></div><div class="meter"><i class="m4" style="width:61%"></i></div></div>
+        </div>
+        <div class="advice"><span>Soil <em>Loam</em></span><span class="rule"></span><span>Water <em>Medium</em></span></div>
+      </div>
+      <div class="trend">
+        <span class="lbl">Soil moisture</span><span class="now">46%</span>
+        <svg viewBox="0 0 363 26" preserveAspectRatio="none" aria-hidden="true">
+          <defs><linearGradient id="moss" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#A8F06A" stop-opacity=".8" />
+            <stop offset="100%" stop-color="#A8F06A" stop-opacity="0" />
+          </linearGradient></defs>
+          <path class="area" d="M0 20 L30 16 L60 18 L90 11 L120 14 L150 8 L180 12 L210 6 L240 10 L270 5 L300 9 L330 4 L363 7 L363 26 L0 26 Z" />
+          <path class="stroke" d="M0 20 L30 16 L60 18 L90 11 L120 14 L150 8 L180 12 L210 6 L240 10 L270 5 L300 9 L330 4 L363 7" />
+          <circle class="end" cx="363" cy="7" r="2.6" />
+        </svg>
+      </div>
+    </article>
+
+    <!-- 6. Admin -->
+    <article class="panel ui">
+      <img class="glassfield" src="src/panel-storage.jpg" alt="" />
+      <div class="data">
+        <div class="head"><span class="dot"></span>Admin<span class="spacer"></span><span class="tag">Approvals</span></div>
+        <div class="divider"></div>
+        <div class="rows">
+          <div class="row"><span class="av"></span><span class="who">Farmer registration</span><span class="pill">Verified</span></div>
+          <div class="row"><span class="av"></span><span class="who">Storage provider</span><span class="pill wait">Review</span></div>
+          <div class="row"><span class="av"></span><span class="who">Transport fleet</span><span class="pill">Approved</span></div>
+        </div>
+      </div>
+      <div class="admin-sum"><span>Marketplace listings</span><b>1,284</b></div>
+      <div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </article>
+  </div>
+</div>
+</body>
+</html>
