@@ -1,0 +1,15 @@
+# Python environment and caches
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Raw data is downloaded by the owner, not committed
+data/raw/*
+!data/raw/.gitkeep
+
+# Generated model files and reports are rebuilt by the scripts
+models/*
+!models/.gitkeep
+reports/*
+!reports/.gitkeep
