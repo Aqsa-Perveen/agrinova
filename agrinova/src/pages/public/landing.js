@@ -58,7 +58,7 @@ export async function render() {
     </button>
   </section>
 
-  <div class="max-w-[1240px] mx-auto px-6 -mt-12 relative z-10">
+  <div class="max-w-[1240px] mx-auto px-6 mt-10 relative z-10">
     <div class="stat-strip reveal shadow-[0_30px_60px_-40px_rgba(18,61,42,.6)]">
       <div><div class="v" data-count="${liveListings}">${liveListings}</div><div class="k">Live crop listings</div></div>
       <div><div class="v" data-count="${Math.round(stats.totalKg / 1000)}">${Math.round(stats.totalKg / 1000)}</div><div class="k">Tonnes on the market</div></div>

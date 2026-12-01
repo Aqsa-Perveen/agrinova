@@ -10,6 +10,21 @@ evidence does not exist, it is labelled as unverified instead of being guessed.
 
 ---
 
+## Version 2.1.1 — Unreleased
+
+**Date:** 30 November 2026
+**Scope:** homepage layout fix only.
+
+### Fixed
+
+- **The homepage stat strip no longer covers the hero video.** The strip of four numbers (live
+  listings, tonnes on the market, farmers selling, average price) was pulled 48px up into the hero
+  by a negative top margin, so it sat on top of the background video and could hide the dashboard
+  panels behind it. It now follows the hero with a 40px gap. The cards themselves are unchanged:
+  same white panels, divider lines, rounded corners and shadow, and the same four values.
+
+---
+
 ## Version 2.1.0 — Current Master Release
 
 **Date:** 30 November 2026

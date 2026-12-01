@@ -13,6 +13,27 @@ recorded anywhere, it is written as **"AI assistant (name not recorded)"** rathe
 | 2 | 29 November 2026 | AI assistant (name not recorded) | `AgriNova-Stage2-HeroVideo-Auth-2026-11-29.zip` (built 18:24) and the media/design file timestamps inside it |
 | 3 | 28–29 November 2026 | AI assistant (name not recorded) | `AgriNova-Stage2-Redesign.zip`, whose file timestamps run from 28 Nov 04:22 to 29 Nov 16:51 |
 | 4 | Before 28 November 2026 | AI assistant (name not recorded) | Only indirect: the later documentation describes the earlier build. No archive, commit or date exists |
+| 5 | 30 November 2026 (same day, after the release) | Freebuff (coding agent) | Same source tree and browser measurement described in Entry 5 below |
+
+---
+
+## Entry 5 — Homepage stat strip no longer covers the hero video
+
+- **Tool:** Freebuff (AI coding agent, working directly in the project folder).
+- **Date:** 30 November 2026, after the 2.1.0 release.
+- **Requested by the project owner:** the white strip of numbers appears on top of the hero video;
+  it should not cover the video, the design should stay the same, and functionality should not change.
+- **Cause (verifiable in the diff):** `src/pages/public/landing.js` placed the stat strip in a
+  container with the Tailwind class `-mt-12`, a 48px negative top margin, so the strip overlapped
+  the bottom of the hero by design.
+- **Files modified:** `src/pages/public/landing.js` (one class: `-mt-12` → `mt-10`) and
+  `src/styles/main.css` (a stale comment that described the overlap removed; no rule changed).
+- **What did not change:** the strip markup, the four values, the card styling, the video, the
+  pause control, routes and every other page.
+- **How it was checked:** production build passed; 109 logic tests passed; 91 page renders passed;
+  the live page was measured in a browser at 360, 768, 1024 and 1440px wide — the distance from the
+  hero's bottom edge to the strip's top edge is 40px at every width and the two rectangles no longer
+  intersect the video.
 
 ---
 

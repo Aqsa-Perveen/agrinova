@@ -693,8 +693,8 @@ table.data tbody tr:last-child td { border-bottom: 0; }
 }
 .hero-video-toggle:hover { background: rgba(7, 26, 18, .9); border-color: rgba(255, 255, 255, .6); }
 .hero-video-toggle[hidden] { display: none; }
-/* The homepage stat strip overlaps the hero's bottom edge and the dashboard
-   panels sit bottom-right, so the pause control lives in the clear top corner. */
+/* The dashboard panels sit in the hero's bottom-right corner, so the pause
+   control lives in the clear top corner. */
 .hero-home .hero-video-toggle { top: 22px; bottom: auto; right: 24px; }
 .feature-card { padding: 22px; }
 .feature-ico { width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; background: linear-gradient(135deg, #E9F7E4, #D5EFD3); color: #1B7038; margin-bottom: 14px; }
