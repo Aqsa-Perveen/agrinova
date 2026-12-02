@@ -88,7 +88,7 @@ const SECTIONS = [
 export async function render() {
   return `
   <div class="max-w-[820px] mx-auto px-6 pt-14 pb-20">
-    <span class="eyebrow">${icon('lock')} Privacy</span>
+    <span class="eyebrow" style="color:#1B7038;background:#EDF7EF;border-color:#CBEBCC">${icon('lock')} Privacy</span>
     <h1 class="display text-[clamp(30px,4.5vw,44px)] mt-4">Your data stays on your device.</h1>
     <p class="lead mt-4">
       This policy describes exactly what the AgriNova demo stores, where it is kept and what it

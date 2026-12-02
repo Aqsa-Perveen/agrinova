@@ -100,7 +100,7 @@ const SECTIONS = [
 export async function render() {
   return `
   <div class="max-w-[820px] mx-auto px-6 pt-14 pb-20">
-    <span class="eyebrow">${icon('file')} Terms of use</span>
+    <span class="eyebrow" style="color:#1B7038;background:#EDF7EF;border-color:#CBEBCC">${icon('file')} Terms of use</span>
     <h1 class="display text-[clamp(30px,4.5vw,44px)] mt-4">A demo, described plainly.</h1>
     <p class="lead mt-4">
       What this site is, what it is not, and what you can expect from it. Last updated

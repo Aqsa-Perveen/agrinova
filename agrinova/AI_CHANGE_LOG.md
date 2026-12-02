@@ -14,6 +14,27 @@ recorded anywhere, it is written as **"AI assistant (name not recorded)"** rathe
 | 3 | 28–29 November 2026 | AI assistant (name not recorded) | `AgriNova-Stage2-Redesign.zip`, whose file timestamps run from 28 Nov 04:22 to 29 Nov 16:51 |
 | 4 | Before 28 November 2026 | AI assistant (name not recorded) | Only indirect: the later documentation describes the earlier build. No archive, commit or date exists |
 | 5 | 30 November 2026 (same day, after the release) | Freebuff (coding agent) | Same source tree and browser measurement described in Entry 5 below |
+| 6 | 2 December 2026 | Freebuff (coding agent) | Diff of `src/styles/main.css` and the three public page modules, plus the build and test runs recorded in Entry 6 |
+
+---
+
+## Entry 6 — Public policy pages readable on the light background
+
+- **Tool:** Freebuff (AI coding agent, working directly in the project folder).
+- **Date:** 2 December 2026.
+- **Requested by the project owner:** the About page colours are too light and hard to read; fix the
+  colour theme without changing any functionality.
+- **Cause (verifiable in the diff):** in `src/styles/main.css`, the shared `.display` class set
+  `color: #fff` and `.lead` set `color: #D9E8DE`. Both were tuned for the dark hero, but About,
+  Privacy and Terms print the same classes on the pale page background, so the heading and intro
+  were nearly invisible.
+- **Files modified:** `src/styles/main.css` (the white palette moved behind `.hero-home` /
+  `.page-hero` selectors; the default is now the ink colour and a dark green-grey), and one inline
+  `eyebrow` style each in `src/pages/public/about.js`, `privacy.js` and `terms.js`, matching the
+  green-on-pale pill already used on the homepage sections.
+- **Testing performed:** `npm run build`, `npm run test:logic` (109 passed) and `npm run test:pages`
+  (91 renders) after the change.
+- **Not changed:** page structure, copy, routes, navigation or any JavaScript behaviour.
 
 ---
 

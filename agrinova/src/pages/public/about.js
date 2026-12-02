@@ -21,7 +21,7 @@ export async function render() {
   return `
   <section class="max-w-[1240px] mx-auto px-6 pt-16 pb-10">
     <div class="max-w-3xl">
-      <span class="eyebrow">${icon('leaf')} About AgriNova</span>
+      <span class="eyebrow" style="color:#1B7038;background:#EDF7EF;border-color:#CBEBCC">${icon('leaf')} About AgriNova</span>
       <h1 class="display text-[clamp(32px,5vw,54px)] mt-4">Built where the harvest actually happens.</h1>
       <p class="lead mt-5">
         AgriNova is a farm-to-market platform for Pakistani agriculture. It brings the six things a

@@ -13,7 +13,7 @@ evidence does not exist, it is labelled as unverified instead of being guessed.
 ## Version 2.1.1 — Unreleased
 
 **Date:** 30 November 2026
-**Scope:** homepage layout fix only.
+**Scope:** homepage layout fix, public page contrast, unused media removed.
 
 ### Fixed
 
@@ -22,6 +22,15 @@ evidence does not exist, it is labelled as unverified instead of being guessed.
   by a negative top margin, so it sat on top of the background video and could hide the dashboard
   panels behind it. It now follows the hero with a 40px gap. The cards themselves are unchanged:
   same white panels, divider lines, rounded corners and shadow, and the same four values.
+
+- **About, Privacy and Terms are readable again.** The shared `.display` and `.lead` typography
+  was hard-coded to white because it was written for the dark hero. Those three pages print the
+  same classes on the pale page background, so their headline and intro came out almost invisible.
+  The white palette now applies only inside a hero (`.hero-home`, `.page-hero`); on a light page
+  the headline uses the ink colour and the intro a dark green-grey. The small “eyebrow” pill on
+  those pages also moved to the green-on-pale style already used elsewhere in the project.
+  No markup, route, layout or behaviour changed.
+
 
 ---
 
