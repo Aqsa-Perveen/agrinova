@@ -1,1 +1,36 @@
-{"_note": "Filled in Phase 1. Maps fine-grained model crops to the crop names the AgriNova app uses.", "crops": {}}
+{
+  "_note": "Maps the model crop (the dataset label) to the crop name the AgriNova app already uses. Kaggle crops are real data; the four synthetic crops get their rows in Phase 2.",
+  "crops": {
+    "rice": { "appCrop": "Rice", "source": "kaggle" },
+    "maize": { "appCrop": "Maize", "source": "kaggle" },
+    "cotton": { "appCrop": "Cotton", "source": "kaggle" },
+    "orange": { "appCrop": "Citrus", "source": "kaggle" },
+    "mango": { "appCrop": "Fruits", "source": "kaggle" },
+    "banana": { "appCrop": "Fruits", "source": "kaggle" },
+    "pomegranate": { "appCrop": "Fruits", "source": "kaggle" },
+    "papaya": { "appCrop": "Fruits", "source": "kaggle" },
+    "grapes": { "appCrop": "Fruits", "source": "kaggle" },
+    "watermelon": { "appCrop": "Fruits", "source": "kaggle" },
+    "muskmelon": { "appCrop": "Fruits", "source": "kaggle" },
+    "wheat": { "appCrop": "Wheat", "source": "synthetic" },
+    "sugarcane": { "appCrop": "Sugarcane", "source": "synthetic" },
+    "potato": { "appCrop": "Potato", "source": "synthetic" },
+    "vegetables": { "appCrop": "Vegetables", "source": "synthetic" }
+  },
+  "excluded_kaggle_crops": {
+    "_note": "Kaggle crops the app has no category for yet. They are dropped in Phase 1, not trained on.",
+    "crops": [
+      "coconut",
+      "coffee",
+      "jute",
+      "apple",
+      "kidneybeans",
+      "pigeonpeas",
+      "mothbeans",
+      "blackgram",
+      "lentil",
+      "mungbean",
+      "chickpea"
+    ]
+  }
+}

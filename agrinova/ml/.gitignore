@@ -8,6 +8,10 @@ __pycache__/
 data/raw/*
 !data/raw/.gitkeep
 
+# Processed data is rebuilt from data/raw by the scripts, so it stays out of git
+data/processed/*
+!data/processed/.gitkeep
+
 # Generated model files and reports are rebuilt by the scripts
 models/*
 !models/.gitkeep
