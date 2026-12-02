@@ -1,1 +1,5 @@
 crop,ph_min,ph_max,temp_min,temp_max,rain_mm_month_min,rain_mm_month_max,humidity_min,humidity_max,n_center,p_center,k_center
+wheat,6.0,8.0,12,25,50,150,40,70,80,60,40
+sugarcane,6.0,8.0,25,38,70,150,60,85,110,50,60
+potato,5.0,6.5,10,22,75,175,60,80,80,60,80
+vegetables,6.0,7.5,15,30,60,160,50,80,70,45,50
