@@ -74,8 +74,6 @@ export const PHOTOS = {
   potatoes: '/images/crop-potatoes-800.webp',
   citrus: '/images/crop-citrus-800.webp',
   login: '/images/login-field-800.webp',
-  poster: '/images/hero-fields-960.webp',
-  video: '/media/hero-fields.mp4',
   // Homepage hero: golden-hour field with the six-role dashboard, 12s seamless loop.
   heroVideo: '/media/hero-dashboard-1600.mp4',
   heroPoster: '/images/hero-dashboard-960.webp',

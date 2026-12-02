@@ -10,7 +10,6 @@ const SHELL = [
   '/apple-touch-icon.png',
   '/fonts/plus-jakarta-sans-latin.woff2',
   '/fonts/fraunces-latin.woff2',
-  '/media/hero-poster.webp',
 ];
 
 self.addEventListener('install', (event) => {

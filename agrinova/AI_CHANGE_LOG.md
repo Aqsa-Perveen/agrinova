@@ -15,6 +15,7 @@ recorded anywhere, it is written as **"AI assistant (name not recorded)"** rathe
 | 4 | Before 28 November 2026 | AI assistant (name not recorded) | Only indirect: the later documentation describes the earlier build. No archive, commit or date exists |
 | 5 | 30 November 2026 (same day, after the release) | Freebuff (coding agent) | Same source tree and browser measurement described in Entry 5 below |
 | 6 | 2 December 2026 | Freebuff (coding agent) | Diff of `src/styles/main.css` and the three public page modules, plus the build and test runs recorded in Entry 6 |
+| 7 | 2 December 2026 | Freebuff (coding agent) | Deleted files under `public/media/` and the `src/config/constants.js` / `public/sw.js` diff recorded in Entry 7 |
 
 ---
 
@@ -35,6 +36,27 @@ recorded anywhere, it is written as **"AI assistant (name not recorded)"** rathe
 - **Testing performed:** `npm run build`, `npm run test:logic` (109 passed) and `npm run test:pages`
   (91 renders) after the change.
 - **Not changed:** page structure, copy, routes, navigation or any JavaScript behaviour.
+
+---
+
+## Entry 7 — Unused video files and their stale references removed
+
+- **Tool:** Freebuff (AI coding agent, working directly in the project folder).
+- **Date:** 2 December 2026.
+- **Requested by the project owner:** check whether every video in the media folder is connected to
+  a page; if one is not connected, connect it to the right place, otherwise remove it.
+- **What the check found:** four clips were in use — `hero-dashboard-1600.mp4` (homepage hero),
+  `hero-auth.mp4` (sign-in and registration panels), `market-loop.mp4` (marketplace header) and
+  `harvest-loop.mp4` (farmer dashboard header). Two were not referenced anywhere:
+  `hero-fields.mp4`, whose only reference was the unused `PHOTOS.video` entry, and
+  `hero-dashboard.mp4`, superseded by the 1600px version. Their poster images
+  (`hero-poster.jpg`, `hero-poster.webp`, `hero-dashboard-poster.jpg`) were also unreferenced.
+- **Files modified:** deleted the five unused files under `public/media/`; removed the unused
+  `PHOTOS.video` and `PHOTOS.poster` entries from `src/config/constants.js`; removed the stale
+  `/media/hero-poster.webp` line from the service-worker shell list in `public/sw.js`.
+- **Testing performed:** `npm run build` and `npm run test:logic` / `npm run test:pages` after the
+  change; a search of `src/`, `index.html`, `public/` and `tests/` found no remaining reference to
+  any removed file.
 
 ---
 

@@ -29,8 +29,16 @@ evidence does not exist, it is labelled as unverified instead of being guessed.
   The white palette now applies only inside a hero (`.hero-home`, `.page-hero`); on a light page
   the headline uses the ink colour and the intro a dark green-grey. The small “eyebrow” pill on
   those pages also moved to the green-on-pale style already used elsewhere in the project.
-  No markup, route, layout or behaviour changed.
+    No markup, route, layout or behaviour changed.
 
+### Changed
+
+- **Unused video files removed.** `hero-fields.mp4` and the superseded full-size
+  `hero-dashboard.mp4` were not referenced by any page — the homepage hero loads
+  `hero-dashboard-1600.mp4` — so they were removed with their unused poster images. The four clips
+  still in use (homepage hero, sign-in/registration panel, marketplace header, farmer dashboard
+  header) are linked and unchanged. The unused `PHOTOS.video` / `PHOTOS.poster` entries and one
+  stale service-worker precache line were removed with them.
 
 ---
 
