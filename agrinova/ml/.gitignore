@@ -12,8 +12,10 @@ data/raw/*
 data/processed/*
 !data/processed/.gitkeep
 
-# Generated model files and reports are rebuilt by the scripts
+# Generated model files are rebuilt by the scripts; the model card is documentation,
+# so it stays in git
 models/*
 !models/.gitkeep
+!models/MODEL_CARD.md
 reports/*
 !reports/.gitkeep
