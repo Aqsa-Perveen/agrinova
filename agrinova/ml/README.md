@@ -101,7 +101,24 @@ Stop the server with `Ctrl+C`.
 - **The API starts but stops on model files** — step 2 (scripts 01–04) has not been
   run yet in this folder, or step 4 failed. Read its output.
 
-## 5. What stays out of git
+## 5. Run the tests
+
+From `ml/` with the environment active (no server needs to be running):
+
+```powershell
+python -m pytest
+```
+
+24 tests cover three things. **The data:** no missing values, every row labelled
+`kaggle` or `synthetic`, 100 rows per crop, and the four synthetic crops are
+exactly the ones in `config/crop_map.json`. **The models:** both load, the
+probabilities add up to 1, and the rice and wheat examples land in the top three.
+**The API:** `/health`, the `/predict` response shape, the 422 answers for half a
+soil set or an impossible value, and the weather-only answer when no soil values
+are sent. If `data/` or `models/` is empty the tests are skipped with a message
+instead of failing, because step 2 has not been run yet.
+
+## 6. What stays out of git
 
 `ml/.gitignore` keeps `data/raw/`, `data/processed/`, `reports/`, `models/*` and
 `.venv/` out of the repository: the raw data belongs to Kaggle, and everything
