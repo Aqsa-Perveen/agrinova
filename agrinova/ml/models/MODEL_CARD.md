@@ -82,4 +82,4 @@ Retrain when any of these happens: real Pakistani farm records become available;
 - `crop_model_weather.joblib` — weather-only model (random_forest).
 - `metadata.json` — features, classes, crop map, metrics, thresholds, per-crop ranges.
 
-Libraries: scikit-learn 1.9.1, pandas 3.1.2, numpy 2.5.5, joblib 1.6.0; Python 3.12.3, seed 42.
+Libraries: scikit-learn 1.9.1, pandas 3.1.2, numpy 2.5.5, joblib 1.6.0; Python 3.14.7, seed 42.
