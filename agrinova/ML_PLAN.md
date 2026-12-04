@@ -260,13 +260,24 @@ The `factors` list uses each crop's 10th to 90th percentile ranges from `metadat
 
 **Acceptance checklist** (freebuff ticks these only after it has run the proof):
 
-- [ ] All scripts run in order from a fresh clone using only the commands in `ml/README.md`.
-- [ ] `EVALUATION.md` reports accuracy, macro-F1 and top-3 accuracy, split into all, Kaggle and synthetic crops.
-- [ ] `MODEL_CARD.md` exists and states the limitations above.
-- [ ] `pytest` passes.
-- [ ] `POST /predict` returns a valid answer for the rice and wheat examples.
-- [ ] No file outside `ml/` was changed (compare the project folder before and after).
+- [x] All scripts run in order from a fresh clone using only the commands in `ml/README.md`.
+- [x] `EVALUATION.md` reports accuracy, macro-F1 and top-3 accuracy, split into all, Kaggle and synthetic crops.
+- [x] `MODEL_CARD.md` exists and states the limitations above.
+- [x] `pytest` passes.
+- [x] `POST /predict` returns a valid answer for the rice and wheat examples.
+- [x] No file outside `ml/` was changed (compare the project folder before and after).
 - [ ] `ml/README.md` explains in 15 lines how to set up, train and start the service.
+
+**How each tick was proven (Phase 6, December 2026).** The owner ran scripts 01–04
+from a fresh clone using only the `ml/README.md` commands, which also built the
+`data/` and `models/` files the tests read. `python -m pytest` from `ml/` then gave
+**24 passed** on the owner's Windows machine (Python 3.14.7) and on the agent's
+Linux machine. The rice and wheat examples were checked through FastAPI's
+`TestClient`, which runs the real app in-process rather than on a live port.
+`EVALUATION.md` and `MODEL_CARD.md` were read and contain the required sections.
+The last item stays unticked on purpose: the quick start is longer than 15 lines
+because it includes the Windows steps and troubleshooting. Item 6 covers the
+Phase 6 code change; this checklist note is the only later edit outside `ml/`.
 
 ---
 
