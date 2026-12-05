@@ -1,0 +1,33 @@
+openapi: 3.0.3
+info:
+  title: AgriNova API
+  version: 0.1.0
+  description: |
+    AgriNova ka backend API. Phase 0 mein sirf health endpoint maujood hai.
+    Har error ek hi shakal mein aata hai:
+    `{ "error": { "code", "message", "fields?", "requestId" } }`
+servers:
+  - url: http://localhost:4000/api/v1
+paths:
+  /health:
+    get:
+      summary: Server aur database ki halat
+      responses:
+        '200':
+          description: Server chal raha hai aur database jura hua hai
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, example: ok }
+                  db: { type: string, example: up }
+        '503':
+          description: Server chal raha hai magar database se connection nahi
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, example: error }
+                  db: { type: string, example: down }

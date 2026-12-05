@@ -1,0 +1,13 @@
+// AgriNova database schema.
+//
+// Phase 0: sirf connection. Tables (users, harvests, services, bookings...) Phase 1
+// mein yahan add hongi, aur `npx prisma migrate dev` unki migrations banayega.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
