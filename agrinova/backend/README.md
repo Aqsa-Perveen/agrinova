@@ -1,10 +1,11 @@
 # AgriNova backend
 
 Yeh AgriNova ka server hai (Stage 2). Frontend abhi waisa hi hai — Phase 8 tak us mein
-koi tabdeeli nahi hoti. Abhi **Phase 0, 1 aur 2** mukammal hain: server chalta hai,
+koi tabdeeli nahi hoti. Abhi **Phase 0 se 4** mukammal hain: server chalta hai,
 `.env` check karta hai, `/api/v1/health` database ki halat batata hai, database mein
-15 tables + 72 districts + admin + demo data hai, aur asli login (register, login,
-refresh, logout, password change, profile) kaam karta hai.
+15 tables + 72 districts + admin + demo data hai, asli login (register, login,
+refresh, logout, password change, profile) kaam karta hai, aur photo upload,
+harvests, marketplace, buyer inquiries aur notifications/activities bhi chalte hain.
 
 ## Pehli baar chalane ke liye (PowerShell, is folder mein)
 
@@ -137,12 +138,37 @@ Poora contract `openapi.yaml` mein hai.
   "(sign in to contact)" dikhta hai, phone `null`; owner, admin ya accepted buyer ko poora
   naam aur phone. `GET /api/v1/marketplace/stats` — public counts.
 
+## Inquiries, notifications aur activities (Phase 4)
+
+- `POST /api/v1/inquiries` — sirf **buyer**. Listing `published` honi chahiye aur
+  quantity listing ki quantity se zyada nahi ho sakti (warna **422**). Ek buyer ki ek
+  listing par sirf **ek pending** inquiry — dobara bhejne par **409**. Yeh check harvest
+  row lock kar ke transaction mein hota hai, is liye do parallel clicks se bhi duplicate
+  nahi banta. Farmer ko usi transaction mein notification aur activity jati hai.
+- `GET /api/v1/inquiries/mine` — farmer ko mili hui inquiries, buyer ki bheji hui.
+  `?status=` aur `?page=&pageSize=` chalti hain. Har item ke saath listing ka khulasa
+  (`harvest`), crop aur dono names aate hain (copy nahi, join se).
+- `PATCH /api/v1/inquiries/:id/respond` — sirf owner farmer, sirf `pending` par.
+  `accepted` par harvest **reserved** ho jati hai aur dono phone numbers inquiry mein
+  copy hote hain (tab hi contact dikhta hai); `declined` par sirf jawab. Buyer ko
+  notification jati hai. Dobara jawab dene par **409**.
+- `POST /api/v1/inquiries/:id/withdraw` — buyer apni pending inquiry wapas le sakta hai.
+  Accepted ya declined par **409**.
+- `GET /api/v1/notifications` (`?page=&pageSize=`) aur `/notifications/unread-count`;
+  `POST /notifications/:id/read`, `POST /notifications/read-all`, `DELETE /notifications`.
+  Har user sirf apni notifications dekhta hai.
+- `GET /api/v1/activities` — apni activity feed; admin ko poori platform ki dikhti hai.
+- Notification aur activity ka matn frontend ki services se bilkul wahi hai, aur woh
+  asli action wali transaction mein banta hai (`src/lib/notify.js`), taake action ho
+  magar notification na ho — aisa na ho.
+
 ## Abhi kya nahi hai
 
-- Koi inquiry/service/booking/shared-logistics/admin endpoint nahi (Phase 4 se aage).
+- Koi service/booking/shared-logistics/admin endpoint nahi (Phase 5 se aage).
 - Purani upload ki hui magar kisi harvest se na juri photos 24 ghante baad saaf karne
   wala script abhi nahi hai (plan mein hai).
-- Tests: database wale tests (`seed.test.js`, `auth.test.js`, `harvests.test.js`) asli MySQL
+- Tests: database wale tests (`seed.test.js`, `auth.test.js`, `harvests.test.js`,
+  `inquiries.test.js`) asli MySQL
   test database par chalte hain; database na milne par skip hote hain aur terminal mein
   wajah likhte hain. Development database ko test kabhi nahi chhoota.
 

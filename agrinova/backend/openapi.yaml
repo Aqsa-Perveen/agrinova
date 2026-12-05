@@ -1,11 +1,12 @@
 openapi: 3.0.3
 info:
   title: AgriNova API
-  version: 0.3.0
+  version: 0.4.0
   description: |
-    AgriNova ka backend API. Phase 0 se 3 tak: health, auth (register, login,
+    AgriNova ka backend API. Phase 0 se 4 tak: health, auth (register, login,
     refresh, logout, me, change-password), profile/preferences, image upload,
-    harvests (CRUD, publish, availability) aur marketplace (list, detail, stats).
+    harvests (CRUD, publish, availability), marketplace (list, detail, stats),
+    inquiries (create, respond, withdraw) aur notifications/activities.
 
     Har error ek hi shakal mein aata hai:
     `{ "error": { "code", "message", "fields?", "requestId" } }`
@@ -335,6 +336,119 @@ paths:
       responses:
         '200': { description: Stats }
 
+  /inquiries:
+    post:
+      summary: Buyer inquiry bhejta hai (30 / ghanta / user)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/InquiryInput' }
+      responses:
+        '201': { description: Inquiry bani; farmer ko notification gayi }
+        '403': { description: Sirf buyer; koi aur role nahi }
+        '404': { description: Listing maujood nahi }
+        '409': { description: Listing open nahi, ya pehle se pending inquiry hai }
+        '422': { description: Validation error (quantity listing se zyada, unknown fields) }
+
+  /inquiries/mine:
+    get:
+      summary: Apni inquiries (farmer ko mili hui, buyer ki bheji hui)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [pending, accepted, declined, withdrawn] } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: pageSize, in: query, schema: { type: integer, default: 20, maximum: 50 } }
+      responses:
+        '200': { description: "{items, page, pageSize, total}" }
+        '403': { description: Sirf farmer aur buyer }
+
+  '/inquiries/{id}/respond':
+    patch:
+      summary: Farmer inquiry accept ya decline karta hai
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/InquiryRespond' }
+      responses:
+        '200': { description: Accepted par harvest reserved aur dono phones copy; buyer notified }
+        '404': { description: Inquiry nahi mili ya kisi aur farmer ki hai }
+        '409': { description: Inquiry pehle jawab ho chuki hai, ya harvest sold hai }
+
+  '/inquiries/{id}/withdraw':
+    post:
+      summary: Buyer apni pending inquiry wapas leta hai
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Status withdrawn }
+        '404': { description: Inquiry nahi mili ya kisi aur buyer ki hai }
+        '409': { description: Sirf pending inquiry withdraw ho sakti hai }
+
+  /notifications:
+    get:
+      summary: Apni notifications (naye pehle)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: pageSize, in: query, schema: { type: integer, default: 20, maximum: 50 } }
+      responses:
+        '200': { description: "{items, page, pageSize, total}" }
+    delete:
+      summary: Apni saari notifications saaf karta hai
+      security: [{ bearerAuth: [] }]
+      responses:
+        '204': { description: Saaf ho gayin }
+
+  /notifications/unread-count:
+    get:
+      summary: Kitni notifications na parhi hui hain
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: "{ unread }" }
+
+  /notifications/read-all:
+    post:
+      summary: Saari notifications read mark karta hai
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: "{ updated }" }
+
+  '/notifications/{id}/read':
+    post:
+      summary: Ek notification read mark karta hai
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: "{ id, read }" }
+        '404': { description: Apni notification nahi mili }
+
+  /activities:
+    get:
+      summary: Apni activity feed (admin ko platform bhar ki)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: pageSize, in: query, schema: { type: integer, default: 20, maximum: 50 } }
+      responses:
+        '200': { description: "{items, page, pageSize, total}" }
+
 components:
   securitySchemes:
     bearerAuth:
@@ -432,6 +546,24 @@ components:
         experienceYears: { type: integer }
         businessName: { type: string }
         description: { type: string }
+
+    InquiryInput:
+      type: object
+      required: [harvestId, quantity, offeredPrice]
+      additionalProperties: false
+      properties:
+        harvestId: { type: string }
+        quantity: { type: number, minimum: 0, description: Listing ki unit mein (kg, maund ya ton) }
+        offeredPrice: { type: number, minimum: 0, description: Per unit price PKR mein }
+        message: { type: string, maxLength: 2000 }
+
+    InquiryRespond:
+      type: object
+      required: [status]
+      additionalProperties: false
+      properties:
+        status: { type: string, enum: [accepted, declined] }
+        reply: { type: string, maxLength: 1000 }
 
     Preferences:
       type: object

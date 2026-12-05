@@ -20,6 +20,11 @@ import { usersRouter } from './modules/users/routes.js';
 import { uploadsRouter } from './modules/uploads/routes.js';
 import { harvestsRouter } from './modules/harvests/routes.js';
 import { marketplaceRouter } from './modules/marketplace/routes.js';
+import { inquiriesRouter } from './modules/inquiries/routes.js';
+import {
+  activitiesRouter,
+  notificationsRouter,
+} from './modules/notifications/routes.js';
 
 export function createApp() {
   const app = express();
@@ -64,6 +69,9 @@ export function createApp() {
   app.use('/api/v1/uploads', uploadsRouter);
   app.use('/api/v1/harvests', harvestsRouter);
   app.use('/api/v1/marketplace', marketplaceRouter);
+  app.use('/api/v1/inquiries', inquiriesRouter);
+  app.use('/api/v1/notifications', notificationsRouter);
+  app.use('/api/v1/activities', activitiesRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
