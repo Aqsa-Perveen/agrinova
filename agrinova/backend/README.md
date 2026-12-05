@@ -1,9 +1,10 @@
 # AgriNova backend
 
 Yeh AgriNova ka server hai (Stage 2). Frontend abhi waisa hi hai — Phase 8 tak us mein
-koi tabdeeli nahi hoti. Abhi **Phase 0 aur Phase 1** mukammal hain: server chalta hai,
-`.env` check karta hai, `/api/v1/health` database ki halat batata hai, aur database mein
-15 tables, 72 districts, ek admin aur development ka demo data maujood hai.
+koi tabdeeli nahi hoti. Abhi **Phase 0, 1 aur 2** mukammal hain: server chalta hai,
+`.env` check karta hai, `/api/v1/health` database ki halat batata hai, database mein
+15 tables + 72 districts + admin + demo data hai, aur asli login (register, login,
+refresh, logout, password change, profile) kaam karta hai.
 
 ## Pehli baar chalane ke liye (PowerShell, is folder mein)
 
@@ -72,7 +73,7 @@ npm run db:studio
 | `npm run db:seed` | districts, admin aur (development mein) demo data bharta hai; dobara chalane par duplicate nahi banta |
 | `npm run db:studio` | Prisma Studio kholta hai — browser mein tables aur data dekhne ke liye |
 | `npm run dev` | server chalata hai aur file badalne par khud restart karta hai |
-| `npm test` | tests chalata hai; database wala test MySQL ke baghair khud ko skip kar deta hai |
+| `npm test` | tests chalata hai; database wale tests MySQL ke baghair khud ko skip kar dete hain |
 
 ## Structure
 
@@ -93,13 +94,32 @@ backend/
   openapi.yaml              API contract
 ```
 
+## Auth kaise kaam karta hai (Phase 2)
+
+- `POST /api/v1/auth/register/:role` — role URL se aata hai (`admin` yahan nahi).
+  Provider ka account `pending` banta hai, farmer/buyer ka `approved`.
+- `POST /api/v1/auth/login` — 15 minute ka access token JSON mein, aur 7 din ka refresh
+  token httpOnly cookie (`agrinova_refresh`) mein. Ghalat email aur ghalat password ka
+  jawab ek hi hai: "Email or password is incorrect." 5 ghalat koshishon par account
+  15 minute ke liye lock ho jata hai.
+- `POST /api/v1/auth/refresh` — naya access token; cookie har dafa badalti hai
+  (rotation). Purani cookie dobara aaye to poori session family revoke ho jati hai.
+  Is request par header `X-Requested-With: agrinova` lazmi hai (CSRF se bachao).
+- `POST /api/v1/auth/logout` — refresh token band, cookie clear.
+- `GET /api/v1/auth/me` — maujooda user; password hash kabhi jawab mein nahi aata.
+- `POST /api/v1/auth/change-password` — purana password lazmi; badalne par saare
+  refresh tokens band.
+- `PATCH /api/v1/users/me` — sirf whitelisted fields (role/active/status body se
+  bhejne par 422). `GET`/`PUT /api/v1/users/me/preferences` — notification settings.
+
+Poora contract `openapi.yaml` mein hai.
+
 ## Abhi kya nahi hai
 
-- Koi auth/login nahi (Phase 2).
-- Koi business endpoint nahi (Phase 3 ke baad). Abhi sirf `/api/v1/health` hai.
-- Tests: `tests/seed.test.js` asli test database par chalta hai; database na milne par
-  skip hota hai aur terminal mein wajah likhta hai. Development database ko test kabhi
-  nahi chhoota.
+- Koi harvest/marketplace/service/booking endpoint nahi (Phase 3 se aage).
+- Tests: database wale tests (`seed.test.js`, `auth.test.js`) asli MySQL test database
+  par chalte hain; database na milne par skip hote hain aur terminal mein wajah likhte
+  hain. Development database ko test kabhi nahi chhoota.
 
 ## Secrets
 

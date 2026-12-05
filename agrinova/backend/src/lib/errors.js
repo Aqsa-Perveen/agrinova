@@ -24,3 +24,11 @@ export const notFound = (message = 'Not found.') =>
   new AppError(404, 'NOT_FOUND', message);
 
 export const conflict = (message) => new AppError(409, 'CONFLICT', message);
+
+// 422 = input ki shakal theek hai magar values ghalat (Zod ke fields ke saath).
+export const validationFailed = (fields) =>
+  new AppError(422, 'VALIDATION_ERROR', 'Please check the highlighted fields.', fields);
+
+// Account lock (5 ghalat password) aur rate limits ke liye.
+export const tooManyRequests = (message) =>
+  new AppError(429, 'TOO_MANY_REQUESTS', message);

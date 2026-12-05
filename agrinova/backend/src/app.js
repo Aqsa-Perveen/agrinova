@@ -2,6 +2,7 @@
 // import kar sakein — asli port kholne ki zaroorat nahi.
 
 import express from 'express';
+import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import helmet from 'helmet';
 import pinoHttp from 'pino-http';
@@ -12,6 +13,8 @@ import { requestId } from './middleware/requestId.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { apiLimiter } from './middleware/rateLimit.js';
 import { healthRouter } from './modules/health/routes.js';
+import { authRouter } from './modules/auth/routes.js';
+import { usersRouter } from './modules/users/routes.js';
 
 export function createApp() {
   const app = express();
@@ -36,8 +39,12 @@ export function createApp() {
     }),
   );
   app.use(express.json({ limit: '100kb' }));
+  app.use(cookieParser());
 
-  app.use('/api/v1', apiLimiter, healthRouter);
+  app.use('/api/v1', apiLimiter);
+  app.use('/api/v1', healthRouter);
+  app.use('/api/v1/auth', authRouter);
+  app.use('/api/v1/users', usersRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

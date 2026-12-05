@@ -1,13 +1,19 @@
 openapi: 3.0.3
 info:
   title: AgriNova API
-  version: 0.1.0
+  version: 0.2.0
   description: |
-    AgriNova ka backend API. Phase 0 mein sirf health endpoint maujood hai.
+    AgriNova ka backend API. Phase 0 se 2 tak: health, auth (register, login,
+    refresh, logout, me, change-password) aur profile/preferences.
+
     Har error ek hi shakal mein aata hai:
     `{ "error": { "code", "message", "fields?", "requestId" } }`
+
+    Access token 15 minute chalta hai; refresh token httpOnly cookie
+    (`agrinova_refresh`) mein aata hai aur har refresh par badal jata hai.
 servers:
   - url: http://localhost:4000/api/v1
+
 paths:
   /health:
     get:
@@ -24,10 +30,272 @@ paths:
                   db: { type: string, example: up }
         '503':
           description: Server chal raha hai magar database se connection nahi
+
+  /auth/register/{role}:
+    post:
+      summary: Naya account (role sirf URL se; admin nahi)
+      parameters:
+        - name: role
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [farmer, buyer, storage_provider, transport_provider]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RegisterInput' }
+      responses:
+        '201':
+          description: Account bana; access token aur refresh cookie
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Session' }
+        '409':
+          description: Email pehle se maujood hai, ya role allowed nahi
+        '422':
+          description: Validation error (unknown fields bhi)
+
+  /auth/login:
+    post:
+      summary: Email aur password se login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+      responses:
+        '200':
+          description: Login ho gaya
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Session' }
+        '401':
+          description: Email ya password ghalat (dono ka ek hi paigham)
+        '403':
+          description: Account suspended
+        '429':
+          description: 5 ghalat koshishon ke baad account 15 minute ke liye lock
+
+  /auth/refresh:
+    post:
+      summary: Naya access token (refresh token rotate hota hai)
+      parameters:
+        - name: X-Requested-With
+          in: header
+          required: true
+          schema: { type: string, enum: [agrinova] }
+      responses:
+        '200':
+          description: Naya access token aur nayi refresh cookie
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Session' }
+        '401':
+          description: Refresh token nahi, expire, ya dobara istemal hua (family revoke)
+        '403':
+          description: Custom header missing
+
+  /auth/logout:
+    post:
+      summary: Refresh token revoke aur cookie clear
+      responses:
+        '204': { description: Logout ho gaya }
+
+  /auth/me:
+    get:
+      summary: Maujooda user (password hash ke baghair)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: User
           content:
             application/json:
               schema:
                 type: object
                 properties:
-                  status: { type: string, example: error }
-                  db: { type: string, example: down }
+                  user: { $ref: '#/components/schemas/User' }
+        '401': { description: Token nahi ya expire }
+
+  /auth/change-password:
+    post:
+      summary: Password badalna (purana password lazmi)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [currentPassword, newPassword]
+              properties:
+                currentPassword: { type: string }
+                newPassword: { type: string, minLength: 8 }
+      responses:
+        '204': { description: Password badal gaya; saare refresh tokens revoke }
+        '401': { description: Purana password ghalat }
+
+  /users/me:
+    patch:
+      summary: Profile update (sirf whitelisted fields)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProfileUpdate' }
+      responses:
+        '200':
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user: { $ref: '#/components/schemas/User' }
+        '409': { description: Email kisi aur ka hai }
+        '422': { description: Unknown field ya ghalat value }
+
+  /users/me/preferences:
+    get:
+      summary: Notification preferences
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Preferences
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  preferences: { $ref: '#/components/schemas/Preferences' }
+    put:
+      summary: Notification preferences save karna
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Preferences' }
+      responses:
+        '200':
+          description: Saved preferences
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  preferences: { $ref: '#/components/schemas/Preferences' }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code: { type: string }
+            message: { type: string }
+            fields:
+              type: object
+              additionalProperties: { type: string }
+            requestId: { type: string }
+
+    User:
+      type: object
+      properties:
+        id: { type: string }
+        role:
+          type: string
+          enum: [farmer, buyer, storage_provider, transport_provider, admin]
+        email: { type: string }
+        fullName: { type: string }
+        phone: { type: string }
+        province: { type: string }
+        district: { type: string }
+        tehsil: { type: string }
+        village: { type: string }
+        address: { type: string }
+        farmSize: { type: number, nullable: true }
+        landUnit: { type: string }
+        soilType: { type: string }
+        irrigation: { type: string }
+        experienceYears: { type: integer, nullable: true }
+        businessName: { type: string }
+        description: { type: string }
+        registrationStatus:
+          type: string
+          enum: [pending, approved, rejected]
+        registrationNote: { type: string }
+        active: { type: boolean }
+        createdAt: { type: string, format: date-time }
+
+    Session:
+      type: object
+      properties:
+        accessToken: { type: string }
+        user: { $ref: '#/components/schemas/User' }
+
+    RegisterInput:
+      type: object
+      required: [fullName, email, password]
+      additionalProperties: false
+      properties:
+        fullName: { type: string, maxLength: 120 }
+        email: { type: string, format: email }
+        password: { type: string, minLength: 8 }
+        phone: { type: string, example: '0300-1234567' }
+        province: { type: string }
+        district: { type: string }
+        tehsil: { type: string }
+        village: { type: string }
+        address: { type: string }
+        farmSize: { type: number }
+        landUnit: { type: string, enum: [acre, hectare, kanal] }
+        soilType: { type: string }
+        irrigation: { type: string }
+        experienceYears: { type: integer, minimum: 0, maximum: 100 }
+        businessName: { type: string }
+        description: { type: string }
+
+    ProfileUpdate:
+      type: object
+      additionalProperties: false
+      properties:
+        fullName: { type: string }
+        email: { type: string, format: email }
+        phone: { type: string }
+        province: { type: string }
+        district: { type: string }
+        tehsil: { type: string }
+        village: { type: string }
+        address: { type: string }
+        farmSize: { type: number }
+        landUnit: { type: string, enum: [acre, hectare, kanal] }
+        soilType: { type: string }
+        irrigation: { type: string }
+        experienceYears: { type: integer }
+        businessName: { type: string }
+        description: { type: string }
+
+    Preferences:
+      type: object
+      additionalProperties: false
+      properties:
+        emailUpdates: { type: boolean }
+        bookingAlerts: { type: boolean }
+        marketDigest: { type: boolean }
+        compact: { type: boolean }
