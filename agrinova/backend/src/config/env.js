@@ -39,6 +39,26 @@ const schema = z.object({
   LOG_LEVEL: z
     .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace'])
     .default('info'),
+
+  // Seed (`npm run db:seed`) ke liye. Server in ke baghair bhi chalta hai,
+  // lekin seed inko maangta hai.
+  ADMIN_EMAIL: z.string().email('ADMIN_EMAIL must be a valid email').optional(),
+  ADMIN_PASSWORD: z
+    .string()
+    .min(8, 'ADMIN_PASSWORD must be at least 8 characters')
+    .refine(
+      (value) => !value.includes('CHANGE_ME'),
+      'ADMIN_PASSWORD is still the example value. Make a new one.',
+    )
+    .optional(),
+  DEMO_PASSWORD: z
+    .string()
+    .min(8, 'DEMO_PASSWORD must be at least 8 characters')
+    .refine(
+      (value) => !value.includes('CHANGE_ME'),
+      'DEMO_PASSWORD is still the example value. Make a new one.',
+    )
+    .optional(),
 });
 
 const result = schema.safeParse(process.env);
