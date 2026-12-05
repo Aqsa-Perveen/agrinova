@@ -30,6 +30,25 @@ export async function requireAuth(req, _res, next) {
   next();
 }
 
+// Public route par bhi agar user ne token bheja ho to usay pehchaan lo (jaise
+// marketplace detail par contact dikhana). Ghalat ya expired token ko yahan
+// nazar andaaz karte hain — public page 401 nahi hona chahiye.
+export async function optionalAuth(req, _res, next) {
+  const header = req.get('authorization') || '';
+  const [scheme, token] = header.split(' ');
+  if (scheme !== 'Bearer' || !token) return next();
+
+  try {
+    const payload = verifyAccessToken(token);
+    const user = await prisma.user.findUnique({ where: { id: payload.sub } });
+    if (user && user.active !== false) req.user = user;
+  } catch {
+    // Token kharab hai — guest ki tarah aage barh jao.
+  }
+
+  next();
+}
+
 // requireRole('admin') ya requireRole('farmer', 'buyer') — baqi sab 403.
 export function requireRole(...roles) {
   return function checkRole(req, _res, next) {

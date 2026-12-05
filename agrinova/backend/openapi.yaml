@@ -1,10 +1,11 @@
 openapi: 3.0.3
 info:
   title: AgriNova API
-  version: 0.2.0
+  version: 0.3.0
   description: |
-    AgriNova ka backend API. Phase 0 se 2 tak: health, auth (register, login,
-    refresh, logout, me, change-password) aur profile/preferences.
+    AgriNova ka backend API. Phase 0 se 3 tak: health, auth (register, login,
+    refresh, logout, me, change-password), profile/preferences, image upload,
+    harvests (CRUD, publish, availability) aur marketplace (list, detail, stats).
 
     Har error ek hi shakal mein aata hai:
     `{ "error": { "code", "message", "fields?", "requestId" } }`
@@ -192,6 +193,147 @@ paths:
                 type: object
                 properties:
                   preferences: { $ref: '#/components/schemas/Preferences' }
+
+  /uploads/images:
+    post:
+      summary: Ek image upload karein (multipart field `image`)
+      description: JPEG, PNG ya WebP, maximum 5 MB. Image WebP ban kar `/uploads/images/...` par save hoti hai; EXIF (GPS, camera) nikal diya jata hai.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [image]
+              properties:
+                image: { type: string, format: binary }
+      responses:
+        '201':
+          description: Image save ho gayi
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  url: { type: string, example: /uploads/images/1733400000000-ab12cd34.webp }
+                  width: { type: integer }
+                  height: { type: integer }
+                  bytes: { type: integer }
+        '401': { description: Login zaroori hai }
+        '413': { description: File 5 MB se bari hai }
+        '422': { description: File image nahi hai }
+
+  /harvests/mine:
+    get:
+      summary: Farmer ki apni harvests (page, pageSize)
+      responses:
+        '200': { description: "{items, page, pageSize, total}" }
+
+  /harvests/summary:
+    get:
+      summary: Farmer ke dashboard ke counts (published, drafts, sold, totalKg)
+      responses:
+        '200': { description: Counts }
+
+  /harvests:
+    post:
+      summary: "Nayi harvest banao (draft, ya publish=true ke saath seedha published)"
+      responses:
+        '201': { description: Harvest ban gayi }
+        '422': { description: Form ki values ghalat hain }
+
+  '/harvests/{id}':
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string }
+    get:
+      summary: Ek harvest (owner ya admin)
+      responses:
+        '200': { description: Harvest }
+        '404': { description: Harvest nahi mili ya kisi aur ki hai }
+    patch:
+      summary: Harvest badlo (sirf owner)
+      responses:
+        '200': { description: Updated harvest }
+        '404': { description: Harvest nahi mili }
+    delete:
+      summary: Harvest mitado (sirf owner; khuli inquiry ho to 409)
+      responses:
+        '204': { description: Mit gayi }
+        '409': { description: Khuli inquiry maujood hai }
+
+  '/harvests/{id}/publish':
+    post:
+      summary: Draft ko published karo
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Published }
+        '409': { description: Sirf draft publish ho sakti hai }
+
+  '/harvests/{id}/unpublish':
+    post:
+      summary: Published ko wapas draft karo
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Draft }
+        '409': { description: Sirf published wapas ho sakti hai }
+
+  '/harvests/{id}/availability':
+    patch:
+      summary: availability badlo (available <-> reserved, dono se sold)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Updated harvest }
+        '409': { description: Yeh transition allowed nahi }
+
+  /marketplace/listings:
+    get:
+      summary: Public listings (sirf published + available + active farmer)
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - { name: crop, in: query, schema: { type: string } }
+        - { name: category, in: query, schema: { type: string } }
+        - { name: province, in: query, schema: { type: string } }
+        - { name: district, in: query, schema: { type: string } }
+        - { name: minPrice, in: query, schema: { type: number } }
+        - { name: maxPrice, in: query, schema: { type: number } }
+        - { name: sort, in: query, schema: { type: string, enum: [newest, priceAsc, priceDesc, quantityDesc, harvestSoon] } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: pageSize, in: query, schema: { type: integer, default: 20, maximum: 50 } }
+      responses:
+        '200': { description: "{items, page, pageSize, total}" }
+
+  '/marketplace/listings/{id}':
+    get:
+      summary: Listing detail (contact sirf owner, admin ya accepted buyer ko)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Listing + farmer + similar 4 }
+        '404': { description: Listing nahi mili ya published nahi hai }
+
+  /marketplace/stats:
+    get:
+      summary: Public counts (listings, totalKg, farmers, districts, avgPrice)
+      responses:
+        '200': { description: Stats }
 
 components:
   securitySchemes:

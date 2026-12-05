@@ -85,9 +85,12 @@ backend/
   prisma/data/districts.js  72 districts (frontend locations.js se)
   src/config/env.js         .env padhta aur check karta hai (Zod)
   src/db/prisma.js          ek shared Prisma client
-  src/middleware/           requestId, error handler, rate limit
-  src/lib/                  errors, logger
+  src/middleware/           requestId, error handler, rate limit, auth
+  src/lib/                  errors, logger, catalog (crops/units), storage (sharp)
   src/modules/health/       GET /api/v1/health
+  src/modules/uploads/      POST /api/v1/uploads/images
+  src/modules/harvests/     harvests CRUD, publish, availability
+  src/modules/marketplace/  public listings, detail, stats
   src/app.js                Express app (tests isi ko import karte hain)
   src/server.js             server start + clean shutdown
   tests/                    Vitest + Supertest tests
@@ -114,12 +117,34 @@ backend/
 
 Poora contract `openapi.yaml` mein hai.
 
+## Harvests, photos aur marketplace (Phase 3)
+
+- `POST /api/v1/uploads/images` — multipart field `image` (JPEG, PNG ya WebP, max 5 MB).
+  `sharp` photo ko seedha karta hai, bara hone par 1600px tak chhota karta hai, WebP
+  banata hai aur **EXIF (GPS, camera, phone) hata deta hai**. Jawab: `{ url, width, height, bytes }`.
+  File `uploads/images/` mein jati hai aur `/uploads/...` par serve hoti hai.
+- `POST /api/v1/harvests` — draft banta hai; `publish: true` bhejein to seedha published.
+  `quantityKg` server khud nikalta hai (kg 1, maund 40, ton 1000), `category` crop se aati hai.
+- `GET /api/v1/harvests/mine` (`?page=&pageSize=`) aur `GET /api/v1/harvests/summary`.
+- `PATCH`/`DELETE /api/v1/harvests/:id` — sirf owner; kisi aur ki harvest par **404**
+  (taake pata na chale ke woh maujood hai). Khuli inquiry ho to delete **409**.
+- `POST /:id/publish`, `POST /:id/unpublish`, `PATCH /:id/availability` — sirf allowed
+  transitions: available <-> reserved, dono se sold; sold se wapas nahi (warna 409).
+- `GET /api/v1/marketplace/listings` — sirf **published + available** harvests jin ka farmer
+  active ho. Filters: `q, crop, category, province, district, minPrice, maxPrice, sort, page, pageSize`.
+  Jawab `{ items, page, pageSize, total }`.
+- `GET /api/v1/marketplace/listings/:id` — guest ko farmer ka pehla naam aur
+  "(sign in to contact)" dikhta hai, phone `null`; owner, admin ya accepted buyer ko poora
+  naam aur phone. `GET /api/v1/marketplace/stats` — public counts.
+
 ## Abhi kya nahi hai
 
-- Koi harvest/marketplace/service/booking endpoint nahi (Phase 3 se aage).
-- Tests: database wale tests (`seed.test.js`, `auth.test.js`) asli MySQL test database
-  par chalte hain; database na milne par skip hote hain aur terminal mein wajah likhte
-  hain. Development database ko test kabhi nahi chhoota.
+- Koi inquiry/service/booking/shared-logistics/admin endpoint nahi (Phase 4 se aage).
+- Purani upload ki hui magar kisi harvest se na juri photos 24 ghante baad saaf karne
+  wala script abhi nahi hai (plan mein hai).
+- Tests: database wale tests (`seed.test.js`, `auth.test.js`, `harvests.test.js`) asli MySQL
+  test database par chalte hain; database na milne par skip hote hain aur terminal mein
+  wajah likhte hain. Development database ko test kabhi nahi chhoota.
 
 ## Secrets
 

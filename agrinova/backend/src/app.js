@@ -1,6 +1,8 @@
 // Express app yahan banti hai (server.js se alag), taake tests bhi isi app ko
 // import kar sakein — asli port kholne ki zaroorat nahi.
 
+import { resolve } from 'node:path';
+
 import express from 'express';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
@@ -15,6 +17,9 @@ import { apiLimiter } from './middleware/rateLimit.js';
 import { healthRouter } from './modules/health/routes.js';
 import { authRouter } from './modules/auth/routes.js';
 import { usersRouter } from './modules/users/routes.js';
+import { uploadsRouter } from './modules/uploads/routes.js';
+import { harvestsRouter } from './modules/harvests/routes.js';
+import { marketplaceRouter } from './modules/marketplace/routes.js';
 
 export function createApp() {
   const app = express();
@@ -41,10 +46,24 @@ export function createApp() {
   app.use(express.json({ limit: '100kb' }));
   app.use(cookieParser());
 
+  // Upload ki hui photos browser ko seedha serve hoti hain. Filenames random
+  // hain aur badalti nahi, is liye cache karna safe hai.
+  app.use(
+    '/uploads',
+    express.static(resolve(env.UPLOAD_DIR), {
+      index: false,
+      maxAge: '7d',
+      setHeaders: (res) => res.setHeader('X-Content-Type-Options', 'nosniff'),
+    }),
+  );
+
   app.use('/api/v1', apiLimiter);
   app.use('/api/v1', healthRouter);
   app.use('/api/v1/auth', authRouter);
   app.use('/api/v1/users', usersRouter);
+  app.use('/api/v1/uploads', uploadsRouter);
+  app.use('/api/v1/harvests', harvestsRouter);
+  app.use('/api/v1/marketplace', marketplaceRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
