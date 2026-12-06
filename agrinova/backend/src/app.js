@@ -25,6 +25,8 @@ import {
   activitiesRouter,
   notificationsRouter,
 } from './modules/notifications/routes.js';
+import { providerRouter, servicesRouter } from './modules/services/routes.js';
+import { adminRouter } from './modules/admin/routes.js';
 
 export function createApp() {
   const app = express();
@@ -70,6 +72,9 @@ export function createApp() {
   app.use('/api/v1/harvests', harvestsRouter);
   app.use('/api/v1/marketplace', marketplaceRouter);
   app.use('/api/v1/inquiries', inquiriesRouter);
+  app.use('/api/v1/services', servicesRouter);
+  app.use('/api/v1/provider', providerRouter);
+  app.use('/api/v1/admin', adminRouter);
   app.use('/api/v1/notifications', notificationsRouter);
   app.use('/api/v1/activities', activitiesRouter);
 

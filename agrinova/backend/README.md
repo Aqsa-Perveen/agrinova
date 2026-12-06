@@ -1,11 +1,12 @@
 # AgriNova backend
 
 Yeh AgriNova ka server hai (Stage 2). Frontend abhi waisa hi hai — Phase 8 tak us mein
-koi tabdeeli nahi hoti. Abhi **Phase 0 se 4** mukammal hain: server chalta hai,
+koi tabdeeli nahi hoti. Abhi **Phase 0 se 5** mukammal hain: server chalta hai,
 `.env` check karta hai, `/api/v1/health` database ki halat batata hai, database mein
 15 tables + 72 districts + admin + demo data hai, asli login (register, login,
 refresh, logout, password change, profile) kaam karta hai, aur photo upload,
-harvests, marketplace, buyer inquiries aur notifications/activities bhi chalte hain.
+harvests, marketplace, buyer inquiries, notifications/activities, provider services
+(storage/transport listing) aur admin ka poora panel bhi chalte hain.
 
 ## Pehli baar chalane ke liye (PowerShell, is folder mein)
 
@@ -92,6 +93,8 @@ backend/
   src/modules/uploads/      POST /api/v1/uploads/images
   src/modules/harvests/     harvests CRUD, publish, availability
   src/modules/marketplace/  public listings, detail, stats
+  src/modules/services/     provider services (storage/transport) aur provider stats
+  src/modules/admin/        overview, users, registrations review, listing review
   src/app.js                Express app (tests isi ko import karte hain)
   src/server.js             server start + clean shutdown
   tests/                    Vitest + Supertest tests
@@ -162,13 +165,52 @@ Poora contract `openapi.yaml` mein hai.
   asli action wali transaction mein banta hai (`src/lib/notify.js`), taake action ho
   magar notification na ho — aisa na ho.
 
+## Provider services aur admin (Phase 5)
+
+**Do-level approval:** provider ka registration pehle, phir us ki listing. Dono
+`approved` hon, warna service na public hoti hai na bookable. Rule ek hi jagah hai
+(`src/lib/visibility.js`), aur marketplace, services list aage chal kar bookings aur
+shared logistics bhi wohi use karenge.
+
+- `GET /api/v1/services` — sirf **farmer**; filters `kind, crop, district, page, pageSize`.
+  Sirf approved + available listings jin ka provider approved aur active ho. Provider
+  ka phone/email yahan kabhi nahi aata.
+- `GET /api/v1/services/:id` — farmer, owner ya admin; kisi aur role ko (aur non-public
+  listing par) **404**.
+- `GET /api/v1/services/mine` aur `GET /api/v1/provider/stats` — provider ke apne
+  listings aur dashboard numbers (live, pending listings, capacity, bookings, earnings).
+- `POST /api/v1/services` — sirf provider, aur sirf jab registration **approved** ho
+  (warna 403). Kind role se aati hai: `storage_provider` → storage,
+  `transport_provider` → transport. Har nayi listing `pending` banti hai aur sab admins
+  ko notification jati hai. Storage ke liye storageType, availableCapacityKg (default
+  total capacity), pricePerKgPerMonth aur supportedCrops lazmi; transport ke liye
+  vehicleType, baseFee, pricePerKm, transportTypes aur serviceAreas lazmi (warna 422
+  field ke paigham ke saath).
+- `PATCH`/`DELETE /api/v1/services/:id` — sirf owner (warna 404). **Har tabdeeli listing ko
+  dobara `pending` kar deti hai** aur admin note khali kar deti hai. Khuli booking
+  (pending/accepted) ho to delete **409**.
+- `POST /api/v1/services/:id/toggle-availability` — sirf approved listing; available ↔
+  unavailable. Unavailable service farmer list se ghayab ho jati hai.
+- `GET /api/v1/admin/overview` — users, farmers, buyers, providers, admins, suspended,
+  published harvests, approved listings, pending registrations/listings/bookings, open
+  reports, inquiries aur do values (marketplaceKg, bookingValue).
+- `GET /api/v1/admin/users` — filters `role, q, active, registrationStatus, page, pageSize`.
+- `PATCH /api/v1/admin/users/:id/active` — suspend/re-activate; **admin account suspend
+  nahi ho sakta (409)**. Suspend hote hi us user ka token bhi band ho jata hai.
+- `GET /api/v1/admin/registrations` (pending pehle) aur
+  `POST /api/v1/admin/registrations/:userId/review` — sirf provider accounts, sirf
+  `pending` par (dobara review par 409). Provider ko notification aur activity jati hai.
+- `GET /api/v1/admin/service-listings` (filters `status, kind`) aur
+  `POST /api/v1/admin/service-listings/:id/review` — `approved`/`rejected` + note, sirf
+  `pending` par. Provider ko notification aur activity.
+
 ## Abhi kya nahi hai
 
-- Koi service/booking/shared-logistics/admin endpoint nahi (Phase 5 se aage).
+- Koi booking, shared-logistics, reports ya recommendation endpoint nahi (Phase 6 se aage).
 - Purani upload ki hui magar kisi harvest se na juri photos 24 ghante baad saaf karne
   wala script abhi nahi hai (plan mein hai).
 - Tests: database wale tests (`seed.test.js`, `auth.test.js`, `harvests.test.js`,
-  `inquiries.test.js`) asli MySQL
+  `inquiries.test.js`, `services.test.js`) asli MySQL
   test database par chalte hain; database na milne par skip hote hain aur terminal mein
   wajah likhte hain. Development database ko test kabhi nahi chhoota.
 

@@ -4,6 +4,7 @@
 import { prisma } from '../../db/prisma.js';
 import { CROPS } from '../../lib/catalog.js';
 import { notFound } from '../../lib/errors.js';
+import { publicHarvestWhere } from '../../lib/visibility.js';
 import { photosFor } from '../harvests/service.js';
 
 const num = (value) => Number(value ?? 0);
@@ -42,11 +43,8 @@ const decorate = (harvest, farmer, photos = []) => {
   };
 };
 
-const visibleWhere = () => ({
-  listingStatus: 'published',
-  availability: 'available',
-  farmer: { active: true },
-});
+// Rule ek hi jagah (lib/visibility.js) — services aur bookings bhi wohi use karte hain.
+const visibleWhere = publicHarvestWhere;
 
 const SORTERS = {
   newest: (a, b) => new Date(b.createdAt) - new Date(a.createdAt),

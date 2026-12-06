@@ -30,6 +30,9 @@ const testDatabaseUrl =
 
 process.env.TEST_DATABASE_URL = testDatabaseUrl;
 process.env.DATABASE_URL = testDatabaseUrl;
+// schema.prisma mein directUrl bhi travel karta hai — migrations test database
+// par hi lagenge, development database par kabhi nahi.
+process.env.MIGRATION_DATABASE_URL = testDatabaseUrl;
 
 process.env.JWT_ACCESS_SECRET =
   process.env.JWT_ACCESS_SECRET || 'test_access_secret_that_is_long_enough_0123456789';

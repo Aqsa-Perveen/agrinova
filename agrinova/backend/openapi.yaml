@@ -1,12 +1,14 @@
 openapi: 3.0.3
 info:
   title: AgriNova API
-  version: 0.4.0
+  version: 0.5.0
   description: |
-    AgriNova ka backend API. Phase 0 se 4 tak: health, auth (register, login,
+    AgriNova ka backend API. Phase 0 se 5 tak: health, auth (register, login,
     refresh, logout, me, change-password), profile/preferences, image upload,
     harvests (CRUD, publish, availability), marketplace (list, detail, stats),
-    inquiries (create, respond, withdraw) aur notifications/activities.
+    inquiries (create, respond, withdraw), notifications/activities, provider
+    services (listing + do-level approval) aur admin (overview, users,
+    registrations review, service listing review).
 
     Har error ek hi shakal mein aata hai:
     `{ "error": { "code", "message", "fields?", "requestId" } }`
@@ -449,6 +451,196 @@ paths:
       responses:
         '200': { description: "{items, page, pageSize, total}" }
 
+  /services:
+    get:
+      summary: Approved storage/transport services (sirf farmer)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: kind, in: query, schema: { type: string, enum: [storage, transport] } }
+        - { name: crop, in: query, schema: { type: string } }
+        - { name: district, in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: pageSize, in: query, schema: { type: integer, default: 20, maximum: 50 } }
+      responses:
+        '200': { description: "{items, page, pageSize, total}; provider ka phone/email kabhi nahi" }
+        '403': { description: Sirf farmer }
+    post:
+      summary: Nayi service listing (sirf approved provider; hamesha pending)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ServiceInput' }
+      responses:
+        '201': { description: Listing bani (listingStatus pending); sab admins ko notification }
+        '403': { description: Sirf provider, aur registration approved honi chahiye }
+        '422': { description: Validation error (kind ke hisaab se lazmi fields) }
+
+  /services/mine:
+    get:
+      summary: Provider ki apni services
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: pageSize, in: query, schema: { type: integer, default: 20, maximum: 50 } }
+      responses:
+        '200': { description: "{items, page, pageSize, total}" }
+        '403': { description: Sirf storage/transport provider }
+
+  '/services/{id}':
+    get:
+      summary: Ek service ki tafseel (farmer, owner ya admin)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Service; non-public service sirf owner/admin ko }
+        '404': { description: Service nahi mili, ya viewer ko dekhne ki ijazat nahi }
+    patch:
+      summary: Service badalna (har tabdeeli listing ko dobara pending kar deti hai)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ServiceInput' }
+      responses:
+        '200': { description: Updated; listingStatus pending aur adminNote khali }
+        '404': { description: Service nahi mili ya kisi aur provider ki hai }
+        '422': { description: Validation error }
+    delete:
+      summary: Service mitana (khuli booking ho to 409)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '204': { description: Mit gayi }
+        '404': { description: Service nahi mili ya kisi aur provider ki hai }
+        '409': { description: Pending ya accepted booking maujood hai }
+
+  '/services/{id}/toggle-availability':
+    post:
+      summary: Service pause ya resume (sirf approved listing)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: availability available <-> unavailable }
+        '404': { description: Service nahi mili ya kisi aur provider ki hai }
+        '409': { description: Listing approved nahi hai }
+
+  /provider/stats:
+    get:
+      summary: Provider dashboard ke numbers
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: "{services, live, pendingListings, capacity, pendingBookings, acceptedBookings, completedBookings, earnings}" }
+        '403': { description: Sirf storage/transport provider }
+
+  /admin/overview:
+    get:
+      summary: Admin dashboard ke counts aur values
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: "{ counts: {...}, value: { marketplaceKg, bookingValue } }" }
+        '403': { description: Sirf admin }
+
+  /admin/users:
+    get:
+      summary: Saare users (filters ke saath)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: role, in: query, schema: { type: string, enum: [farmer, buyer, storage_provider, transport_provider, admin] } }
+        - { name: q, in: query, schema: { type: string } }
+        - { name: active, in: query, schema: { type: string, enum: ['true', 'false'] } }
+        - { name: registrationStatus, in: query, schema: { type: string, enum: [pending, approved, rejected] } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: pageSize, in: query, schema: { type: integer, default: 20, maximum: 50 } }
+      responses:
+        '200': { description: "{items, page, pageSize, total}" }
+        '403': { description: Sirf admin }
+
+  '/admin/users/{id}/active':
+    patch:
+      summary: User suspend ya re-activate (admin ko suspend nahi kar sakte)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [active]
+              additionalProperties: false
+              properties:
+                active: { type: boolean }
+      responses:
+        '200': { description: "{ ...user, active }" }
+        '404': { description: Account nahi mila }
+        '409': { description: Admin account suspend nahi ho sakta }
+
+  /admin/registrations:
+    get:
+      summary: Provider registrations (pending pehle)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [pending, approved, rejected] } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: pageSize, in: query, schema: { type: integer, default: 20, maximum: 50 } }
+      responses:
+        '200': { description: "{items, page, pageSize, total}" }
+        '403': { description: Sirf admin }
+
+  '/admin/registrations/{userId}/review':
+    post:
+      summary: Provider registration approve ya reject
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: userId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReviewDecision' }
+      responses:
+        '200': { description: Status badla; provider ko notification aur activity }
+        '404': { description: Account nahi mila ya provider nahi hai }
+        '409': { description: Registration pehle review ho chuki hai }
+
+  /admin/service-listings:
+    get:
+      summary: Saari service listings (filters ke saath)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [pending, approved, rejected] } }
+        - { name: kind, in: query, schema: { type: string, enum: [storage, transport] } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: pageSize, in: query, schema: { type: integer, default: 20, maximum: 50 } }
+      responses:
+        '200': { description: "{items, page, pageSize, total}" }
+        '403': { description: Sirf admin }
+
+  '/admin/service-listings/{id}/review':
+    post:
+      summary: Service listing approve ya reject (note ke saath)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReviewDecision' }
+      responses:
+        '200': { description: Updated listing; provider ko notification aur activity }
+        '404': { description: Service nahi mili }
+        '409': { description: Listing pehle review ho chuki hai }
+
 components:
   securitySchemes:
     bearerAuth:
@@ -564,6 +756,53 @@ components:
       properties:
         status: { type: string, enum: [accepted, declined] }
         reply: { type: string, maxLength: 1000 }
+
+    ServiceInput:
+      type: object
+      required: [title, province, district, capacityKg]
+      additionalProperties: false
+      description: |
+        Kind body se nahi aati (role se aati hai). Storage ke liye
+        storageType, pricePerKgPerMonth aur supportedCrops lazmi hain;
+        transport ke liye vehicleType, baseFee, pricePerKm, transportTypes
+        aur serviceAreas lazmi hain.
+      properties:
+        title: { type: string, maxLength: 160 }
+        province: { type: string }
+        district: { type: string }
+        capacityKg: { type: number, minimum: 0.01 }
+        storageType: { type: string }
+        availableCapacityKg: { type: number, minimum: 0 }
+        pricePerKgPerMonth: { type: number, minimum: 0.01 }
+        vehicleType: { type: string }
+        baseFee: { type: number, minimum: 0 }
+        pricePerKm: { type: number, minimum: 0.01 }
+        supportedCrops:
+          type: array
+          maxItems: 20
+          items: { type: string }
+        facilities:
+          type: array
+          items: { type: string }
+        transportTypes:
+          type: array
+          items: { type: string }
+        serviceAreas:
+          type: array
+          items: { type: string }
+        description: { type: string, maxLength: 2000 }
+        photos:
+          type: array
+          maxItems: 6
+          items: { type: string }
+
+    ReviewDecision:
+      type: object
+      required: [decision]
+      additionalProperties: false
+      properties:
+        decision: { type: string, enum: [approved, rejected] }
+        note: { type: string, maxLength: 1000 }
 
     Preferences:
       type: object
