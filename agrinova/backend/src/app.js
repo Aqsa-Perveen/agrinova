@@ -26,6 +26,7 @@ import {
   notificationsRouter,
 } from './modules/notifications/routes.js';
 import { providerRouter, servicesRouter } from './modules/services/routes.js';
+import { bookingsRouter } from './modules/bookings/routes.js';
 import { adminRouter } from './modules/admin/routes.js';
 
 export function createApp() {
@@ -74,6 +75,7 @@ export function createApp() {
   app.use('/api/v1/inquiries', inquiriesRouter);
   app.use('/api/v1/services', servicesRouter);
   app.use('/api/v1/provider', providerRouter);
+  app.use('/api/v1/bookings', bookingsRouter);
   app.use('/api/v1/admin', adminRouter);
   app.use('/api/v1/notifications', notificationsRouter);
   app.use('/api/v1/activities', activitiesRouter);

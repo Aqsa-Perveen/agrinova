@@ -204,13 +204,46 @@ shared logistics bhi wohi use karenge.
   `POST /api/v1/admin/service-listings/:id/review` — `approved`/`rejected` + note, sirf
   `pending` par. Provider ko notification aur activity.
 
+## Bookings aur capacity (Phase 6)
+
+**Cost hamesha server ka:** storage = quantity_kg x price_per_kg_per_month x months;
+transport = base_fee + price_per_km x distance_km. Client ka bheja hua `estimatedCost`
+strict schema ki wajah se reject hota hai, is liye browser ki value kabhi database mein
+nahi jati.
+
+- `GET /api/v1/bookings/estimate` — sirf **farmer**; `serviceId, quantityKg` aur
+  (kind ke hisaab se) `durationMonths` ya `distanceKm`. Sirf bookable service par
+  jawab deta hai, warna 404.
+- `POST /api/v1/bookings` — sirf farmer. Storage par: mahine ≥ 1, crop listing ke
+  `service_crops` mein, aur quantity free capacity se kam; transport par: pickup,
+  destination, distance aur vehicle capacity. **Aaj ya mustaqil ki date** (Asia/Karachi;
+purani date par 422). Wohi pending booking dobara bhejne par **409** (double click se
+  bachao). Provider aur farmer dono ko notification, aur activity — usi transaction mein.
+- `GET /api/v1/bookings/mine` — farmer ko apni, provider ko apni bookings; `status`
+  filter aur pagination. Phone numbers sirf `accepted`/`completed` par milte hain
+  (warna null) — plan ki privacy rule.
+- `POST /api/v1/bookings/:id/respond` — sirf us service ka provider (warna 404),
+  sirf `pending` par (dobara par 409). Reject par note lazmi (422).
+- `POST /api/v1/bookings/:id/complete` — sirf `accepted` par; storage capacity wapas.
+- `POST /api/v1/bookings/:id/cancel` — sirf farmer, `pending` ya `accepted` par;
+  accepted storage booking ki capacity wapas.
+
+**Capacity ka nazuk rule:** accept par ek hi atomic statement chalta hai —
+`UPDATE services SET available_capacity_kg = available_capacity_kg - ? WHERE id = ? AND
+available_capacity_kg >= ?` — aur agar zero rows badlin to "Not enough free capacity for
+this booking any more." (409). Is liye 20 accepts ek saath aayen to bhi capacity manfi
+nahi hoti. Wapas dene par `LEAST(capacity_kg, available + quantity)` lagta hai, taake
+total capacity se zyada kabhi na ho. Test `tests/bookings.test.js` mein 10 parallel
+accepts chala kar yehi cheez sabit ki jati hai.
+
 ## Abhi kya nahi hai
 
-- Koi booking, shared-logistics, reports ya recommendation endpoint nahi (Phase 6 se aage).
+- Shared-logistics, reports ya recommendation endpoints nahi (Phase 7 se aage).
+- Admin ki bookings/inquiries/shared-logistics lists nahi (Phase 7).
 - Purani upload ki hui magar kisi harvest se na juri photos 24 ghante baad saaf karne
   wala script abhi nahi hai (plan mein hai).
 - Tests: database wale tests (`seed.test.js`, `auth.test.js`, `harvests.test.js`,
-  `inquiries.test.js`, `services.test.js`) asli MySQL
+  `inquiries.test.js`, `services.test.js`, `bookings.test.js`) asli MySQL
   test database par chalte hain; database na milne par skip hote hain aur terminal mein
   wajah likhte hain. Development database ko test kabhi nahi chhoota.
 

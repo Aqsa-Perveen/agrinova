@@ -36,6 +36,17 @@ export const inquiryLimiter = rateLimit({
   message: rateLimitMessage,
 });
 
+// Booking banana: 30 / ghanta / user (inquiry wala hi rule).
+export const bookingLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 30,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  skip: () => env.isTest,
+  keyGenerator: (req) => `user:${req.user?.id ?? 'anonymous'}`,
+  message: rateLimitMessage,
+});
+
 // Login aur register: 10 koshish / 15 minute / IP. Tests mein band, warna test
 // khud hi limit tak pahunch jate hain.
 export const authLimiter = rateLimit({
