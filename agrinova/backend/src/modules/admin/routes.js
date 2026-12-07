@@ -7,10 +7,17 @@ import { requireAuth, requireRole } from '../../middleware/auth.js';
 import { validateBody, validateQuery } from '../../middleware/validate.js';
 import * as controller from './controller.js';
 import {
+  activityQuerySchema,
+  adminBookingsQuerySchema,
+  adminInquiriesQuerySchema,
+  harvestsQuerySchema,
   registrationsQuerySchema,
+  reportsQuerySchema,
+  reviewReportSchema,
   reviewSchema,
   serviceListingsQuerySchema,
   setActiveSchema,
+  takeDownSchema,
   usersQuerySchema,
 } from './schema.js';
 
@@ -39,4 +46,24 @@ adminRouter.post(
   '/service-listings/:id/review',
   validateBody(reviewSchema),
   controller.reviewServiceListing,
+);
+
+// Phase 7: moderation aur platform bhar ki lists.
+adminRouter.get('/harvests', validateQuery(harvestsQuerySchema), controller.harvests);
+adminRouter.post(
+  '/harvests/:id/take-down',
+  validateBody(takeDownSchema),
+  controller.takeDownHarvest,
+);
+
+adminRouter.get('/bookings', validateQuery(adminBookingsQuerySchema), controller.bookings);
+adminRouter.get('/inquiries', validateQuery(adminInquiriesQuerySchema), controller.inquiries);
+adminRouter.get('/shared-logistics', controller.sharedLogistics);
+adminRouter.get('/activities', validateQuery(activityQuerySchema), controller.activities);
+
+adminRouter.get('/reports', validateQuery(reportsQuerySchema), controller.reports);
+adminRouter.post(
+  '/reports/:id/review',
+  validateBody(reviewReportSchema),
+  controller.reviewReport,
 );

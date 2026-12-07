@@ -11,7 +11,11 @@ import { prisma } from '../../db/prisma.js';
 import { conflict, notFound } from '../../lib/errors.js';
 import { logActivity, notify } from '../../lib/notify.js';
 import { publicUser } from '../../lib/publicUser.js';
+import { bookingDto } from '../bookings/service.js';
+import { harvestDto, photosFor } from '../harvests/service.js';
+import { inquiryDto } from '../inquiries/service.js';
 import { applyListingReview, photosForServices, serviceDto } from '../services/service.js';
+import { computePlans, planDto } from '../sharedLogistics/service.js';
 
 const PROVIDER_ROLES = ['storage_provider', 'transport_provider'];
 
@@ -260,4 +264,159 @@ export async function reviewServiceListing(serviceId, { decision, note }, adminU
     photos: photos.get(service.id) ?? [],
     provider: updated.provider,
   });
+}
+
+// ---------------------------------------------------------------------------
+// Phase 7: platform bhar ki lists (bookings, inquiries, harvests, logistics,
+// activities) — sirf admin ke liye.
+// ---------------------------------------------------------------------------
+
+export async function listBookings({ page, pageSize, status, kind }) {
+  const where = {
+    ...(status ? { status } : {}),
+    ...(kind ? { kind } : {}),
+  };
+
+  const [total, rows] = await Promise.all([
+    prisma.booking.count({ where }),
+    prisma.booking.findMany({
+      where,
+      include: { service: true, farmer: true, provider: true },
+      orderBy: { createdAt: 'desc' },
+      skip: (page - 1) * pageSize,
+      take: pageSize,
+    }),
+  ]);
+
+  const photos = await photosForServices([...new Set(rows.map((row) => row.serviceId))]);
+
+  return {
+    items: rows.map((row) =>
+      bookingDto(row, { photos: photos.get(row.serviceId) ?? [] }),
+    ),
+    page,
+    pageSize,
+    total,
+  };
+}
+
+export async function listInquiries({ page, pageSize, status }) {
+  const where = status ? { status } : {};
+
+  const [total, rows] = await Promise.all([
+    prisma.inquiry.count({ where }),
+    prisma.inquiry.findMany({
+      where,
+      include: { harvest: true, buyer: true, farmer: true },
+      orderBy: { createdAt: 'desc' },
+      skip: (page - 1) * pageSize,
+      take: pageSize,
+    }),
+  ]);
+
+  const photos = await photosFor([...new Set(rows.map((row) => row.harvestId))]);
+
+  return {
+    items: rows.map((row) => inquiryDto(row, photos.get(row.harvestId) ?? [])),
+    page,
+    pageSize,
+    total,
+  };
+}
+
+export async function listHarvests({ page, pageSize, status }) {
+  const where = status ? { listingStatus: status } : {};
+
+  const [total, rows] = await Promise.all([
+    prisma.harvest.count({ where }),
+    prisma.harvest.findMany({
+      where,
+      include: { farmer: true },
+      orderBy: { createdAt: 'desc' },
+      skip: (page - 1) * pageSize,
+      take: pageSize,
+    }),
+  ]);
+
+  const photos = await photosFor(rows.map((row) => row.id));
+
+  return {
+    items: rows.map((row) => ({
+      ...harvestDto(row, photos.get(row.id) ?? []),
+      farmerName: row.farmer?.fullName ?? 'Farmer',
+    })),
+    page,
+    pageSize,
+    total,
+  };
+}
+
+// Admin take-down: listing marketplace se hata kar draft kar deta hai.
+export async function takeDownHarvest(id, { reason }, adminUser) {
+  const harvest = await prisma.harvest.findUnique({
+    where: { id },
+    include: { farmer: true },
+  });
+
+  if (!harvest) throw notFound('Harvest not found.');
+
+  const updated = await prisma.$transaction(async (tx) => {
+    const row = await tx.harvest.update({
+      where: { id },
+      data: { listingStatus: 'draft', availability: 'available', adminNote: reason || null },
+      include: { farmer: true },
+    });
+
+    await notify(tx, [harvest.farmerId], {
+      title: 'Listing taken down',
+      message: `Your ${harvest.crop} listing was taken down by an administrator.${
+        reason ? ` Reason: ${reason}` : ''
+      }`,
+      type: 'admin',
+    });
+
+    await logActivity(tx, [adminUser.id, harvest.farmerId], {
+      title: 'Harvest taken down',
+      message: `A ${harvest.crop} listing was removed from the marketplace.`,
+      type: 'harvest',
+    });
+
+    return row;
+  });
+
+  const photos = await photosFor([updated.id]);
+  return {
+    ...harvestDto(updated, photos.get(updated.id) ?? []),
+    farmerName: updated.farmer?.fullName ?? 'Farmer',
+  };
+}
+
+// Admin ko sab plans dikhte hain (farmer ko sirf apne).
+export async function listSharedLogistics() {
+  const plans = await computePlans();
+  return { items: plans.map((plan) => planDto(plan, { includePhone: true })), total: plans.length };
+}
+
+export async function listActivities({ page, pageSize }) {
+  const [total, rows] = await Promise.all([
+    prisma.activity.count(),
+    prisma.activity.findMany({
+      orderBy: { createdAt: 'desc' },
+      skip: (page - 1) * pageSize,
+      take: pageSize,
+    }),
+  ]);
+
+  return {
+    items: rows.map((row) => ({
+      id: row.id,
+      title: row.title,
+      message: row.message,
+      type: row.type,
+      createdAt: row.createdAt,
+    })),
+    page,
+    pageSize,
+    total,
+  };
 }

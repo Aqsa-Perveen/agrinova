@@ -236,10 +236,46 @@ nahi hoti. Wapas dene par `LEAST(capacity_kg, available + quantity)` lagta hai, 
 total capacity se zyada kabhi na ho. Test `tests/bookings.test.js` mein 10 parallel
 accepts chala kar yehi cheez sabit ki jati hai.
 
+## Shared logistics, reports aur recommendations (Phase 7)
+
+**Shared logistics** (`/api/v1/shared-logistics`, sirf farmer): plan har request par
+database se banta hai — koi cron nahi. Rule wahi hai jo frontend mein tha: published aur
+available harvests, ek hi crop, districts ka haversine fasla **70 km ya kam**, alag alag
+farmers, kam az kam **2 participants**. Transport woh sab se sasti service jo poora wazan
+utha sake (warna sab se bari), storage woh sab se sasta jo crop leta ho aur capacity
+rakhta ho. Har farmer ka hissa kg ke tanasub se hota hai.
+
+Farq sirf `planKey` mein hai: pehle key `crop-district-index` thi jo data badalne par badal
+jati thi. Ab `sha256(crop + sorted harvest ids)` ka 40-character hissa hai, is liye jab tak
+wohi harvests plan mein hain key wohi rehti hai aur `shared_plan_responses` table mein
+saved jawab nahi kho jate. `POST /plans/:planKey/respond` par plan ka hissa na hone wala
+farmer 403 paye ga, aur accept karne par baqi participants ko notification jati hai.
+Suspended farmer ki harvests `visibility.js` ki wajah se plans se khud ghayab ho jati hain.
+
+**Reports** (`POST /api/v1/reports`, koi bhi logged-in user): harvest, service ya user ki
+shikayat, wajah kam az kam 10 characters. Report `open` banti hai aur sab active admins ko
+notification jati hai. Admin `GET /admin/reports` par list dekhta hai aur
+`POST /admin/reports/:id/review` se `resolved` ya `dismissed` karta hai — sirf `open` par,
+dobara faisla 409. Reporter ko notification aur activity usi transaction mein jati hai.
+
+**Admin ki baaqi lists:** `GET /admin/harvests` + `POST /admin/harvests/:id/take-down`
+(listing draft + wajah, farmer ko khabar), `GET /admin/bookings`, `/admin/inquiries`,
+`/admin/shared-logistics`, `/admin/activities`.
+
+**Crop advisor** (`POST /api/v1/recommendations`, sirf farmer): abhi **rule engine** chal
+ta hai (frontend ki KNOWLEDGE table ka wahi port, `engine = rules`), aur history
+`recommendations` table mein jati hai (`GET /recommendations/mine`). Validation ML ki hard
+limits par hai: ph 3–10, temperature −5–50, humidity 0–100, rainfall 0–600, N/P/K 0–300;
+soil ke chaar fields ya sab hon ya sab na hon, warna 422. ML service ka client Phase 9 mein
+judega; tab tak har jawab `engine.isTrainedModel = false` ke saath aata hai — yani app kabhi
+jhoot nahi bolti ke yeh trained model hai.
+
 ## Abhi kya nahi hai
 
-- Shared-logistics, reports ya recommendation endpoints nahi (Phase 7 se aage).
-- Admin ki bookings/inquiries/shared-logistics lists nahi (Phase 7).
+- Recommendations abhi rule engine se aati hain; ML client aur `/recommendations/model-info`
+  Phase 9 mein hain.
+- Plan responses ki koi "book my share" endpoint nahi (frontend mein yeh booking create karta
+  tha; ab farmer normal `POST /bookings` se apna hissa book kar sakta hai).
 - Purani upload ki hui magar kisi harvest se na juri photos 24 ghante baad saaf karne
   wala script abhi nahi hai (plan mein hai).
 - Tests: database wale tests (`seed.test.js`, `auth.test.js`, `harvests.test.js`,

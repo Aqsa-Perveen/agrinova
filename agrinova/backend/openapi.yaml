@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: AgriNova API
-  version: 0.6.0
+  version: 0.7.0
   description: |
     AgriNova ka backend API. Phase 0 se 6 tak: health, auth (register, login,
     refresh, logout, me, change-password), profile/preferences, image upload,
@@ -723,6 +723,179 @@ paths:
         '404': { description: Service nahi mili }
         '409': { description: Listing pehle review ho chuki hai }
 
+  /shared-logistics/plans:
+    get:
+      summary: Farmer ke shared logistics plans (same crop, 70 km, stable plan key)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: "{items, total}; kam az kam 2 farmers, har plan mein transport aur storage ka hisaab" }
+        '403': { description: Sirf farmer }
+
+  '/shared-logistics/plans/{planKey}/respond':
+    post:
+      summary: Plan accept ya decline (database mein save; group ko notification)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: planKey, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PlanResponseInput' }
+      responses:
+        '200': { description: "{planKey, response, plan}" }
+        '403': { description: Farmer is plan ka hissa nahi }
+        '404': { description: Plan ab maujood nahi }
+        '422': { description: response accepted ya declined hona chahiye }
+
+  /reports:
+    post:
+      summary: Harvest, service ya user ki shikayat (koi bhi logged-in user)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReportInput' }
+      responses:
+        '201': { description: Report open; sab active admins ko notification aur activity }
+        '404': { description: Target maujood nahi }
+        '422': { description: Reason 10 characters se chhoti }
+
+  /recommendations:
+    post:
+      summary: Crop advisor (farmer) — Phase 7 mein rules engine, Phase 9 mein ML
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RecommendationInput' }
+      responses:
+        '201': { description: "{id, recommended, alternatives, engine, input}" }
+        '403': { description: Sirf farmer }
+        '422': { description: ML limits se bahar, ya soil ke chaar fields adhoore }
+
+  /recommendations/mine:
+    get:
+      summary: Farmer ki purani recommendations (history)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: pageSize, in: query, schema: { type: integer, default: 20, maximum: 50 } }
+      responses:
+        '200': { description: "{items, page, pageSize, total}" }
+        '403': { description: Sirf farmer }
+
+  /admin/harvests:
+    get:
+      summary: Saari harvests (admin moderation)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [draft, published, sold] } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: pageSize, in: query, schema: { type: integer, default: 20, maximum: 50 } }
+      responses:
+        '200': { description: "{items, page, pageSize, total}" }
+        '403': { description: Sirf admin }
+
+  '/admin/harvests/{id}/take-down':
+    post:
+      summary: Listing marketplace se hata kar draft (wajah ke saath)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                reason: { type: string, maxLength: 1000 }
+      responses:
+        '200': { description: draft + adminNote; farmer ko notification }
+        '404': { description: Harvest nahi mili }
+
+  /admin/bookings:
+    get:
+      summary: Platform bhar ki bookings
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [pending, accepted, rejected, completed, cancelled] } }
+        - { name: kind, in: query, schema: { type: string, enum: [storage, transport] } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: pageSize, in: query, schema: { type: integer, default: 20, maximum: 50 } }
+      responses:
+        '200': { description: "{items, page, pageSize, total}" }
+        '403': { description: Sirf admin }
+
+  /admin/inquiries:
+    get:
+      summary: Platform bhar ki inquiries
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [pending, accepted, declined, withdrawn] } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: pageSize, in: query, schema: { type: integer, default: 20, maximum: 50 } }
+      responses:
+        '200': { description: "{items, page, pageSize, total}" }
+        '403': { description: Sirf admin }
+
+  /admin/shared-logistics:
+    get:
+      summary: Saare shared logistics plans (sab farmers ke)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: "{items, total}" }
+        '403': { description: Sirf admin }
+
+  /admin/activities:
+    get:
+      summary: Platform bhar ki activity feed
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: pageSize, in: query, schema: { type: integer, default: 20, maximum: 50 } }
+      responses:
+        '200': { description: "{items, page, pageSize, total}" }
+        '403': { description: Sirf admin }
+
+  /admin/reports:
+    get:
+      summary: Saare reports (open pehle)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [open, resolved, dismissed] } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: pageSize, in: query, schema: { type: integer, default: 20, maximum: 50 } }
+      responses:
+        '200': { description: "{items, page, pageSize, total}; reporterName, targetLabel, targetOwner" }
+        '403': { description: Sirf admin }
+
+  '/admin/reports/{id}/review':
+    post:
+      summary: Report ka faisla (sirf open report par; dobara 409)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              additionalProperties: false
+              properties:
+                status: { type: string, enum: [resolved, dismissed] }
+                note: { type: string, maxLength: 1000 }
+      responses:
+        '200': { description: "{ ...report, status, adminNote } — reporter ko notification" }
+        '404': { description: Report nahi mili }
+        '409': { description: Report pehle review ho chuki hai }
+
 components:
   securitySchemes:
     bearerAuth:
@@ -917,3 +1090,35 @@ components:
         bookingAlerts: { type: boolean }
         marketDigest: { type: boolean }
         compact: { type: boolean }
+
+    PlanResponseInput:
+      type: object
+      required: [response]
+      additionalProperties: false
+      properties:
+        response: { type: string, enum: [accepted, declined] }
+
+    ReportInput:
+      type: object
+      required: [targetType, targetId, reason]
+      additionalProperties: false
+      properties:
+        targetType: { type: string, enum: [harvest, service, user] }
+        targetId: { type: string }
+        reason: { type: string, minLength: 10, maxLength: 2000 }
+
+    RecommendationInput:
+      type: object
+      required: [temperature, humidity, rainfall]
+      additionalProperties: false
+      properties:
+        nitrogen: { type: number, minimum: 0, maximum: 300 }
+        phosphorus: { type: number, minimum: 0, maximum: 300 }
+        potassium: { type: number, minimum: 0, maximum: 300 }
+        ph: { type: number, minimum: 3, maximum: 10 }
+        temperature: { type: number, minimum: -5, maximum: 50 }
+        humidity: { type: number, minimum: 0, maximum: 100 }
+        rainfall: { type: number, minimum: 0, maximum: 600 }
+        soilType: { type: string, maxLength: 40 }
+        water: { type: string, maxLength: 40 }
+        season: { type: string, maxLength: 60 }

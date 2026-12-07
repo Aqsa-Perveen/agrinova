@@ -37,3 +37,40 @@ export const serviceListingsQuerySchema = z.strictObject({
   status: z.enum(['pending', 'approved', 'rejected']).optional(),
   kind: z.enum(['storage', 'transport']).optional(),
 });
+
+// Phase 7 ke filters.
+export const harvestsQuerySchema = z.strictObject({
+  page,
+  pageSize,
+  status: z.enum(['draft', 'published', 'sold']).optional(),
+});
+
+export const takeDownSchema = z.strictObject({
+  reason: z.string().trim().max(1000, 'Reason is too long').optional().default(''),
+});
+
+export const adminBookingsQuerySchema = z.strictObject({
+  page,
+  pageSize,
+  status: z.enum(['pending', 'accepted', 'rejected', 'completed', 'cancelled']).optional(),
+  kind: z.enum(['storage', 'transport']).optional(),
+});
+
+export const adminInquiriesQuerySchema = z.strictObject({
+  page,
+  pageSize,
+  status: z.enum(['pending', 'accepted', 'declined', 'withdrawn']).optional(),
+});
+
+export const activityQuerySchema = z.strictObject({ page, pageSize });
+
+export const reportsQuerySchema = z.strictObject({
+  page,
+  pageSize,
+  status: z.enum(['open', 'resolved', 'dismissed']).optional(),
+});
+
+export const reviewReportSchema = z.strictObject({
+  status: z.enum(['resolved', 'dismissed'], 'Choose resolved or dismissed'),
+  note: z.string().trim().max(1000, 'Note is too long').optional().default(''),
+});
