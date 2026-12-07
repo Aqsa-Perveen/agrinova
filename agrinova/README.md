@@ -15,8 +15,9 @@ the same Vite + vanilla JavaScript architecture, with all routes, roles and work
 
 > **Now on a real backend.** Accounts, harvests, listings, inquiries and bookings are stored in
 > MySQL behind the Express API in `backend/`. Sign-in is real (bcrypt hashes, access token in
-> memory, refresh token in an httpOnly cookie) and survives a page refresh. The crop advisor is
-> still a rule-based engine for now; ML integration is Phase 9.
+> memory, refresh token in an httpOnly cookie) and survives a page refresh. The crop advisor runs
+> the trained model in `ml/` through the backend; if that service is down, the same endpoint falls
+> back to a rule-based estimate and says so in the response.
 
 ---
 
@@ -59,6 +60,9 @@ Vite 7, Chart.js 4. No React, Vue or Angular.
 Backend (`backend/`): Node.js, Express 5, Prisma + MySQL 8.4, Zod, Vitest + Supertest. The
 frontend talks to it through `src/services/api.js` and one service file per feature.
 
+ML (`ml/`): Python 3.12, FastAPI, scikit-learn, pandas, joblib. It serves the two saved models on
+`127.0.0.1:8000`; only the backend calls it, never the browser.
+
 Icons are inline SVGs in `src/utils/icons.js` (the previous `lucide` dependency was dropped so no
 icon can silently fail to render).
 
@@ -98,9 +102,10 @@ function names the pages already use, but now returns a promise backed by the RE
 
 ## Running it (Windows 11)
 
-You need **two terminals**: one for the API, one for the website. The Vite dev server proxies
-`/api` and `/uploads` to the backend on port 4000, so the browser stays same-origin (the refresh
-cookie works and there is no CORS setup to do).
+You need **three terminals** for the full app: MySQL, the API and the website. A fourth runs the
+ML service; it is optional — without it the advisor still works and clearly says it is using a
+rule-based estimate. The Vite dev server proxies `/api` and `/uploads` to the backend on port
+4000, so the browser stays same-origin (the refresh cookie works and there is no CORS setup).
 
 ```powershell
 # Terminal 1 — backend (needs MySQL running and backend/.env filled in)
@@ -110,11 +115,20 @@ npx prisma migrate deploy
 npm run db:seed
 npm run dev            # http://localhost:4000
 
-# Terminal 2 — frontend
+# Terminal 2 — ML service (optional; first time only: python -m venv .venv)
+cd ml
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+uvicorn service.main:app --host 127.0.0.1 --port 8000   # http://127.0.0.1:8000/docs
+
+# Terminal 3 — frontend
 cd agrinova
 npm install
 npm run dev            # http://localhost:5173
 ```
+
+`scripts/start-dev.ps1` opens the ML, backend and frontend windows for you. MySQL still has to be
+running first.
 
 Other commands:
 
@@ -122,8 +136,32 @@ Other commands:
 npm run build       # production build in dist/
 npm run preview     # preview the production build
 npm run test:logic  # 45 pure-function checks
-npm run test:pages  # renders 91 pages against the mock API
+npm run test:pages  # renders 92 pages (and submits the advisor) against the mock API
+npm run test:api    # 35 checks against the running backend (needs MySQL + npm run dev)
+
+cd backend
+npm test            # Vitest: health, auth, harvests, bookings, services, reports, ML advisor
 ```
+
+### Environment variables (`backend/.env`)
+
+| Variable | Meaning |
+|---|---|
+| `DATABASE_URL` | MySQL connection for development (`mysql://user:pass@host:port/agrinova_dev`) |
+| `TEST_DATABASE_URL` | Separate database for `npm test`; tests never touch development data |
+| `JWT_ACCESS_SECRET` / `JWT_REFRESH_SECRET` | Two random strings of 32+ characters |
+| `CORS_ORIGIN` | Frontend origin allowed to call the API, e.g. `http://localhost:5173` |
+| `COOKIE_SECURE` | `true` in production (HTTPS cookies), `false` locally |
+| `UPLOAD_DIR` | Folder for uploaded harvest photos |
+| `ML_SERVICE_URL` | Where the ML service listens; default `http://127.0.0.1:8000` |
+| `ML_TIMEOUT_MS` | How long the advisor waits for ML before falling back; default `5000` |
+| `PORT` | API port, default `4000` |
+| `LOG_LEVEL` | `fatal` … `trace`; use `info` normally |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | First admin account created by `npm run db:seed` |
+| `DEMO_PASSWORD` | Password for the five demo accounts in development |
+
+`GET /api/v1/health` reports `db` and `ml` separately. The ML service being down does **not** make
+the API unhealthy: the advisor falls back instead.
 
 ---
 

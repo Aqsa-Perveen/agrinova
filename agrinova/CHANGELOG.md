@@ -10,6 +10,51 @@ evidence does not exist, it is labelled as unverified instead of being guessed.
 
 ---
 
+## Version 2.2.0 — Unreleased (Phase 9: crop advisor ML)
+
+**Date:** 7 December 2026
+**Scope:** trained crop model behind the backend, rule-engine fallback, model-info panel.
+
+### Added
+
+- **Trained crop advisor.** `backend/src/integrations/mlClient.js` is the only code that talks to
+  the Python service in `ml/` (native `fetch`, `AbortController`, `ML_TIMEOUT_MS`). The API tries
+  the model first and saves the run with `engine = ml`, `model_version` and `model_used`
+  (`full` or `weather_only`).
+- **Rules fallback.** If the ML service is down, times out or answers 5xx, the same request is
+  answered by the ported rule engine (`engine = rules`) and the response says so in `notes` and
+  `engine.isTrainedModel`. A 4xx from ML becomes a 400 with the model's own message; it never hides
+  behind the fallback.
+- **`GET /api/v1/recommendations/model-info`.** Proxies the model metadata for the "About this
+  advisor" panel (name, version, accuracy, training rows, synthetic-only crops). Returns 200 with
+  a rules description when ML is down.
+- **Health shows ML.** `GET /api/v1/health` now includes `ml: up | down` (30-second cache). ML being
+  down does not make the API unhealthy.
+- **Weather-only requests.** The advisor form has "I don't know my soil values"; it hides the four
+  soil fields and the server uses the weather-only model, with lower confidence.
+
+### Changed
+
+- **Rainfall is now monthly.** The form asks for "Average monthly rainfall in the growing season
+  (mm)", matching the model. The fallback multiplies it by each crop's growing months.
+- **Result view.** Top three crops with probability bars, confidence badge, model name and version,
+  value-vs-typical-range factors, model notes, and a clear amber banner when the estimate came from
+  the rule engine.
+- **OpenAPI** is at 0.9.0 with the new endpoint and response schemas.
+- **`scripts/start-dev.ps1`** opens the ML, backend and frontend terminals together.
+
+### Verified
+
+- `npm run build` passed; `npm run test:logic` 45/45; `npm run test:pages` 92 renders, 0 failed
+  (including one real advisor form submit against the mock API).
+- New backend suite `tests/recommendations.ml.test.js`: 9/9 with a real stub HTTP ML server
+  (success shape, weather-only, 422→400, timeout fallback, 5xx fallback, partial soil 422,
+  model-info up/down, health up/down, farmer-only).
+- Not verified in this environment: the full database-backed backend suite and a browser
+  click-through, because no MySQL server was running here.
+
+---
+
 ## Version 2.1.1 — Unreleased
 
 **Date:** 30 November 2026

@@ -1,5 +1,5 @@
-// /api/v1/recommendations — sirf farmer. Abhi engine rules hai; Phase 9 mein
-// ML service pehle try hogi aur fail hone par yehi rules chalenge.
+// /api/v1/recommendations — sirf farmer. Pehle ML service, fail hone par
+// rules engine. `/model-info` "About this advisor" panel ke liye hai.
 
 import { Router } from 'express';
 
@@ -13,4 +13,5 @@ export const recommendationsRouter = Router();
 recommendationsRouter.use(requireAuth, requireRole('farmer'));
 
 recommendationsRouter.get('/mine', validateQuery(historyQuerySchema), controller.mine);
+recommendationsRouter.get('/model-info', controller.modelInfo);
 recommendationsRouter.post('/', validateBody(recommendationSchema), controller.create);

@@ -22,7 +22,7 @@ _No high-severity issues are open after the Phase 8 migration._
 - **Now:** accounts, harvests, listings, inquiries, bookings, notifications and reports are rows in
   MySQL, reached through `backend/` and `src/services/api.js`. The same data is visible in a
   second browser, and a page refresh keeps you signed in.
-- **Verified:** `src/services/*.js` (all async), `tests/pages.smoke.mjs` (91 renders against a mock
+- **Verified:** `src/services/*.js` (all async),   `tests/pages.smoke.mjs` (92 renders against a mock
   API), and the backend's Vitest suite.
 
 ### 2. ~~Sign-in is simulated~~ — resolved in Phase 8
@@ -91,14 +91,13 @@ _No high-severity issues are open after the Phase 8 migration._
 - **Note:** this was left untouched deliberately — deleting assets was outside the release scope.
 - **Verified:** grep of `src/` for each media file; `dist/media/` listing.
 
-### 8. Photo uploads can hit the browser storage quota
+### 8. ~~Photo uploads can hit the browser storage quota~~ — resolved in Phase 8
 
-- **What:** uploads are resized to a maximum edge of 1000 px and stored as JPEG data URLs inside
-  `localStorage`; the source file limit is 12 MB and the number of photos is capped.
-- **Effect:** with many photos a browser profile can run out of space. The app catches this and
-  shows "This browser is out of storage space. Remove a photo or two and try again." and rolls back
-  to the last saved copy.
-- **Verified:** `src/components/photos.js`, `src/services/db.js`.
+- **Was:** photos were JPEG data URLs inside `localStorage`; a browser profile could run out of space.
+- **Now:** the browser resizes to a 1000 px edge and uploads to `POST /uploads/images`; the server
+  stores the file under `uploads/` and only the URL is saved with the harvest. The server rejects
+  anything over 5 MB and the form caps the number of photos.
+- **Verified:** `src/components/photos.js`, `backend/src/modules/uploads/`.
 
 ### 9. Service worker cache name is fixed
 
@@ -121,11 +120,11 @@ _No high-severity issues are open after the Phase 8 migration._
 
 - **What:** shared-logistics distances use straight-line (haversine) distance between district
   coordinates, falling back to 120 km when a district is unknown; the calculator uses only the
-  numbers typed in and never predicts prices; the crop advisor compares inputs with fixed reference
-  ranges and is not a trained model.
+  numbers typed in and never predicts prices. The crop advisor now runs a trained model, but its
+  output is a class probability, not a yield or profit forecast.
 - **Effect:** treat every cost, distance and recommendation as an indication only.
 - **Verified:** `src/data/locations.js` (`distanceKm`, fallback 120), `src/services/calculatorService.js`,
-  `src/services/recommendationService.js`.
+  `src/services/recommendationService.js` (server-side advisor).
 
 ### 12. Missing product integrations
 
@@ -142,7 +141,20 @@ _No high-severity issues are open after the Phase 8 migration._
 - **Effect:** only wording. No functional impact; the footer text was intentionally left alone so
   the design and content stay unchanged in this release.
 
-### 14. No version control history yet
+### 14. Crop advisor needs its own Python service
+
+- **What:** the trained models live behind a FastAPI service in `ml/` (`uvicorn service.main:app`).
+  The backend calls it at `ML_SERVICE_URL` with a timeout and falls back to the rule engine when it
+  is down, slow or returns 5xx.
+- **Effect:** without the ML service the advisor still works, but results are rule-based estimates
+  and the page says so. A cold or stopped service adds up to `ML_TIMEOUT_MS` (5 s) to the first run.
+- **Also:** four crops (potato, sugarcane, vegetables, wheat) are trained on synthetic rows only,
+  so their real-world accuracy is unknown. Rainfall is treated as mm per month; the training data
+  does not confirm that unit. Both facts are shown in the "About this advisor" panel.
+- **Verified:** `backend/src/integrations/mlClient.js`, `backend/src/modules/recommendations/`,
+  `ml/models/metadata.json` (`syntheticCrops`, `data.rainfallUnitVerified: false`).
+
+### 15. No version control history yet
 
 - **What:** the project folder has no Git repository of its own and therefore no commit history.
   A baseline commit is prepared (`.gitignore` reviewed and extended) but **not made**, because the
@@ -157,8 +169,11 @@ _No high-severity issues are open after the Phase 8 migration._
 | Check | Command | Result |
 |---|---|---|
 | Production build | `npm run build` | **Passed** |
-| Services logic tests | `npm run test:logic` | **109 passed, 0 failed** |
-| Page render tests (jsdom) | `npm run test:pages` | **91 pages checked, 0 failed** |
+| Services logic tests | `npm run test:logic` | **45 passed, 0 failed** |
+| Page render tests (jsdom) | `npm run test:pages` | **92 pages checked, 0 failed** (includes an advisor form submit) |
+| Backend suite | `cd backend && npm test` | **13 passed, 64 skipped** in the review environment (no MySQL there); the database-backed files run where MySQL is available |
+| Advisor ML tests | `cd backend && npx vitest run tests/recommendations.ml.test.js` | **9 passed, 0 failed** (stub ML server, no database needed) |
+| Live API checks (Phase 8) | `npm run test:api` | **35 passed, 0 failed** while the API and MySQL were running |
 | Asset references | script scanning `src/` for `/images/`, `/media/`, `/fonts/` paths | **0 real missing files** (two apparent hits were a doc-comment example and a template string) |
 | Routing and sharing | jsdom check of in-app navigation, canonical URL, legacy `#/` migration, deep render, unknown path | **Passed** |
 | Browser visual review | — | **Not performed** (no browser available) |

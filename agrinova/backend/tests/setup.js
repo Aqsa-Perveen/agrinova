@@ -41,8 +41,10 @@ process.env.JWT_REFRESH_SECRET =
 process.env.CORS_ORIGIN = 'http://localhost:5173';
 process.env.COOKIE_SECURE = 'false';
 process.env.UPLOAD_DIR = 'uploads';
-process.env.ML_SERVICE_URL = 'http://127.0.0.1:8000';
-process.env.ML_TIMEOUT_MS = '5000';
+// Tests apna ML stub chalate hain. Default port 9 par kuch nahi sunta, is liye
+// koi bhi test jo stub set nahi karta, foran fallback par chala jata hai.
+process.env.ML_SERVICE_URL = 'http://127.0.0.1:9';
+process.env.ML_TIMEOUT_MS = '300';
 process.env.LOG_LEVEL = 'error';
 
 process.env.ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@test.local';

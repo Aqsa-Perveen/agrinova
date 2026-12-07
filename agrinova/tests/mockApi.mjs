@@ -109,6 +109,48 @@ export function installMockApi() {
       return json(200, { items: db.activities, page: 1, pageSize: 50, total: db.activities.length });
     }
     if (path === '/recommendations/mine') return json(200, { items: [], page: 1, pageSize: 50, total: 0 });
+    if (path === '/recommendations' && method === 'POST') {
+      return json(201, {
+        id: 'rec-mock-1',
+        recommended: {
+          crop: 'Wheat', specificCrop: 'wheat', score: 75, probability: 0.75,
+          factors: [
+            { label: 'Nitrogen', value: 90, typicalRange: [63.9, 93], inRange: true, detail: 'Your 90 vs typical 63.9–93' },
+            { label: 'pH', value: 7, typicalRange: [6, 7.5], inRange: true, detail: 'Your 7 vs typical 6–7.5' },
+          ],
+        },
+        alternatives: [
+          { crop: 'Vegetables', specificCrop: 'vegetables', score: 18, probability: 0.18 },
+          { crop: 'Maize', specificCrop: 'maize', score: 6, probability: 0.06 },
+        ],
+        confidence: 'high',
+        modelUsed: 'full',
+        engine: {
+          isTrainedModel: true, label: 'LogisticRegression', version: '1.0.0',
+          trainedOn: { kaggle: 1100, synthetic: 400 },
+          note: 'The probability is the trained model\'s class probability for this crop.',
+        },
+        notes: ['Wheat predictions rely on synthetic training data.'],
+        inputWarnings: [],
+        input: { temperature: 20, humidity: 55, rainfall: 60 },
+        createdAt: new Date().toISOString(),
+      });
+    }
+    if (path === '/recommendations/model-info') {
+      return json(200, {
+        available: true,
+        source: 'ml',
+        modelVersion: '1.0.0',
+        trainedAt: '2026-12-03',
+        engine: { isTrainedModel: true, label: 'LogisticRegression', version: '1.0.0' },
+        classes: ['banana', 'cotton', 'grapes', 'maize', 'mango', 'muskmelon', 'orange', 'papaya', 'pomegranate', 'potato', 'rice', 'sugarcane', 'vegetables', 'watermelon', 'wheat'],
+        cropMap: {},
+        syntheticCrops: ['potato', 'sugarcane', 'vegetables', 'wheat'],
+        data: { rows: 1500 },
+        models: { full: { algorithm: 'logistic_regression', headlineMetrics: { accuracy: 0.97 }, trainedOn: { kaggle: 1100, synthetic: 400 } } },
+        notes: ['Predictions come from a model trained on Kaggle crop data plus synthetic rows.'],
+      });
+    }
     if (path === '/users/me/preferences') {
       return json(200, { preferences: { emailUpdates: true, bookingAlerts: true, marketDigest: false, compact: false } });
     }

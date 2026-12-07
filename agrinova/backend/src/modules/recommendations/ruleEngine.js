@@ -35,7 +35,13 @@ export const GROWING_MONTHS = {
 
 const num = (value) => Number(value ?? 0);
 
+// Value na di gayi ho to factor neutral rahe (0.6), warna NaN poora score
+// kharab kar deta hai. Weather-only request mein soil values nahi hoti.
+const hasValue = (value) =>
+  value !== undefined && value !== null && String(value).trim() !== '' && Number.isFinite(Number(value));
+
 const near = (value, [min, max]) => {
+  if (!hasValue(value)) return 0.6;
   const n = Number(value);
   if (n >= min && n <= max) return 1;
   const gap = n < min ? min - n : n - max;
@@ -72,17 +78,23 @@ export function scoreCrops(input) {
       factor(
         'Soil pH',
         near(input.ph, k.ph),
-        `Your pH ${input.ph} vs ideal ${k.ph[0]}–${k.ph[1]}`,
+        hasValue(input.ph)
+          ? `Your pH ${input.ph} vs ideal ${k.ph[0]}–${k.ph[1]}`
+          : 'Soil pH not provided — neutral score',
       ),
       factor(
         'Temperature',
         near(input.temperature, k.temp),
-        `Your ${input.temperature}°C vs ideal ${k.temp[0]}–${k.temp[1]}°C`,
+        hasValue(input.temperature)
+          ? `Your ${input.temperature}°C vs ideal ${k.temp[0]}–${k.temp[1]}°C`
+          : 'Temperature not provided — neutral score',
       ),
       factor(
         'Rainfall',
         near(seasonalRain, k.rain),
-        `Your ${Math.round(seasonalRain)} mm/season vs ideal ${k.rain[0]}–${k.rain[1]} mm`,
+        hasValue(input.rainfall)
+          ? `Your ${Math.round(seasonalRain)} mm/season vs ideal ${k.rain[0]}–${k.rain[1]} mm`
+          : 'Rainfall not provided — neutral score',
       ),
       factor(
         'Water availability',
@@ -92,17 +104,17 @@ export function scoreCrops(input) {
       factor(
         'Nitrogen',
         near(input.nitrogen, [k.nutrients[0] - 40, k.nutrients[0] + 40]),
-        `${input.nitrogen ?? '—'} kg/ha`,
+        hasValue(input.nitrogen) ? `${input.nitrogen} kg/ha` : 'Not provided — neutral score',
       ),
       factor(
         'Phosphorus',
         near(input.phosphorus, [k.nutrients[1] - 30, k.nutrients[1] + 30]),
-        `${input.phosphorus ?? '—'} kg/ha`,
+        hasValue(input.phosphorus) ? `${input.phosphorus} kg/ha` : 'Not provided — neutral score',
       ),
       factor(
         'Potassium',
         near(input.potassium, [k.nutrients[2] - 30, k.nutrients[2] + 30]),
-        `${input.potassium ?? '—'} kg/ha`,
+        hasValue(input.potassium) ? `${input.potassium} kg/ha` : 'Not provided — neutral score',
       ),
     ];
 

@@ -25,6 +25,8 @@ export const recommendationSchema = z
     soilType: z.string().trim().max(40, 'Choose a soil type').optional(),
     water: z.string().trim().max(40, 'Choose water availability').optional(),
     season: z.string().trim().max(60, 'Choose a season').optional(),
+    // Sirf ML ke log ke liye; jawab par asar nahi.
+    district: z.string().trim().max(80).optional(),
   })
   .superRefine((value, ctx) => {
     const present = SOIL_FIELDS.filter(([key]) => value[key] !== undefined);

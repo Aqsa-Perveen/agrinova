@@ -1,4 +1,5 @@
-// Crop advisor: rule-based demo engine with an explained score and history.
+// Crop advisor: trained ML model first, rule-based estimate when it is down.
+// Both answers arrive in the same shape, so one result view handles both.
 import { pageHeader, sectionCard, emptyState, progressBar, banner } from '../../components/ui.js';
 import { inputField, selectField, provinceDistrictFields } from '../../components/forms.js';
 import { chartBox, radarChart } from '../../components/charts.js';
@@ -7,39 +8,75 @@ import { icon } from '../../utils/icons.js';
 import { esc } from '../../utils/dom.js';
 import { formatDate } from '../../utils/format.js';
 import { PHOTOS, SOIL_TYPES, SEASONS, WATER_LEVELS, cropImage } from '../../config/constants.js';
-import { getRecommendation, historyForFarmer } from '../../services/recommendationService.js';
+import { getRecommendation, historyForFarmer, getModelInfo } from '../../services/recommendationService.js';
 import { getUser } from '../../services/userService.js';
 
 let result = null;
 let history = [];
+let advisorInfo = null;
+
+const CONFIDENCE = {
+  high: { label: 'High confidence', cls: 'badge-green' },
+  medium: { label: 'Medium confidence', cls: 'badge-amber' },
+  low: { label: 'Low confidence', cls: 'badge-red' },
+};
+
+const percent = (item) => Math.round(Number(item?.probability ?? (item?.score ?? 0) / 100) * 100);
+
+const accuracyText = (info) => {
+  const accuracy = info?.models?.full?.headlineMetrics?.accuracy;
+  return Number.isFinite(accuracy) ? `${Math.round(accuracy * 100)}% test accuracy` : null;
+};
+
+const trainedRows = (info) => {
+  const counts = info?.models?.full?.trainedOn;
+  if (!counts) return null;
+  return `${counts.kaggle?.toLocaleString?.() ?? counts.kaggle} Kaggle + ${counts.synthetic?.toLocaleString?.() ?? counts.synthetic} synthetic rows`;
+};
 
 export async function render({ user }) {
-  const [profile] = await Promise.all([getUser(user.id)]);
-  history = await historyForFarmer(user.id);
-  const last = history[0];
-  if (last && !result) result = null; // history is shown separately; result appears after a run
+  const [profile, past, info] = await Promise.all([
+    getUser(user.id),
+    historyForFarmer(user.id),
+    getModelInfo().catch(() => null),
+  ]);
+  history = past;
+  advisorInfo = info;
+
+  const cropsModelled = info?.classes?.length ?? 15;
+  const engineLabel = info?.engine?.label ?? 'Rules';
 
   return `
   ${pageHeader({
     eyebrow: 'Growing',
     title: 'Crop advisor',
-    subtitle: 'Tell AgriNova about your soil, water and weather. The advisor compares your inputs with reference ranges for nine Pakistani crops and explains every factor.',
+    subtitle: 'Tell AgriNova about your soil, water and weather. The advisor ranks the crops that fit your field and explains every factor.',
     photo: PHOTOS.page.cropAdvisor,
     actionsHtml: `<a class="btn btn-gold" href="/farmer/harvests">${icon('wheat')} My harvests</a>
       <a class="btn btn-light" href="/farmer/calculator">${icon('scale')} Sell or store</a>`,
     stats: [
-      { label: 'Crops modelled', value: 9 },
-      { label: 'Factors checked', value: 9 },
+      { label: 'Crops modelled', value: cropsModelled },
+      { label: 'Factors checked', value: info?.available ? 7 : 9 },
       { label: 'Past runs', value: history.length },
-      { label: 'Engine', value: 'Rules' },
+      { label: 'Engine', value: engineLabel },
     ],
   })}
 
-  <div class="mt-5">${banner({
-    tone: 'amber', iconName: 'flask',
-    title: 'Demonstration engine — not a trained machine-learning model',
-    text: 'Scores come from published soil, water and climate ranges. Treat them as a starting point for your own judgement, not a guarantee.',
-  })}</div>
+  <div class="mt-5">${info?.available
+    ? banner({
+      tone: 'blue', iconName: 'flask',
+      title: `Trained model ${info.engine.label} v${info.modelVersion}`,
+      text: [
+        trainedRows(info),
+        accuracyText(info),
+        info.syntheticCrops?.length ? `Four crops (${info.syntheticCrops.join(', ')}) are trained on synthetic rows only.` : '',
+      ].filter(Boolean).join(' · '),
+    })
+    : banner({
+      tone: 'amber', iconName: 'flask',
+      title: 'AI service is unavailable — showing rule-based estimates',
+      text: 'Suggestions come from published reference ranges instead of the trained model. Results are saved and clearly marked as estimates.',
+    })}</div>
 
   <div class="grid gap-5 mt-5 lg:grid-cols-[1.05fr_1.35fr]">
     ${sectionCard({
@@ -52,16 +89,23 @@ export async function render({ user }) {
             ${selectField({ name: 'soilType', label: 'Soil type', options: SOIL_TYPES, value: profile.soilType || 'Loam', required: true })}
             ${selectField({ name: 'water', label: 'Water availability', options: WATER_LEVELS, value: 'Medium', required: true })}
             ${selectField({ name: 'season', label: 'Season', options: SEASONS, value: SEASONS[0], required: true })}
-            ${inputField({ name: 'ph', label: 'Soil pH', type: 'number', value: 7, step: '0.1', min: 0, max: 14, required: true })}
-            ${inputField({ name: 'temperature', label: 'Average temperature (°C)', type: 'number', value: 20, step: '1', required: true })}
+            ${inputField({ name: 'temperature', label: 'Average temperature (°C)', type: 'number', value: 20, step: '1', min: -5, max: 50, required: true })}
             ${inputField({ name: 'humidity', label: 'Humidity (%)', type: 'number', value: 55, step: '1', min: 0, max: 100, required: true })}
-            ${inputField({ name: 'rainfall', label: 'Seasonal rainfall (mm)', type: 'number', value: 450, step: '10', min: 0, required: true })}
+            ${inputField({ name: 'rainfall', label: 'Average monthly rainfall in the growing season (mm)', type: 'number', value: 60, step: '10', min: 0, max: 600, required: true, help: 'Monthly average, not the whole-season total.' })}
           </div>
-          <div class="grid gap-x-4 sm:grid-cols-3">
-            ${inputField({ name: 'nitrogen', label: 'Nitrogen (kg/ha)', type: 'number', value: 90, min: 0 })}
-            ${inputField({ name: 'phosphorus', label: 'Phosphorus (kg/ha)', type: 'number', value: 45, min: 0 })}
-            ${inputField({ name: 'potassium', label: 'Potassium (kg/ha)', type: 'number', value: 45, min: 0 })}
+
+          <label class="flex items-start gap-2 mt-4 text-[12px] text-stone-600 cursor-pointer">
+            <input type="checkbox" id="no-soil" name="noSoil" value="yes" class="mt-0.5" />
+            <span>I don't know my soil values <span class="text-stone-400">(uses the weather-only model; confidence will be lower)</span></span>
+          </label>
+
+          <div class="grid gap-x-4 sm:grid-cols-2 mt-4" data-soil-fields>
+            ${inputField({ name: 'ph', label: 'Soil pH', type: 'number', value: 7, step: '0.1', min: 3, max: 10, required: true })}
+            ${inputField({ name: 'nitrogen', label: 'Nitrogen (kg/ha)', type: 'number', value: 90, min: 0, max: 300, required: true })}
+            ${inputField({ name: 'phosphorus', label: 'Phosphorus (kg/ha)', type: 'number', value: 45, min: 0, max: 300, required: true })}
+            ${inputField({ name: 'potassium', label: 'Potassium (kg/ha)', type: 'number', value: 45, min: 0, max: 300, required: true })}
           </div>
+
           <div class="err hidden" data-form-error role="alert"></div>
           <button class="btn btn-primary w-full mt-2" type="submit">${icon('sprout')} Recommend a crop</button>
         </form>`,
@@ -84,7 +128,7 @@ export async function render({ user }) {
         <img src="${cropImage(h.recommended.crop)}" alt="" class="w-11 h-11 rounded-lg object-cover" loading="lazy" />
         <div class="min-w-0 flex-1">
           <div class="text-[13px] font-bold text-forest">${esc(h.recommended.crop)} <span class="text-[11px] font-medium text-stone-400">· score ${esc(h.recommended.score)}%</span></div>
-          <div class="text-[11px] text-stone-500">${esc(h.input.soilType)} soil · pH ${esc(h.input.ph)} · ${esc(h.input.season)}</div>
+          <div class="text-[11px] text-stone-500">${esc(h.input.soilType || '—')} soil · pH ${esc(h.input.ph ?? '—')} · ${esc(h.input.season || '—')} · ${h.engine === 'ml' ? 'trained model' : 'rule estimate'}</div>
         </div>
         <div class="text-[11px] text-stone-400">${esc(formatDate(h.createdAt))}</div>
       </div>`).join('')}</div>` : emptyState({ icon: 'clock', title: 'No history yet', text: 'Your saved recommendations will appear here.' }),
@@ -92,7 +136,62 @@ export async function render({ user }) {
   `;
 }
 
+function factorHtml(factor) {
+  // Rule-engine factors have a 0-100 score; model factors give value vs range.
+  if (Number.isFinite(Number(factor.score))) {
+    return `
+      <div>
+        <div class="flex justify-between text-[12px] mb-1"><span class="font-semibold text-forest">${esc(factor.label)}</span><span class="text-stone-500">${esc(factor.detail)}</span></div>
+        ${progressBar(factor.score, 100, factor.score >= 70 ? 'green' : factor.score >= 40 ? 'gold' : 'red')}
+      </div>`;
+  }
+
+  const range = Array.isArray(factor.typicalRange)
+    ? `${factor.typicalRange[0]}–${factor.typicalRange[1]}`
+    : '—';
+
+  return `
+    <div class="flex items-center justify-between gap-3 rounded-xl border border-[#EDF0E7] px-3 py-2">
+      <div class="min-w-0">
+        <div class="text-[12px] font-semibold text-forest">${esc(factor.label)}</div>
+        <div class="text-[11px] text-stone-500">Your ${esc(factor.value)} · typical ${esc(range)}</div>
+      </div>
+      <span class="badge ${factor.inRange ? 'badge-green' : 'badge-amber'}">${factor.inRange ? 'in range' : 'outside'}</span>
+    </div>`;
+}
+
+function modelPanel() {
+  if (!advisorInfo) return '';
+  const accuracy = advisorInfo.models?.full?.headlineMetrics?.accuracy;
+  const rows = [
+    ['Model', advisorInfo.engine?.label ?? '—'],
+    ['Version', advisorInfo.modelVersion ?? '—'],
+    ['Trained on', trainedRows(advisorInfo) ?? '—'],
+    ['Test accuracy', Number.isFinite(accuracy) ? `${Math.round(accuracy * 100)}% on held-out rows` : '—'],
+    ['Synthetic-only crops', advisorInfo.syntheticCrops?.length ? advisorInfo.syntheticCrops.join(', ') : 'None'],
+  ];
+
+  return sectionCard({
+    title: 'About this advisor',
+    subtitle: 'Where the suggestions come from',
+    bodyHtml: `
+      <div class="space-y-1.5">
+        ${rows.map(([label, value]) => `<div class="flex justify-between gap-3 text-[12px]"><span class="text-stone-500">${esc(label)}</span><span class="font-semibold text-forest text-right">${esc(value)}</span></div>`).join('')}
+      </div>
+      <ul class="mt-3 space-y-1 text-[11px] text-stone-500 leading-relaxed list-disc pl-4">
+        ${(advisorInfo.notes ?? []).map((note) => `<li>${esc(note)}</li>`).join('')}
+        <li>Rainfall is read as mm per month during the growing season; the unit is an assumption from the training data, not a confirmed fact.</li>
+        <li>The probability is the model's class probability, not a guarantee that the crop will succeed.</li>
+      </ul>`,
+  });
+}
+
 function resultHtml(res) {
+  const ranked = [res.recommended, ...(res.alternatives ?? [])].filter(Boolean);
+  const confidence = CONFIDENCE[res.confidence] ?? CONFIDENCE.low;
+  const trained = res.engine?.isTrainedModel === true;
+  const canRadar = (res.recommended.factors ?? []).every((f) => Number.isFinite(Number(f.score)));
+
   return `
   <div class="space-y-5">
     <section class="card overflow-hidden reveal in">
@@ -102,51 +201,106 @@ function resultHtml(res) {
         <div class="absolute inset-x-4 bottom-3 text-white">
           <div class="text-[11px] uppercase tracking-[.16em] text-[#A8F06A] font-bold">Best match</div>
           <div class="text-[26px] font-extrabold leading-tight">${esc(res.recommended.crop)}</div>
+          ${res.recommended.specificCrop && res.recommended.specificCrop.toLowerCase() !== String(res.recommended.crop).toLowerCase()
+            ? `<div class="text-[12px] text-white/70">${esc(res.recommended.specificCrop)}</div>` : ''}
         </div>
         <div class="absolute right-4 top-4 rounded-xl bg-white/95 px-3 py-1.5 text-center">
-          <div class="text-[20px] font-extrabold text-forest leading-none">${esc(res.recommended.score)}%</div>
-          <div class="text-[10px] uppercase tracking-wider text-stone-500 font-bold">suitability</div>
+          <div class="text-[20px] font-extrabold text-forest leading-none">${percent(res.recommended)}%</div>
+          <div class="text-[10px] uppercase tracking-wider text-stone-500 font-bold">probability</div>
         </div>
       </div>
       <div class="card-body">
-        <div class="flex flex-wrap gap-2 mb-4">
-          ${res.alternatives.map((a) => `<span class="badge badge-stone">${esc(a.crop)} · ${esc(a.score)}%</span>`).join('')}
+        <div class="flex flex-wrap items-center gap-2 mb-4">
+          <span class="badge ${confidence.cls}">${confidence.label}</span>
+          <span class="badge ${trained ? 'badge-blue' : 'badge-stone'}">${trained ? `${esc(res.engine.label)} v${esc(res.engine.version)}` : esc(res.engine.label)}</span>
+          <span class="badge badge-stone">${res.modelUsed === 'weather_only' ? 'weather-only model' : res.modelUsed === 'full' ? 'full model' : 'rules'}</span>
         </div>
-        <div class="space-y-2.5">
-          ${res.recommended.factors.map((f) => `
-            <div>
-              <div class="flex justify-between text-[12px] mb-1"><span class="font-semibold text-forest">${esc(f.label)}</span><span class="text-stone-500">${esc(f.detail)}</span></div>
-              ${progressBar(f.score, 100, f.score >= 70 ? 'green' : f.score >= 40 ? 'gold' : 'red')}
-            </div>`).join('')}
+
+        ${trained ? '' : banner({
+          tone: 'amber', iconName: 'flask',
+          title: 'AI service is unavailable, showing a rule-based estimate.',
+          text: 'These scores compare your values with published ranges. They are not a trained model\'s output.',
+        })}
+
+        <div class="mt-4">
+          <div class="text-[11px] uppercase tracking-[.14em] text-stone-400 font-bold mb-2">Top crops</div>
+          <div class="space-y-3">
+            ${ranked.map((item, index) => `
+              <div>
+                <div class="flex justify-between text-[12px] mb-1">
+                  <span class="font-semibold text-forest">${esc(item.crop)}${item.specificCrop && item.specificCrop.toLowerCase() !== String(item.crop).toLowerCase() ? ` <span class="text-stone-400 font-normal">· ${esc(item.specificCrop)}</span>` : ''}</span>
+                  <span class="text-stone-500">${percent(item)}%</span>
+                </div>
+                ${progressBar(percent(item), 100, index === 0 ? 'green' : 'gold')}
+              </div>`).join('')}
+          </div>
         </div>
+
+        ${(res.inputWarnings ?? []).length ? `
+          <div class="mt-4 rounded-xl bg-[#FEF7E4] border border-[#F5E3B0] px-3 py-2 text-[11px] text-[#7A5510] leading-relaxed">
+            ${res.inputWarnings.map((warning) => `<div>${esc(warning)}</div>`).join('')}
+          </div>` : ''}
+
+        <div class="mt-5">
+          <div class="text-[11px] uppercase tracking-[.14em] text-stone-400 font-bold mb-2">Your values vs typical range</div>
+          <div class="space-y-2.5">
+            ${(res.recommended.factors ?? []).map(factorHtml).join('')}
+          </div>
+        </div>
+
+        ${(res.notes ?? []).length ? `
+          <ul class="mt-4 space-y-1 text-[11px] text-stone-500 leading-relaxed list-disc pl-4">
+            ${res.notes.map((note) => `<li>${esc(note)}</li>`).join('')}
+          </ul>` : ''}
+
         <div class="mt-4 rounded-xl bg-[#F8FAF5] border border-[#EDF0E7] px-3 py-2 text-[12px] text-stone-600 leading-relaxed">
           ${icon('info', 'w-3.5 h-3.5 inline')} ${esc(res.engine.note)}
         </div>
         <a class="btn btn-primary w-full mt-3" href="/farmer/harvests">${icon('plus')} Plan this harvest</a>
       </div>
     </section>
-    ${sectionCard({ title: 'Factor profile', bodyHtml: chartBox('reco-radar', { height: 'h-56', label: 'Crop suitability factors' }) })}
+    ${canRadar ? sectionCard({ title: 'Factor profile', bodyHtml: chartBox('reco-radar', { height: 'h-56', label: 'Crop suitability factors' }) }) : ''}
+    ${modelPanel()}
   </div>`;
 }
 
-export function mount({ root, user, refresh }) {
+export function mount({ root, user }) {
   const form = root.querySelector('#reco-form');
   const target = root.querySelector('#reco-result');
+  const noSoil = root.querySelector('#no-soil');
+  const soilBox = root.querySelector('[data-soil-fields]');
+  const soilInputs = soilBox ? [...soilBox.querySelectorAll('input')] : [];
+
+  const syncSoil = () => {
+    const skip = Boolean(noSoil?.checked);
+    if (soilBox) soilBox.classList.toggle('hidden', skip);
+    soilInputs.forEach((input) => {
+      input.disabled = skip;
+      input.required = !skip;
+    });
+  };
+  noSoil?.addEventListener('change', syncSoil);
+  syncSoil();
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     const values = Object.fromEntries(new FormData(form).entries());
+    const skipSoil = Boolean(values.noSoil);
+    delete values.noSoil;
+
     const button = form.querySelector('button[type="submit"]');
     const original = button.innerHTML;
     const errorBox = form.querySelector('[data-form-error]');
     errorBox.classList.add('hidden');
     button.disabled = true;
-    button.innerHTML = '<span class="spinner" aria-hidden="true"></span> Scoring 9 crops…';
+    button.innerHTML = '<span class="spinner" aria-hidden="true"></span> Checking your field…';
     try {
-      const res = await getRecommendation(user.id, values);
+      const res = await getRecommendation(user.id, values, { skipSoil });
       result = res;
       target.innerHTML = resultHtml(res);
-      radarChart('reco-radar', res.recommended.factors.map((f) => f.label), res.recommended.factors.map((f) => f.score));
+      if ((res.recommended.factors ?? []).every((f) => Number.isFinite(Number(f.score)))) {
+        radarChart('reco-radar', res.recommended.factors.map((f) => f.label), res.recommended.factors.map((f) => f.score));
+      }
       showToast(`${res.recommended.crop} looks like the best fit for your field.`);
       history = await historyForFarmer(user.id);
     } catch (error) {

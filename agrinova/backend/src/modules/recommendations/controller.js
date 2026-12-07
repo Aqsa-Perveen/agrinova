@@ -9,3 +9,7 @@ export async function mine(req, res) {
     .status(200)
     .json(await recommendations.history(req.user, req.validatedQuery));
 }
+
+export async function modelInfo(req, res) {
+  res.status(200).json(await recommendations.modelInfo());
+}

@@ -1,15 +1,16 @@
 openapi: 3.0.3
 info:
   title: AgriNova API
-  version: 0.7.0
+  version: 0.9.0
   description: |
-    AgriNova ka backend API. Phase 0 se 6 tak: health, auth (register, login,
+    AgriNova ka backend API. Phase 0 se 9 tak: health, auth (register, login,
     refresh, logout, me, change-password), profile/preferences, image upload,
     harvests (CRUD, publish, availability), marketplace (list, detail, stats),
     inquiries (create, respond, withdraw), notifications/activities, provider
     services (listing + do-level approval), admin (overview, users,
-    registrations review, service listing review) aur bookings (estimate,
-    create, respond, complete, cancel + atomic storage capacity).
+    registrations review, service listing review), bookings (estimate, create,
+    respond, complete, cancel + atomic storage capacity), shared logistics,
+    reports, aur crop advisor (trained ML model, rules fallback, model-info).
 
     Har error ek hi shakal mein aata hai:
     `{ "error": { "code", "message", "fields?", "requestId" } }`
@@ -33,8 +34,17 @@ paths:
                 properties:
                   status: { type: string, example: ok }
                   db: { type: string, example: up }
+                  ml: { type: string, enum: [up, down], example: up }
         '503':
           description: Server chal raha hai magar database se connection nahi
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, example: error }
+                  db: { type: string, enum: [down] }
+                  ml: { type: string, enum: [up, down] }
 
   /auth/register/{role}:
     post:
@@ -764,7 +774,12 @@ paths:
 
   /recommendations:
     post:
-      summary: Crop advisor (farmer) — Phase 7 mein rules engine, Phase 9 mein ML
+      summary: Crop advisor (farmer) — ML model, fail hone par rules fallback
+      description: |
+        Pehle ML service (`ML_SERVICE_URL`) try hoti hai. Woh band, timeout ya
+        5xx de to rule engine jawab deta hai (`engine.isTrainedModel = false`,
+        `modelUsed = rule-engine`). ML ka 4xx (ghalat value) 400 ban jata hai,
+        fallback se chhupta nahi. Har run history mein save hota hai.
       security: [{ bearerAuth: [] }]
       requestBody:
         required: true
@@ -772,9 +787,30 @@ paths:
           application/json:
             schema: { $ref: '#/components/schemas/RecommendationInput' }
       responses:
-        '201': { description: "{id, recommended, alternatives, engine, input}" }
+        '201':
+          description: Recommendation saved (ML ya rules engine)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RecommendationResponse' }
+        '400': { description: ML service ne values mana kar di (saaf paigham ke saath) }
         '403': { description: Sirf farmer }
-        '422': { description: ML limits se bahar, ya soil ke chaar fields adhoore }
+        '422': { description: Limits se bahar, ya soil ke chaar fields adhoore }
+
+  /recommendations/model-info:
+    get:
+      summary: Model ka naam, version, accuracy aur synthetic crops (farmer)
+      description: |
+        ML service ka `/model-info` proxy. ML band ho to bhi 200: tab
+        `available: false` aur rules engine ki tafseel aati hai, taake
+        "About this advisor" panel hamesha kuch dikha sake.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Model info (ML ya rules description)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ModelInfo' }
+        '403': { description: Sirf farmer }
 
   /recommendations/mine:
     get:
@@ -1122,3 +1158,90 @@ components:
         soilType: { type: string, maxLength: 40 }
         water: { type: string, maxLength: 40 }
         season: { type: string, maxLength: 60 }
+        district: { type: string, maxLength: 80, description: 'Optional; ML log ke liye.' }
+
+    RecommendationFactor:
+      type: object
+      description: |
+        Rule engine: `score` (0-100) aur `detail`. ML: `value`, `typicalRange`
+        (10th-90th percentile) aur `inRange`.
+      properties:
+        label: { type: string }
+        score: { type: integer, minimum: 0, maximum: 100 }
+        detail: { type: string }
+        value: { type: number }
+        typicalRange:
+          type: array
+          items: { type: number }
+          minItems: 2
+          maxItems: 2
+        inRange: { type: boolean }
+
+    CropPrediction:
+      type: object
+      required: [crop, score]
+      properties:
+        crop: { type: string, description: 'App ka crop category, jaise Wheat ya Fruits.' }
+        specificCrop: { type: string, nullable: true, description: 'Model ka crop, jaise wheat ya mango.' }
+        score: { type: integer, minimum: 0, maximum: 100 }
+        probability: { type: number, minimum: 0, maximum: 1 }
+        factors:
+          type: array
+          items: { $ref: '#/components/schemas/RecommendationFactor' }
+
+    RecommendationResponse:
+      type: object
+      properties:
+        id: { type: string }
+        recommended: { $ref: '#/components/schemas/CropPrediction' }
+        alternatives:
+          type: array
+          items: { $ref: '#/components/schemas/CropPrediction' }
+        confidence: { type: string, enum: [high, medium, low] }
+        modelUsed: { type: string, enum: [full, weather_only, rule-engine] }
+        engine:
+          type: object
+          properties:
+            isTrainedModel: { type: boolean }
+            label: { type: string }
+            version: { type: string }
+            trainedOn:
+              type: object
+              properties:
+                kaggle: { type: integer }
+                synthetic: { type: integer }
+            note: { type: string }
+        notes:
+          type: array
+          items: { type: string }
+        inputWarnings:
+          type: array
+          items: { type: string }
+        input: { type: object }
+        createdAt: { type: string, format: date-time }
+
+    ModelInfo:
+      type: object
+      properties:
+        available: { type: boolean }
+        source: { type: string, enum: [ml, rules] }
+        modelVersion: { type: string }
+        trainedAt: { type: string, nullable: true }
+        engine:
+          type: object
+          properties:
+            isTrainedModel: { type: boolean }
+            label: { type: string }
+            version: { type: string }
+        classes:
+          type: array
+          items: { type: string }
+        cropMap: { type: object }
+        syntheticCrops:
+          type: array
+          items: { type: string }
+        data: { type: object, nullable: true }
+        models: { type: object, nullable: true }
+        notes:
+          type: array
+          items: { type: string }
