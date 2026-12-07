@@ -15,7 +15,7 @@ let history = [];
 
 export async function render({ user }) {
   const [profile] = await Promise.all([getUser(user.id)]);
-  history = historyForFarmer(user.id);
+  history = await historyForFarmer(user.id);
   const last = history[0];
   if (last && !result) result = null; // history is shown separately; result appears after a run
 
@@ -148,7 +148,7 @@ export function mount({ root, user, refresh }) {
       target.innerHTML = resultHtml(res);
       radarChart('reco-radar', res.recommended.factors.map((f) => f.label), res.recommended.factors.map((f) => f.score));
       showToast(`${res.recommended.crop} looks like the best fit for your field.`);
-      history = historyForFarmer(user.id);
+      history = await historyForFarmer(user.id);
     } catch (error) {
       toastError(error);
       errorBox.textContent = error.message || 'Could not score the crops. Check the values and try again.';

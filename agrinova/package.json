@@ -9,7 +9,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "test:logic": "node tests/logic.test.mjs",
-    "test:pages": "node tests/pages.smoke.mjs"
+    "test:pages": "node tests/pages.smoke.mjs",
+    "test:api": "node tests/api.integration.mjs"
   },
   "dependencies": {
     "chart.js": "^4.4.0"

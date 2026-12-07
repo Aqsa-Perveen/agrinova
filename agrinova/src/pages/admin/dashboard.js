@@ -7,19 +7,16 @@ import { formatPKR, formatKg, formatDate, timeAgo } from '../../utils/format.js'
 import { PHOTOS } from '../../config/constants.js';
 import * as adminService from '../../services/adminService.js';
 import { listActivities } from '../../services/notificationService.js';
-import { resetDemoData } from '../../services/db.js';
-import { confirmDialog } from '../../components/modal.js';
-import { showToast } from '../../components/toast.js';
 
 let view = {};
 
 export async function render() {
   const [overview, registrations, listings, bookings, reports, activities] = await Promise.all([
     adminService.getOverview(),
-    Promise.resolve(adminService.pendingRegistrations()),
-    Promise.resolve(adminService.pendingListings()),
-    Promise.resolve(adminService.allBookings()),
-    Promise.resolve(adminService.listReports()),
+    adminService.pendingRegistrations(),
+    adminService.pendingListings(),
+    adminService.allBookings(),
+    adminService.listReports(),
     listActivities({ limit: 6 }),
   ]);
   const { counts, value } = overview;
@@ -47,7 +44,7 @@ export async function render() {
     photo: PHOTOS.page.controlRoom,
     actionsHtml: `<a class="btn btn-gold" href="/admin/registrations">${icon('shield')} Approvals (${counts.pendingRegistrations + counts.pendingListings})</a>
       <a class="btn btn-light" href="/admin/reports">${icon('alert')} Reports (${openReports.length})</a>
-      <button class="btn btn-light" data-reset-admin>${icon('refresh')} Reset demo</button>`,
+      <a class="btn btn-light" href="/admin/activity">${icon('activity')} Activity</a>`,
     stats: [
       { label: 'Registered users', value: counts.users },
       { label: 'Live listings', value: counts.listings + counts.harvests },
@@ -178,17 +175,8 @@ export async function render() {
   </div>`;
 }
 
-export function mount({ root, refresh }) {
+export function mount() {
   if (view.roleLabels) barChart('admin-role-chart', view.roleLabels, view.roleCounts, { label: 'Users', colour: '#218C45' });
   if (view.statusCounts) doughnutChart('admin-status-chart', view.statusKeys, view.statusCounts);
   if (view.weekValues) lineChart('admin-booking-trend', view.weekLabels, view.weekValues, { label: 'Bookings' });
-
-  root.addEventListener('click', async (event) => {
-    if (!event.target.closest('[data-reset-admin]')) return;
-    const ok = await confirmDialog({ title: 'Reset demo data?', message: 'Restores the original sample users, harvests and bookings.', confirmText: 'Reset data', danger: true });
-    if (!ok) return;
-    resetDemoData();
-    showToast('Demo data restored.');
-    refresh();
-  });
 }

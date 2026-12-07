@@ -15,7 +15,7 @@ import * as providerService from '../../services/providerService.js';
 let filter = 'pending';
 
 export async function render({ user }) {
-  const all = adminService.allServices();
+  const all = await adminService.allServices();
   const pending = all.filter((s) => s.listingStatus === 'pending');
   const approved = all.filter((s) => s.listingStatus === 'approved');
   const rejected = all.filter((s) => s.listingStatus === 'rejected');
@@ -134,7 +134,7 @@ export function mount({ root, user, refresh }) {
     const { action, id } = button.dataset;
     try {
       if (action === 'review') {
-        const service = adminService.allServices().find((s) => s.id === id);
+        const service = (await adminService.allServices()).find((s) => s.id === id);
         if (service) openReview(service, user, refresh);
         return;
       }

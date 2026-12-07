@@ -23,7 +23,7 @@ export async function render({ user, route }) {
     listNotifications(user.id, { limit: 4 }),
     listActivities({ userId: user.id, limit: 4 }),
   ]);
-  const stats = providerService.providerStats(user.id);
+  const stats = await providerService.providerStats();
   const live = services.filter((s) => s.listingStatus === 'approved' && s.availability === 'available');
   const pending = bookings.filter((b) => b.status === 'pending');
   const approved = profile.registrationStatus === 'approved';

@@ -82,19 +82,19 @@ export function mount({ root, user, refresh }) {
       const tab = event.target.closest('[data-tab]');
       if (tab) { filter = tab.dataset.tab; refresh(); return; }
       if (event.target.closest('[data-mark-all]')) {
-        notifications.markAllRead(user.id);
+        await notifications.markAllRead(user.id);
         showToast('All notifications marked as read.');
         refresh();
         return;
       }
       const read = event.target.closest('[data-read]');
       if (read) {
-        notifications.markRead(read.dataset.read);
+        await notifications.markRead(read.dataset.read);
         refresh();
         return;
       }
       if (event.target.closest('[data-clear]')) {
-        notifications.clearAll(user.id);
+        await notifications.clearAll(user.id);
         showToast('Notifications cleared.', 'info');
         refresh();
       }

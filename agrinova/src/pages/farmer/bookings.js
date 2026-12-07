@@ -13,7 +13,7 @@ import * as bookingService from '../../services/bookingService.js';
 let filter = 'all';
 
 export async function render({ user }) {
-  const rows = bookingService.listForFarmer(user.id);
+  const rows = await bookingService.listForFarmer(user.id);
   const stats = bookingService.bookingSummary(rows);
   const visible = filter === 'all' ? rows : filter === 'open'
     ? rows.filter((b) => ['pending', 'accepted'].includes(b.status))

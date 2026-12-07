@@ -7,11 +7,15 @@ import { esc } from '../../utils/dom.js';
 import { formatDate } from '../../utils/format.js';
 import { PHOTOS, ROLE_LABELS } from '../../config/constants.js';
 import * as providerService from '../../services/providerService.js';
+import * as adminService from '../../services/adminService.js';
 
 let filter = 'pending';
 
 export async function render({ user }) {
-  const [providers] = await Promise.all([Promise.resolve((await import('../../services/adminService.js')).registrationsForReview())]);
+  const [providers, pendingListings] = await Promise.all([
+    adminService.registrationsForReview(),
+    adminService.pendingListings(),
+  ]);
   const pending = providers.filter((p) => p.registrationStatus === 'pending');
   const approved = providers.filter((p) => p.registrationStatus === 'approved');
   const rejected = providers.filter((p) => p.registrationStatus === 'rejected');
@@ -37,7 +41,7 @@ export async function render({ user }) {
     ${statCard({ label: 'Pending review', value: pending.length, icon: 'clock', tone: 'gold', hint: 'Oldest first' })}
     ${statCard({ label: 'Approved businesses', value: approved.length, icon: 'check', hint: 'Can publish listings' })}
     ${statCard({ label: 'Rejected', value: rejected.length, icon: 'x', tone: 'red', hint: 'Listings hidden' })}
-    ${statCard({ label: 'Listing approvals needed', value: (await import('../../services/adminService.js')).pendingListings().length, icon: 'layers', tone: 'blue', href: '/admin/listings' })}
+    ${statCard({ label: 'Listing approvals needed', value: pendingListings.length, icon: 'layers', tone: 'blue', href: '/admin/listings' })}
   </div>
 
   <div class="mt-4">${tabs([

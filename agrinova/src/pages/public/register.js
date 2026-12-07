@@ -84,7 +84,7 @@ export function render({ user, params }) {
             ${inputField({ name: 'fullName', label: 'Full name', required: true, cls: 'sm:col-span-1', placeholder: 'Muhammad Aslam' })}
             ${inputField({ name: 'phone', label: 'Mobile number', required: true, placeholder: '0300-1234567' })}
             ${inputField({ name: 'email', label: 'Email address', type: 'email', required: true, cls: 'sm:col-span-2', placeholder: 'you@example.pk' })}
-            ${inputField({ name: 'password', label: 'Password', type: 'password', required: true, help: 'At least 6 characters.', placeholder: 'Choose a password' })}
+            ${inputField({ name: 'password', label: 'Password', type: 'password', required: true, help: 'At least 8 characters.', placeholder: 'Choose a password' })}
             ${inputField({ name: 'confirm', label: 'Confirm password', type: 'password', required: true, placeholder: 'Repeat password' })}
           </div>
           ${provinceDistrictFields({ province: 'Punjab' })}
@@ -94,7 +94,7 @@ export function render({ user, params }) {
             ${icon('plus')} Create ${esc(ROLE_TABS.find((t) => t.role === role)?.label ?? '')} account
           </button>
           <p class="text-[11px] text-stone-500 mt-3 text-center">
-            This is a demo. Do not enter a real password. Provider accounts need administrator approval.
+            Your data is saved to the AgriNova server. Provider accounts need administrator approval before listing services.
           </p>
         </form>
         <p class="text-[13px] text-stone-600 mt-4 text-center">Already registered? <a href="/login" class="font-bold text-brand-700">Sign in</a></p>
@@ -120,7 +120,7 @@ export function mount({ root, params }) {
     if (!data.fullName.trim()) errors.fullName = 'Enter your full name';
     if (!/^03\d{2}[- ]?\d{7}$/.test(data.phone.trim())) errors.phone = 'Enter a valid mobile number (03xx-xxxxxxx)';
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(data.email)) errors.email = 'Enter a valid email address';
-    if (data.password.length < 6) errors.password = 'Use at least 6 characters';
+    if (data.password.length < 8) errors.password = 'Use at least 8 characters';
     if (data.password !== data.confirm) errors.confirm = 'Passwords do not match';
     if (!data.province) errors.province = 'Choose a province';
     if (!data.district) errors.district = 'Choose a district';

@@ -34,6 +34,10 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
+  // Live data and uploaded photos must never come from the cache, otherwise a
+  // refreshed listing looks stale. API calls go straight to the network.
+  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/uploads/')) return;
+
   // Pages: network first, then the cached app shell, then the offline page.
   if (request.mode === 'navigate') {
     event.respondWith(

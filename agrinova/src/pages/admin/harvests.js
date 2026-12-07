@@ -1,7 +1,7 @@
 // Admin harvest monitor: every crop listing with take-down control.
 import { pageHeader, statCard, sectionCard, statusBadge, emptyState, tabs } from '../../components/ui.js';
 import { dataTable, actionButtons } from '../../components/table.js';
-import { promptDialog, confirmDialog } from '../../components/modal.js';
+import { promptDialog } from '../../components/modal.js';
 import { openPhotoGallery } from '../../components/photos.js';
 import { showToast, toastError } from '../../components/toast.js';
 import { icon } from '../../utils/icons.js';
@@ -10,14 +10,12 @@ import { formatPKR, formatKg, formatDate } from '../../utils/format.js';
 import { PHOTOS, cropImage } from '../../config/constants.js';
 import { photoOf, photosFrom } from '../../utils/photos.js';
 import * as adminService from '../../services/adminService.js';
-import * as harvestService from '../../services/harvestService.js';
-import * as marketplace from '../../services/marketplaceService.js';
 
 let filter = 'published';
 let query = '';
 
 export async function render({ user }) {
-  const all = adminService.allHarvests();
+  const all = await adminService.allHarvests();
   const rows = all.filter((h) => (filter === 'all' || h.listingStatus === filter)
     && (!query || [h.crop, h.farmerName, h.district, h.village].filter(Boolean).some((v) => String(v).toLowerCase().includes(query.toLowerCase()))));
   const totalKg = all.reduce((s, h) => s + (h.quantityKg ?? 0), 0);
@@ -69,8 +67,7 @@ export async function render({ user }) {
           { label: 'Status', render: (h) => `${statusBadge(h.listingStatus)}${h.adminNote ? `<span class="block text-[11px] text-[#B83A25] mt-1">${esc(h.adminNote)}</span>` : ''}` },
           { label: 'Actions', render: (h) => actionButtons([
             { action: 'photos', id: h.id, label: 'Photos' },
-            h.listingStatus === 'published' ? { action: 'takedown', id: h.id, label: 'Take down', tone: 'danger' } : { action: 'restore', id: h.id, label: 'Publish', tone: 'primary' },
-            h.availability === 'available' && h.listingStatus === 'published' ? { action: 'reserve', id: h.id, label: 'Reserve' } : null,
+            h.listingStatus === 'published' ? { action: 'takedown', id: h.id, label: 'Take down', tone: 'danger' } : null,
           ]) },
         ],
       }),
@@ -94,7 +91,7 @@ export function mount({ root, user, refresh }) {
     const { action, id } = button.dataset;
     try {
       if (action === 'photos') {
-        const harvest = adminService.allHarvests().find((h) => h.id === id);
+        const harvest = (await adminService.allHarvests()).find((h) => h.id === id);
         if (!harvest) return;
         const row = (label, value) => `<div class="flex items-start justify-between gap-3 border-b border-[#EDF1E8] py-1.5 text-[12px]"><span class="text-stone-500">${esc(label)}</span><span class="font-semibold text-forest text-right">${value}</span></div>`;
         openPhotoGallery({
@@ -117,15 +114,6 @@ export function mount({ root, user, refresh }) {
         if (reason === null) return;
         await adminService.takeDownHarvest(id, user.id, reason);
         showToast('Listing taken down. The farmer was notified.');
-      } else if (action === 'restore') {
-        const ok = await confirmDialog({ title: 'Publish this harvest?', message: 'It will appear in the marketplace immediately.', confirmText: 'Publish' });
-        if (!ok) return;
-        await harvestService.publishHarvest(id, harvestService.getHarvest(id).farmerId);
-        showToast('Harvest published.');
-      } else if (action === 'reserve') {
-        const harvest = harvestService.getHarvest(id);
-        await harvestService.setAvailability(id, harvest.farmerId, 'reserved');
-        showToast('Harvest marked reserved.', 'info');
       }
       refresh();
     } catch (error) { toastError(error); }

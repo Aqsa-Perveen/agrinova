@@ -58,8 +58,8 @@ const schema = {
 export async function render({ user }) {
   const { getUser } = await import('../../services/userService.js');
   farmerProfile = await getUser(user.id);
-  const rows = harvestService.listHarvestsForFarmer(user.id);
-  const summary = harvestService.summaryForFarmer(user.id);
+  const rows = await harvestService.listHarvestsForFarmer(user.id);
+  const summary = await harvestService.summaryForFarmer(user.id);
   const visible = filter === 'all' ? rows : rows.filter((h) => h.listingStatus === filter);
   const published = rows.filter((h) => h.listingStatus === 'published');
   const value = published.reduce((s, h) => s + h.quantityKg * (h.pricePerUnit / (h.unit === 'maund' ? 40 : h.unit === 'ton' ? 1000 : 1)), 0);
@@ -130,7 +130,7 @@ export function mount({ root, user, refresh }) {
     const button = event.target.closest('[data-action]');
     if (!button) return;
     const { action, id } = button.dataset;
-    const harvest = harvestService.getHarvest(id);
+    const harvest = await harvestService.getHarvest(id);
     try {
       if (action === 'edit') { openEdit(harvest); return; }
       if (action === 'photos') { openPhotoGallery({ title: `${harvest.crop} photos`, subtitle: 'These are the photos buyers see on your listing.', photos: photosFrom(harvest.photos) }); return; }

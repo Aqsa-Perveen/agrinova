@@ -9,7 +9,7 @@ import { PHOTOS } from '../../config/constants.js';
 import * as logistics from '../../services/logisticsService.js';
 
 export async function render({ user }) {
-  const plans = logistics.listForFarmer(user.id);
+  const plans = await logistics.listForFarmer(user.id);
   const totalSaving = plans.reduce((s, p) => s + (p.transport?.saving ?? 0), 0);
 
   return `
@@ -123,7 +123,7 @@ export function mount({ root, user, refresh }) {
         showToast('Plan declined. You can change your mind later.', 'info');
         refresh();
       } else if (undo) {
-        await logistics.respondToPlan(user.id, undo.dataset.undo, 'pending');
+        await logistics.respondToPlan(user.id, undo.dataset.undo, 'declined');
         refresh();
       } else if (book) {
         const ok = await confirmDialog({

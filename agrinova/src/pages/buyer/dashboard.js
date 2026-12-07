@@ -19,7 +19,7 @@ export async function render({ user }) {
     listNotifications(user.id, { limit: 5 }),
     listActivities({ userId: user.id, limit: 5 }),
   ]);
-  const stats = marketplaceStats();
+  const stats = await marketplaceStats();
   const pending = inquiries.filter((q) => q.status === 'pending');
   const accepted = inquiries.filter((q) => q.status === 'accepted');
   const crops = {};

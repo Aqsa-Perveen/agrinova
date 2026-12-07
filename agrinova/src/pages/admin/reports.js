@@ -11,7 +11,7 @@ import * as adminService from '../../services/adminService.js';
 let filter = 'open';
 
 export async function render() {
-  const all = adminService.listReports();
+  const all = await adminService.listReports();
   const open = all.filter((r) => r.status === 'open');
   const resolved = all.filter((r) => r.status === 'resolved');
   const dismissed = all.filter((r) => r.status === 'dismissed');

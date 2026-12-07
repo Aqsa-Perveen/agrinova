@@ -1,9 +1,11 @@
 // Real photo upload field: drag-and-drop, previews, progress, cover choice,
-// replace and remove. Files are validated, resized and re-encoded to JPEG in the
-// browser, then stored on the record as data URLs so they survive a refresh.
+// replace and remove. Files are validated and resized in the browser, then sent
+// to POST /uploads/images. The server re-encodes them to WebP and returns a URL,
+// which is what the form (and the database record) keeps.
 import { esc } from '../utils/dom.js';
 import { icon } from '../utils/icons.js';
 import { MAX_PHOTOS, PHOTO_TYPES, photosFrom } from '../utils/photos.js';
+import { request } from '../services/api.js';
 import { mountModal } from './modal.js';
 
 const MAX_EDGE = 1000;
@@ -50,7 +52,7 @@ export function photoField({ photos = [], label = 'Photos', help = '', max = MAX
   </div>`;
 }
 
-// Validate, resize and re-encode one file. onProgress receives 0…1.
+// Validate, resize and upload one file. onProgress receives 0…1.
 function readPhoto(file, onProgress = () => {}) {
   return new Promise((resolve, reject) => {
     const typeOk = PHOTO_TYPES.includes(file.type) || ALLOWED_EXT.test(file.name || '');
@@ -91,8 +93,20 @@ function readPhoto(file, onProgress = () => {}) {
           ctx.fillRect(0, 0, canvas.width, canvas.height);
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
           // Re-encoding drops EXIF data and any executable payload in the file.
-          resolve(canvas.toDataURL('image/jpeg', QUALITY));
-          onProgress(1);
+          canvas.toBlob(async (blob) => {
+            if (!blob) { reject(new Error(`“${file.name}” could not be processed.`)); return; }
+            try {
+              onProgress(0.9);
+              const form = new FormData();
+              form.append('image', blob, `${(file.name || 'photo').replace(/\.[^.]+$/, '')}.jpg`);
+              const uploaded = await request('/uploads/images', { method: 'POST', formData: form });
+              if (!uploaded?.url) throw new Error('The server did not return an image link.');
+              onProgress(1);
+              resolve(uploaded.url);
+            } catch (error) {
+              reject(new Error(error.message || `“${file.name}” could not be uploaded.`));
+            }
+          }, 'image/jpeg', QUALITY);
         } catch {
           reject(new Error(`“${file.name}” could not be processed.`));
         }

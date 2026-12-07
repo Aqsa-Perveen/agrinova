@@ -1,44 +1,46 @@
-// Terms of use for the Stage 2 demo: an honest description of what the site
-// promises (very little commercially) and what it does not.
+// Terms of use for Stage 2: a real accounts-and-records backend, but still no
+// payments or legally binding trading.
 import { icon } from '../../utils/icons.js';
 
-const LAST_UPDATED = '30 November 2026';
+const LAST_UPDATED = '7 December 2026';
 
 const SECTIONS = [
   {
     title: '1. What AgriNova is',
     body: `
       <p>
-        AgriNova is a demonstration of a farm-to-market platform for Pakistani agriculture. It
-        shows how crop advice, harvest records, a marketplace, storage and transport booking could
-        work together. It is not a trading company, a broker or a licensed warehousing operator.
+        AgriNova is a farm-to-market platform for Pakistani agriculture. It brings crop advice,
+        harvest records, a marketplace, storage and transport booking into one place. It is not a
+        trading company, a broker or a licensed warehousing operator, and it does not act as an
+        agent for either side of a deal.
       </p>`,
   },
   {
-    title: '2. Sample data, not real offers',
+    title: '2. Accounts and sample data',
     body: `
       <p>
-        Every farmer, buyer, listing, price, capacity and booking shown here is sample data created
-        to demonstrate the interface. Nothing on the marketplace is a real offer to sell, and no
-        inquiry creates a contract between anyone.
+        You can create a real account. The demo accounts and part of the marketplace are seeded
+        sample data, clearly the same examples across environments; real records you create sit
+        alongside them. A published listing is an offer by the farmer to negotiate, not a binding
+        contract, and an inquiry is an invitation to talk.
       </p>`,
   },
   {
     title: '3. No payments',
     body: `
       <p>
-        The demo does not process money. There is no checkout, no escrow and no commission. Prices
-        shown in PKR are illustrative. Do not send payment to anyone based on a screen from this
-        demo.
+        AgriNova does not process money. There is no checkout, escrow or commission. Prices in PKR
+        are set by the parties and shown for information. Do not send payment based only on a screen
+        from this platform; agree terms directly and verify the other party.
       </p>`,
   },
   {
     title: '4. Your account',
     body: `
       <p>
-        Accounts are simulated and stored in your browser. Use a demo account or a throwaway email,
-        and never a password you use elsewhere. You are responsible for what is entered on your own
-        device.
+        Keep your password private and use at least 8 characters. You are responsible for activity
+        under your account. Provider registrations and every service listing are reviewed by an
+        administrator before they go live, and can be paused or removed.
       </p>`,
   },
   {
@@ -46,9 +48,9 @@ const SECTIONS = [
     body: `
       <p>
         The crop advisor compares soil, water, weather and land inputs against published reference
-        ranges. It is general information for demonstration, not agronomic, financial or legal
-        advice. Yields, prices and weather vary; confirm any decision with your local agriculture
-        extension office before acting on it.
+        ranges. It is general information, not agronomic, financial or legal advice. Yields, prices
+        and weather vary; confirm any decision with your local agriculture extension office before
+        acting on it.
       </p>`,
   },
   {
@@ -59,16 +61,16 @@ const SECTIONS = [
         <li>post unlawful, abusive or misleading content;</li>
         <li>impersonate a real farmer, buyer or business;</li>
         <li>attempt to break, overload or reverse-engineer the service;</li>
-        <li>scrape the sample data for commercial use.</li>
+        <li>scrape data for commercial use or harvest personal contact details.</li>
       </ul>`,
   },
   {
     title: '7. Availability and warranty',
     body: `
       <p>
-        The site is provided “as is”, without warranties of any kind. It may change, break or be
-        taken offline at any time, and data stored in your browser may be lost when you clear it or
-        change device. We are not liable for losses arising from use of this demo.
+        The service is provided “as is”, without warranties of any kind. It may change, break or be
+        taken offline for maintenance. We are not liable for losses arising from use of the platform
+        or from a deal agreed between users.
       </p>`,
   },
   {
@@ -76,16 +78,16 @@ const SECTIONS = [
     body: `
       <p>
         The AgriNova name, emblem, interface and written content belong to the project. Photographs
-        are used for demonstration. Please do not reuse the branding to represent a real trading
-        business.
+        are used with permission for the platform. Please do not reuse the branding to represent a
+        real trading business.
       </p>`,
   },
   {
     title: '9. Changes',
     body: `
       <p>
-        These terms will be rewritten when a real backend, accounts and transactions are added.
-        The date at the top of this page shows the current version.
+        These terms may be updated as the platform grows. The date at the top of this page shows the
+        current version.
       </p>`,
   },
   {
@@ -101,9 +103,9 @@ export async function render() {
   return `
   <div class="max-w-[820px] mx-auto px-6 pt-14 pb-20">
     <span class="eyebrow" style="color:#1B7038;background:#EDF7EF;border-color:#CBEBCC">${icon('file')} Terms of use</span>
-    <h1 class="display text-[clamp(30px,4.5vw,44px)] mt-4">A demo, described plainly.</h1>
+    <h1 class="display text-[clamp(30px,4.5vw,44px)] mt-4">The rules, in plain words.</h1>
     <p class="lead mt-4">
-      What this site is, what it is not, and what you can expect from it. Last updated
+      What this platform is, what it is not, and what you can expect from it. Last updated
       ${LAST_UPDATED}.
     </p>
 

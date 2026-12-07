@@ -13,9 +13,10 @@ storage and transport booking with a two-level approval process.
 This repository is the **Stage 2 UI/UX redesign**: the complete front end, rebuilt page by page on
 the same Vite + vanilla JavaScript architecture, with all routes, roles and workflows preserved.
 
-> **Demo only.** There is no backend and no database. Data lives in this browser's `localStorage`
-> and sign-in is simulated. Never enter a real password. The crop advisor is a rule-based
-> demonstration, not a trained machine-learning model.
+> **Now on a real backend.** Accounts, harvests, listings, inquiries and bookings are stored in
+> MySQL behind the Express API in `backend/`. Sign-in is real (bcrypt hashes, access token in
+> memory, refresh token in an httpOnly cookie) and survives a page refresh. The crop advisor is
+> still a rule-based engine for now; ML integration is Phase 9.
 
 ---
 
@@ -50,10 +51,13 @@ the same Vite + vanilla JavaScript architecture, with all routes, roles and work
 
 ---
 
-## Technology stack (unchanged)
+## Technology stack
 
-HTML5, CSS3, vanilla JavaScript ES modules, Tailwind CSS 4 (official Vite plugin), Vite 7,
-Chart.js 4, localStorage. No React, Vue, Angular or backend.
+Frontend: HTML5, CSS3, vanilla JavaScript ES modules, Tailwind CSS 4 (official Vite plugin),
+Vite 7, Chart.js 4. No React, Vue or Angular.
+
+Backend (`backend/`): Node.js, Express 5, Prisma + MySQL 8.4, Zod, Vitest + Supertest. The
+frontend talks to it through `src/services/api.js` and one service file per feature.
 
 Icons are inline SVGs in `src/utils/icons.js` (the previous `lucide` dependency was dropped so no
 icon can silently fail to render).
@@ -70,13 +74,15 @@ agrinova/
   public/
     agrinova-emblem.svg  favicon.svg
     images/              16 photographs used across the app
-  tests/logic.test.mjs   services-layer tests (Node, no browser)
+  tests/logic.test.mjs   pure-function tests (Node, no browser)
+  tests/pages.smoke.mjs  renders every page against tests/mockApi.mjs
+  backend/               Express + Prisma API, its own tests and openapi.yaml
   src/
     main.js              entry point + global click delegation
     styles/main.css      the whole design system
     config/constants.js  roles, crops, units, options, photo map
     data/                seed.js, locations.js (provinces + districts)
-    services/            db.js + one file per feature (the "backend for now")
+    services/            api.js (fetch wrapper) + one file per feature
     auth/permissions.js  role menus and access rules
     router/              history router + every route
     layouts/             public shell, signed-in shell, logo lockup
@@ -85,24 +91,38 @@ agrinova/
     utils/               format, dom, validators, icons
 ```
 
-Pages never touch `localStorage`; they call functions in `src/services/`. Stage 3 replaces only
-that folder with a REST API client.
+Pages never call `fetch`; they call functions in `src/services/`. Each service keeps the same
+function names the pages already use, but now returns a promise backed by the REST API.
 
 ---
 
-## Installation (Windows 11)
+## Running it (Windows 11)
 
-1. Install Node.js LTS from <https://nodejs.org> (includes npm).
-2. Extract the ZIP, open **PowerShell** in the `agrinova` folder.
-3. `npm install`
-4. `npm run dev` — open the address it prints (usually <http://localhost:5173>).
+You need **two terminals**: one for the API, one for the website. The Vite dev server proxies
+`/api` and `/uploads` to the backend on port 4000, so the browser stays same-origin (the refresh
+cookie works and there is no CORS setup to do).
+
+```powershell
+# Terminal 1 — backend (needs MySQL running and backend/.env filled in)
+cd backend
+npm install
+npx prisma migrate deploy
+npm run db:seed
+npm run dev            # http://localhost:4000
+
+# Terminal 2 — frontend
+cd agrinova
+npm install
+npm run dev            # http://localhost:5173
+```
 
 Other commands:
 
 ```
 npm run build       # production build in dist/
 npm run preview     # preview the production build
-npm run test:logic  # services-layer tests
+npm run test:logic  # 45 pure-function checks
+npm run test:pages  # renders 91 pages against the mock API
 ```
 
 ---
@@ -194,12 +214,12 @@ and sugarcane images are framed crops of the market and field photographs.
 
 ---
 
-## Stage 2 limitations
+## Current limitations
 
-- Authentication is a simulation; passwords are plain text in localStorage.
-- Data is per browser. Clearing site data erases it.
-- The crop advisor compares inputs with reference ranges — it is not a trained model.
+- Accounts and data are real, but there are no payments: the platform does not move money.
+- The crop advisor compares inputs with reference ranges — it is not a trained model yet.
 - Shared logistics uses straight-line district distances and provider price lists; costs are
   estimates, not quotes.
 - The sell-or-store calculator never predicts prices; it only uses the numbers you type.
-- Payments, SMS/email delivery and real document verification are not implemented (no backend).
+- SMS/email delivery and real document verification are not implemented. Notifications are in-app.
+- The old localStorage release is preserved at git tag `semester-v2.1.0` for comparison.

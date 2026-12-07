@@ -34,7 +34,9 @@ export const ROLE_BLURB = {
 
 export const KIND_LABELS = { storage: 'Storage', transport: 'Transport' };
 
-export const PASSWORD = 'demo123';
+// Demo accounts are created by the backend seed with this password.
+export const DEMO_PASSWORD = 'DemoTest@2026';
+export const PASSWORD = DEMO_PASSWORD;
 
 // ---------------------------------------------------------------- crops
 // `image` points to a real photograph bundled in public/images.

@@ -82,7 +82,7 @@ const schemaFor = () => (kind === 'storage'
 
 export async function render({ user, route }) {
   kind = route.kind;
-  [profile, services] = await Promise.all([getUser(user.id), Promise.resolve(providerService.listServices({ providerId: user.id }))]);
+  [profile, services] = await Promise.all([getUser(user.id), providerService.listServices({ providerId: user.id })]);
   const approved = profile.registrationStatus === 'approved';
   const live = services.filter((s) => s.listingStatus === 'approved');
   const pending = services.filter((s) => s.listingStatus === 'pending');

@@ -23,7 +23,7 @@ const STEPS = [
 ];
 
 export async function render() {
-  const stats = marketplaceStats();
+  const stats = await marketplaceStats();
   const liveListings = stats.listings;
   return `
   <section class="hero-home" data-hero>

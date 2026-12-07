@@ -1,14 +1,10 @@
 // AgriNova entry point.
 import './styles/main.css';
-import { initDatabase, resetDemoData } from './services/db.js';
 import { getCurrentUser, logout } from './services/authService.js';
 import { countUnread } from './services/notificationService.js';
-import { subscribe } from './services/db.js';
 import { startRouter, navigate, onAfterRender, currentPath } from './router/router.js';
-import { confirmDialog } from './components/modal.js';
 import { showToast, initToasts } from './components/toast.js';
 
-initDatabase();
 initToasts();
 
 // One delegated listener for the whole app.
@@ -51,24 +47,10 @@ document.addEventListener('click', async (event) => {
   if (inMenu) inMenu.closest('details')?.removeAttribute('open');
 
   if (event.target.closest('[data-logout]')) {
-    logout();
+    await logout();
     document.querySelectorAll('details[open]').forEach((d) => d.removeAttribute('open'));
     showToast('You have signed out.', 'info');
     navigate('/');
-  }
-
-  if (event.target.closest('[data-reset-demo]')) {
-    const ok = await confirmDialog({
-      title: 'Reset demo data?',
-      message: 'This erases everything you changed and restores the original sample data. You will be signed out.',
-      confirmText: 'Reset data', danger: true,
-    });
-    if (ok) {
-      resetDemoData();
-      logout();
-      showToast('Demo data was reset.', 'success');
-      navigate('/');
-    }
   }
 });
 
@@ -91,7 +73,10 @@ onAfterRender(closeDrawer);
 // Keep the notification badges fresh on every screen.
 async function updateUnreadBadges() {
   const user = await getCurrentUser();
-  const count = user ? countUnread(user.id) : 0;
+  let count = 0;
+  if (user) {
+    try { count = await countUnread(); } catch { count = 0; }
+  }
   document.querySelectorAll('[data-unread-badge], [data-unread-badge-top]').forEach((el) => {
     el.textContent = count > 99 ? '99+' : String(count);
     el.classList.toggle('hidden', count === 0);
@@ -108,18 +93,17 @@ onAfterRender(() => {
     setTimeout(() => document.getElementById(target)?.scrollIntoView({ behavior: 'smooth' }), 120);
   }
 });
-subscribe(updateUnreadBadges);
-window.addEventListener('storage', updateUnreadBadges);
 
 // Connection feedback (the service worker serves the offline page on hard failures).
-window.addEventListener('offline', () => showToast('You are offline. Saved data is still here; live listings need a connection.', 'info'));
+window.addEventListener('offline', () => showToast('You are offline. Live listings need a connection.', 'info'));
 window.addEventListener('online', () => showToast('Back online.', 'success'));
 
-// Register the offline worker only in the production build, never in local dev.
+// Register the offline shell worker in the production build only, never in dev.
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js').catch(() => {});
   });
 }
 
-startRouter();
+// Restore the session (refresh cookie -> access token -> /auth/me), then route.
+getCurrentUser().finally(startRouter);

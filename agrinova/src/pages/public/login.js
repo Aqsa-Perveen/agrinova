@@ -30,7 +30,7 @@ export function render() {
             <div><div class="text-[20px] font-extrabold">24/7</div><div class="text-[11px] uppercase tracking-wider text-[#D7E7DB]">Market access</div></div>
           </div>
         </div>
-        <p class="text-[12px] text-[#D7E7DB]">Stage 2 demonstration — data stays in this browser.</p>
+        <p class="text-[12px] text-[#D7E7DB]">Signed-in sessions stay secure — your data is saved on AgriNova's server.</p>
       </div>
       ${videoToggle()}
     </div>

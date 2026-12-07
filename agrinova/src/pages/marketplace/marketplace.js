@@ -58,7 +58,7 @@ export function meta() {
 
 export async function render({ query, user }) {
   all = await searchListings({});
-  const stats = marketplaceStats();
+  const stats = await marketplaceStats();
   filters = {
     query: query.q ?? '', crop: query.crop ?? '', category: query.category ?? '',
     province: query.province ?? '', minQuantityKg: query.minQty ?? '', maxPricePerKg: query.maxPrice ?? '',

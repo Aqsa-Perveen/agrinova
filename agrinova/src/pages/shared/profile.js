@@ -36,10 +36,12 @@ export async function render({ user }) {
   const isFarmer = profile.role === 'farmer';
   const isBuyer = profile.role === 'buyer';
   const isProvider = ['storage_provider', 'transport_provider'].includes(profile.role);
-  const summary = isFarmer ? summaryForFarmer(profile.id) : null;
-  const bookings = isFarmer ? listForFarmer(profile.id) : [];
-  const inquiries = isFarmer ? await listInquiriesForFarmer(profile.id) : isBuyer ? await listInquiriesForBuyer(profile.id) : [];
-  const services = isProvider ? listServices({ providerId: profile.id }) : [];
+  const [summary, bookings, inquiries, services] = await Promise.all([
+    isFarmer ? summaryForFarmer() : null,
+    isFarmer ? listForFarmer() : [],
+    isFarmer ? listInquiriesForFarmer() : isBuyer ? listInquiriesForBuyer() : [],
+    isProvider ? listServices({ providerId: profile.id }) : [],
+  ]);
   const uploaded = photosFrom(profile.photos);
   currentPhotos = uploaded;
 
@@ -73,7 +75,7 @@ export async function render({ user }) {
   <div class="grid gap-5 mt-5 lg:grid-cols-[1.4fr_1fr]">
     ${sectionCard({
       title: 'Profile details',
-      subtitle: 'Changes are saved to this browser only (demo)',
+      subtitle: 'Changes are saved to your AgriNova account',
       bodyHtml: `
         <form id="profile-form" novalidate>
           <div class="grid gap-x-4 sm:grid-cols-2">
@@ -97,13 +99,6 @@ export async function render({ user }) {
             `}
           </div>
           ${textareaField({ name: 'description', label: isFarmer ? 'About your farm' : 'About your business', value: profile.description, placeholder: 'What you grow, store or buy…' })}
-          <div class="mt-4">
-            ${photoField({
-              photos: uploaded,
-              label: photosLabel(profile.role),
-              help: 'Drag photos in or choose them from your phone gallery. Up to 6 photos, resized automatically. The first photo is your cover photo.',
-            })}
-          </div>
           <div class="err hidden mt-3" data-form-error role="alert"></div>
           <div class="flex flex-wrap gap-2 mt-2">
             <button class="btn btn-primary" type="submit">${icon('check')} Save changes</button>
@@ -115,10 +110,12 @@ export async function render({ user }) {
     <div class="space-y-5">
       ${sectionCard({
         title: 'Your photos',
-        subtitle: uploaded.length ? `${uploaded.length} photo${uploaded.length === 1 ? '' : 's'} saved` : 'No photos uploaded yet',
-        bodyHtml: uploaded.length
-          ? photoGrid(uploaded)
-          : `<div class="gallery-empty">${icon('upload', 'w-5 h-5')} <span>Add photos in the form to show your ${isFarmer ? 'farm and crops' : isProvider ? 'facility and vehicles' : 'business'}.</span></div>`,
+        subtitle: 'Attached to the things you publish',
+        bodyHtml: `<div class="gallery-empty">${icon('upload', 'w-5 h-5')} <span>${isFarmer
+          ? 'Photos are added to each harvest you record, and appear on its marketplace listing.'
+          : isProvider
+            ? 'Photos are added to each storage or transport listing you publish.'
+            : 'Photos are added by farmers and providers on the listings you browse.'}</span></div>`,
       })}
       ${sectionCard({
         title: 'Account summary',

@@ -15,7 +15,7 @@ let kind = 'storage';
 
 export async function render({ user, route }) {
   kind = route.kind;
-  const all = bookingService.listForProvider(user.id);
+  const all = await bookingService.listForProvider(user.id);
   const stats = bookingService.bookingSummary(all);
   const visible = filter === 'all' ? all
     : filter === 'history' ? all.filter((b) => ['completed', 'rejected', 'cancelled'].includes(b.status))

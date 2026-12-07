@@ -88,15 +88,15 @@ export async function render() {
         <div class="text-[13px] leading-relaxed text-[#5C5335]">
           <div class="text-[14px] font-extrabold text-[#4A3F1E] mb-1">Where this project stands today</div>
           <p>
-            AgriNova is at the Stage 2 redesign: a complete, working front end with sample data.
-            There is no server yet — accounts, listings and inquiries are stored only in this
-            browser, so nothing you enter reaches another device.
+            AgriNova is at the Stage 2 backend: accounts, harvests, listings, inquiries and
+            bookings are saved on the server, so the same data follows you across browsers and
+            devices. A session survives a page refresh, and the other side of a deal sees exactly
+            what you published.
           </p>
           <p class="mt-2">
             The crop advisor compares your soil, water and weather inputs against published
-            reference ranges for nine crops. It is a rule-based guide to show how the tool would
-            work, not a trained model and not a substitute for your local agriculture extension
-            office.
+            reference ranges for nine crops. It is a rule-based guide, not a trained model and not
+            a substitute for your local agriculture extension office.
           </p>
         </div>
       </div>

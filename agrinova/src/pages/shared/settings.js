@@ -8,12 +8,10 @@ import { esc } from '../../utils/dom.js';
 import { formatDate } from '../../utils/format.js';
 import { PHOTOS, ROLE_LABELS, ROLE_HOME } from '../../config/constants.js';
 import { getPreferences, savePreferences, changePassword, getUser } from '../../services/userService.js';
-import { resetDemoData } from '../../services/db.js';
-import { logout } from '../../services/authService.js';
 
 export async function render({ user }) {
   const profile = await getUser(user.id);
-  const prefs = getPreferences(user.id);
+  const prefs = await getPreferences(user.id);
   return `
   ${pageHeader({
     eyebrow: 'Account',
@@ -26,7 +24,7 @@ export async function render({ user }) {
       { label: 'Role', value: ROLE_LABELS[user.role] },
       { label: 'Account status', value: profile.active === false ? 'Suspended' : 'Active' },
       { label: 'Member since', value: formatDate(profile.createdAt) },
-      { label: 'Demo data', value: 'Local only' },
+      { label: 'Session', value: 'Secure cookie' },
     ],
   })}
 
@@ -34,7 +32,7 @@ export async function render({ user }) {
     <div class="space-y-5">
       ${sectionCard({
         title: 'Notification preferences',
-        subtitle: 'Saved in this browser for the demo',
+        subtitle: 'Saved to your account',
         bodyHtml: `
           <form id="prefs-form" class="space-y-2">
             ${toggleField({ name: 'bookingAlerts', label: 'Booking alerts', checked: prefs.bookingAlerts, help: 'Accepted, rejected and completed bookings.' })}
@@ -47,11 +45,11 @@ export async function render({ user }) {
 
       ${sectionCard({
         title: 'Change password',
-        subtitle: 'Demo only — never reuse a real password',
+        subtitle: 'Use at least 8 characters',
         bodyHtml: `
           <form id="password-form" class="grid gap-x-4 sm:grid-cols-2">
-            ${inputField({ name: 'current', label: 'Current password', type: 'password', placeholder: 'demo123', cls: 'sm:col-span-2' })}
-            ${inputField({ name: 'next', label: 'New password', type: 'password', help: 'At least 6 characters.' })}
+            ${inputField({ name: 'current', label: 'Current password', type: 'password', cls: 'sm:col-span-2' })}
+            ${inputField({ name: 'next', label: 'New password', type: 'password', help: 'At least 8 characters.' })}
             ${inputField({ name: 'confirm', label: 'Confirm new password', type: 'password' })}
             <div class="sm:col-span-2 err hidden" data-form-error role="alert"></div>
             <div class="sm:col-span-2"><button class="btn btn-primary" type="submit">${icon('key')} Update password</button></div>
@@ -59,12 +57,11 @@ export async function render({ user }) {
       })}
 
       ${sectionCard({
-        title: 'Demo data',
-        subtitle: 'Everything is stored in this browser',
+        title: 'Your data',
+        subtitle: 'Stored on the AgriNova server',
         bodyHtml: `
-          ${banner({ tone: 'amber', iconName: 'database', title: 'This is a front-end demonstration', text: 'Accounts, harvests and bookings live in localStorage. Clearing site data or resetting the demo erases your changes and signs you out.' })}
+          ${banner({ tone: 'green', iconName: 'shield', title: 'Real accounts, real records', text: 'Your profile, harvests and bookings are saved on the server. Signing in from another browser shows the same data.' })}
           <div class="flex flex-wrap gap-2 mt-3">
-            <button class="btn btn-danger" data-reset>${icon('refresh')} Reset demo data</button>
             <a class="btn btn-outline" href="/marketplace">${icon('basket')} Open marketplace</a>
           </div>`,
       })}
@@ -90,9 +87,9 @@ export async function render({ user }) {
       })}
       ${sectionCard({ title: 'Security notes', bodyHtml: `
         <ul class="space-y-2 text-[12px] text-stone-600">
-          <li class="flex gap-2">${icon('lock', 'w-4 h-4 text-brand-600 mt-0.5')} Passwords are stored as plain text in the demo.</li>
-          <li class="flex gap-2">${icon('shield', 'w-4 h-4 text-brand-600 mt-0.5')} Sign-in is simulated, not real authentication.</li>
-          <li class="flex gap-2">${icon('database', 'w-4 h-4 text-brand-600 mt-0.5')} Stage 3 replaces this with a real backend and sessions.</li>
+          <li class="flex gap-2">${icon('lock', 'w-4 h-4 text-brand-600 mt-0.5')} Passwords are hashed; the server never stores them in plain text.</li>
+          <li class="flex gap-2">${icon('shield', 'w-4 h-4 text-brand-600 mt-0.5')} Sessions use a short-lived access token and an httpOnly refresh cookie.</li>
+          <li class="flex gap-2">${icon('database', 'w-4 h-4 text-brand-600 mt-0.5')} Signing out revokes the refresh token on the server.</li>
         </ul>` })}
     </aside>
   </div>`;
@@ -107,10 +104,10 @@ function settingsProfilePath(role) {
 }
 
 export function mount({ root, user }) {
-  root.querySelector('#prefs-form')?.addEventListener('submit', (event) => {
+  root.querySelector('#prefs-form')?.addEventListener('submit', async (event) => {
     event.preventDefault();
     const data = new FormData(event.target);
-    savePreferences(user.id, {
+    await savePreferences(user.id, {
       bookingAlerts: data.get('bookingAlerts') === 'on',
       emailUpdates: data.get('emailUpdates') === 'on',
       marketDigest: data.get('marketDigest') === 'on',
@@ -127,7 +124,7 @@ export function mount({ root, user }) {
     errorBox.classList.add('hidden');
     const errors = {};
     if (!data.current) errors.current = 'Enter your current password.';
-    if (!data.next || data.next.length < 6) errors.next = 'Use at least 6 characters.';
+    if (!data.next || data.next.length < 8) errors.next = 'Use at least 8 characters.';
     if (data.next !== data.confirm) errors.confirm = 'The new passwords do not match.';
     applyFieldErrors(form, errors);
     if (Object.keys(errors).length) return;
@@ -140,14 +137,5 @@ export function mount({ root, user }) {
       errorBox.textContent = error.message || 'Could not update the password.';
       errorBox.classList.remove('hidden');
     }
-  });
-
-  root.querySelector('[data-reset]')?.addEventListener('click', async () => {
-    const ok = await confirmDialog({ title: 'Reset all demo data?', message: 'Every change you made will be erased and you will be signed out.', confirmText: 'Reset everything', danger: true });
-    if (!ok) return;
-    resetDemoData();
-    logout();
-    showToast('Demo data restored.', 'success');
-    location.replace('/');
   });
 }

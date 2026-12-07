@@ -62,7 +62,7 @@ const serviceCard = (s) => {
 export async function render({ user, route }) {
   kind = route.kind;
   list = await bookingService.listPublicServices(kind);
-  const harvests = harvestService.listHarvestsForFarmer(user.id);
+  const harvests = await harvestService.listHarvestsForFarmer(user.id);
   myCrops = [...new Set(harvests.map((h) => h.crop))];
   const districts = [...new Set(list.map((s) => s.district))].sort();
   const cheapest = list.length ? Math.min(...list.map((s) => (kind === 'storage' ? s.pricePerKgPerMonth : s.baseFee))) : 0;

@@ -14,24 +14,24 @@ document without verification. Items are grouped by severity:
 
 ## High
 
-### 1. There is no backend, so all data is local to one browser
+_No high-severity issues are open after the Phase 8 migration._
 
-- **What:** every record (users, harvests, listings, bookings, inquiries, notifications) is stored
-  in this browser's `localStorage` under the key `agrinova.v2.data`.
-- **Effect:** clearing site data, using private mode, switching browser, switching device or
-  reinstalling wipes everything. Two people cannot see each other's data.
-- **Why it is like this:** the project is a front-end demonstration; the services layer
-  (`src/services/`) is written so it can be swapped for a REST client later.
-- **Verified:** `src/services/db.js` (single storage key, seeded on first load).
+### 1. ~~There is no backend~~ — resolved in Phase 8
 
-### 2. Sign-in is simulated and demo passwords are stored in the browser
+- **Was:** every record lived in this browser's `localStorage` under `agrinova.v2.data`.
+- **Now:** accounts, harvests, listings, inquiries, bookings, notifications and reports are rows in
+  MySQL, reached through `backend/` and `src/services/api.js`. The same data is visible in a
+  second browser, and a page refresh keeps you signed in.
+- **Verified:** `src/services/*.js` (all async), `tests/pages.smoke.mjs` (91 renders against a mock
+  API), and the backend's Vitest suite.
 
-- **What:** passwords are compared as plain text against the user record in `localStorage`; the
-  demo password `demo123` is a constant in `src/config/constants.js`; the session id is kept in
-  `sessionStorage`.
-- **Effect:** anyone with access to the browser can read or bypass the credentials. **Never enter a
-  real password, and do not reuse real personal data in this demo.**
-- **Verified:** `src/services/authService.js`, `src/config/constants.js`.
+### 2. ~~Sign-in is simulated~~ — resolved in Phase 8
+
+- **Was:** passwords were plain text in `localStorage` and the session id sat in `sessionStorage`.
+- **Now:** bcrypt password hashes, a short-lived access token kept in memory, and a rotating
+  refresh token in an httpOnly cookie. Signing out revokes the token on the server.
+- **Note:** demo accounts still use the published demo password, and their data is sample data.
+- **Verified:** `backend/src/modules/auth/`, `src/services/api.js`, `src/services/authService.js`.
 
 ---
 

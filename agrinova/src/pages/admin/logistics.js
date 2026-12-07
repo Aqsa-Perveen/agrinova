@@ -4,10 +4,10 @@ import { icon } from '../../utils/icons.js';
 import { esc } from '../../utils/dom.js';
 import { formatPKR, formatKg, formatDate } from '../../utils/format.js';
 import { PHOTOS } from '../../config/constants.js';
-import { computePlans } from '../../services/logisticsService.js';
+import { listPlansForAdmin } from '../../services/logisticsService.js';
 
 export async function render() {
-  const plans = computePlans();
+  const plans = await listPlansForAdmin();
   const totalSaving = plans.reduce((s, p) => s + (p.transport?.saving ?? 0), 0);
   const farmers = new Set(plans.flatMap((p) => p.participants.map((x) => x.farmerId))).size;
 

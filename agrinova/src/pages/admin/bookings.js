@@ -14,7 +14,7 @@ let filter = 'all';
 let view = {};
 
 export async function render({ user }) {
-  const all = adminService.allBookings();
+  const all = await adminService.allBookings();
   const visible = filter === 'all' ? all : all.filter((b) => b.status === filter);
   const stats = bookingService.bookingSummary(all);
   const statusKeys = ['pending', 'accepted', 'completed', 'rejected', 'cancelled'];

@@ -13,6 +13,14 @@ export default defineConfig({
   // index.html for unknown paths (see public/_redirects).
   base: '/',
   plugins: [tailwindcss()],
-  server: { allowedHosts: extraHosts },
+  server: {
+    allowedHosts: extraHosts,
+    // Dev only: the backend runs on port 4000. Same-origin requests mean the
+    // refresh cookie is sent and there are no CORS surprises.
+    proxy: {
+      '/api': 'http://localhost:4000',
+      '/uploads': 'http://localhost:4000',
+    },
+  },
   build: { chunkSizeWarningLimit: 1200 },
 });

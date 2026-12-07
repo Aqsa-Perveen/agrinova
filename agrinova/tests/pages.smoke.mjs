@@ -1,6 +1,10 @@
 // Renders every page module in a jsdom document and fails on any thrown error.
-// Run with:  node tests/pages.smoke.mjs
+//
+// The pages now call the REST API, so this test installs a small in-memory mock
+// of that API before the services are imported. No server, database or network
+// is needed. Run with:  node tests/pages.smoke.mjs
 import { JSDOM } from 'jsdom';
+import { installMockApi } from './mockApi.mjs';
 
 const dom = new JSDOM('<!doctype html><html><body><div id="app"></div></body></html>', {
   url: 'http://localhost:3000/',
@@ -23,14 +27,12 @@ window.matchMedia = globalThis.matchMedia;
 globalThis.requestAnimationFrame = (fn) => setTimeout(fn, 0);
 window.requestAnimationFrame = globalThis.requestAnimationFrame;
 
-const { initDatabase } = await import('../src/services/db.js');
+const mock = installMockApi();
 const { loginAsDemo, getCurrentUser, logout } = await import('../src/services/authService.js');
 const { routes } = await import('../src/router/routes.js');
 
-initDatabase();
-
 const paramsFor = (path) => {
-  if (path.startsWith('/marketplace/')) return { id: 'hv_01' };
+  if (path.startsWith('/marketplace/')) return { id: mock.db.harvests.find((h) => h.listingStatus === 'published')?.id ?? 'hv_01' };
   if (path.startsWith('/register/')) return { role: path.split('/')[2] };
   return {};
 };
@@ -59,7 +61,7 @@ for (const role of roles) {
       console.log(`  FAIL ${role} ${route.path}: ${error.message}`);
     }
   }
-  logout();
+  await logout();
 }
 
 // Public pages as a guest.

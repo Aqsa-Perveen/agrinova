@@ -22,14 +22,14 @@ export async function render({ user }) {
   const [profile, harvests, summary, bookings, inquiries, notifications, activities, recoHistory] = await Promise.all([
     getUser(user.id),
     listHarvestsForFarmer(user.id),
-    Promise.resolve(summaryForFarmer(user.id)),
+    summaryForFarmer(user.id),
     listForFarmer(user.id),
     listInquiriesForFarmer(user.id),
     listNotifications(user.id, { limit: 5 }),
     listActivities({ userId: user.id, limit: 5 }),
     historyForFarmer(user.id),
   ]);
-  const market = marketplaceStats();
+  const market = await marketplaceStats();
   const pendingBookings = bookings.filter((b) => b.status === 'pending');
   const acceptedBookings = bookings.filter((b) => b.status === 'accepted');
   const openInquiries = inquiries.filter((q) => q.status === 'pending');
