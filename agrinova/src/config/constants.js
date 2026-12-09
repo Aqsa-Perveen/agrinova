@@ -34,6 +34,17 @@ export const ROLE_BLURB = {
 
 export const KIND_LABELS = { storage: 'Storage', transport: 'Transport' };
 
+// Hero headline: the fixed first line and the rotating benefit line. Keep every
+// phrase here so a future translation layer can swap the whole list at once
+// (the rotator reads this array at render time).
+export const HERO_HEADLINE = 'Grow Smarter.';
+export const HERO_ROTATING_PHRASES = [
+  'Harvest Better.',
+  'Earn More.',
+  'Find Better Markets.',
+  'Farm with Confidence.',
+];
+
 // Demo accounts are created by the backend seed with this password.
 export const DEMO_PASSWORD = 'DemoTest@2026';
 export const PASSWORD = DEMO_PASSWORD;

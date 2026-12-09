@@ -1,5 +1,5 @@
 // Public homepage: photographic hero, the journey, role cards and proof strip.
-import { PHOTOS, DEMO_ACCOUNTS } from '../../config/constants.js';
+import { PHOTOS, DEMO_ACCOUNTS, HERO_HEADLINE, HERO_ROTATING_PHRASES } from '../../config/constants.js';
 import { icon } from '../../utils/icons.js';
 import { marketplaceStats } from '../../services/marketplaceService.js';
 import { photoTile } from '../../components/ui.js';
@@ -35,13 +35,18 @@ export async function render() {
     <div class="hero-scrim" aria-hidden="true"></div>
     <div class="inner">
       <div class="max-w-2xl">
-        <span class="eyebrow">${icon('leaf')} Built for Pakistani agriculture</span>
-        <h1 class="display">Grow smarter.<br/><em>Sell better.</em></h1>
-        <p class="lead">
-          Crop advice, harvest records, storage, transport and a live marketplace — one platform
-          from the field to a fair price.
+        <span class="eyebrow hero-rise">${icon('leaf')} Built for Pakistani agriculture</span>
+        <h1 class="display hero-heading hero-rise" style="animation-delay:.1s">
+          <span class="hero-heading-fixed">${esc(HERO_HEADLINE)}</span>
+          <span class="hero-rotator" data-hero-rotator>
+            ${HERO_ROTATING_PHRASES.map((phrase, i) => `
+              <span class="hero-rotator-item${i === 0 ? ' is-active' : ''}" data-hero-phrase>${esc(phrase)}</span>`).join('')}
+          </span>
+        </h1>
+        <p class="lead hero-rise" style="animation-delay:.22s">
+          Your farming journey deserves smarter decisions.
         </p>
-        <div class="hero-cta">
+        <div class="hero-cta hero-rise" style="animation-delay:.32s">
           <a class="btn btn-gold btn-lg" href="/register">${icon('sprout')} Create free account</a>
           <a class="btn btn-light btn-lg" href="/marketplace">${icon('basket')} Browse marketplace</a>
         </div>
@@ -179,10 +184,17 @@ export async function render() {
 // The clip is optional polish: it never loads for people who ask for reduced
 // motion or turn on Data Saver, and the poster image stays as a static fallback.
 let detachVideo = () => {};
+let stopRotator = () => {};
 
 export function mount({ root }) {
   detachVideo();
+  stopRotator();
   detachVideo = () => {};
+  stopRotator = () => {};
+
+  // The headline rotator runs on every screen, so it is set up before the
+  // optional clip decides whether to load.
+  stopRotator = startHeroRotator(root);
 
   const hero = root.querySelector('[data-hero]');
   const video = root.querySelector('[data-hero-video]');
@@ -275,6 +287,63 @@ export function mount({ root }) {
 
 export function unmount() {
   detachVideo();
+  stopRotator();
+}
+
+// --------------------------------------------------------------- hero headline
+// "Grow Smarter." never moves; the benefit line below it fades out, lifts a
+// little, and the next phrase fades in from below. One CSS transition and two
+// class toggles, so it stays cheap on budget Android phones.
+const PHRASE_HOLD_MS = 3600;
+const SWAP_MS = 520;
+
+function startHeroRotator(root) {
+  const rotator = root.querySelector('[data-hero-rotator]');
+  const items = rotator ? [...rotator.querySelectorAll('[data-hero-phrase]')] : [];
+  // One phrase (or a reduced-motion request) means no rotation at all: the first
+  // phrase simply stays put, which is also what a reader sees without JS.
+  if (items.length < 2) return () => {};
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return () => {};
+
+  let index = 0;
+  let timer = null;
+  let swapTimer = null;
+  let disposed = false;
+
+  const advance = () => {
+    if (disposed) return;
+    const current = items[index];
+    index = (index + 1) % items.length;
+    const next = items[index];
+    current.classList.remove('is-active');
+    current.classList.add('is-leaving');
+    next.classList.remove('is-leaving');
+    next.classList.add('is-active');
+    window.clearTimeout(swapTimer);
+    swapTimer = window.setTimeout(() => current.classList.remove('is-leaving'), SWAP_MS);
+    timer = window.setTimeout(advance, PHRASE_HOLD_MS);
+  };
+
+  const schedule = (delay) => {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(advance, delay);
+  };
+
+  // Stop the timer in a hidden tab; pick up again when the reader returns.
+  const onVisibility = () => {
+    if (document.hidden) window.clearTimeout(timer);
+    else schedule(1200);
+  };
+
+  document.addEventListener('visibilitychange', onVisibility);
+  schedule(PHRASE_HOLD_MS);
+
+  return () => {
+    disposed = true;
+    window.clearTimeout(timer);
+    window.clearTimeout(swapTimer);
+    document.removeEventListener('visibilitychange', onVisibility);
+  };
 }
 
 export function meta() {
