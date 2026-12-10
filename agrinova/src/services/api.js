@@ -84,7 +84,9 @@ export function refreshSession() {
       try {
         const response = await fetch(`${API_BASE}/auth/refresh`, {
           method: 'POST',
-          headers: {},
+          headers: {
+  'X-Requested-With': 'agrinova',
+},
           credentials: 'include',
         });
         if (!response.ok) return false;

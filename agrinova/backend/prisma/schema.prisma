@@ -1,15 +1,3 @@
-// AgriNova database schema (Phase 1).
-//
-// Rules jo plan mein likhe hain:
-// - Table names snake_case (@@map), Prisma models PascalCase.
-// - Ids `cuid()` strings, kyunke frontend pehle se string ids use karta hai.
-// - Har table mein created_at / updated_at.
-// - Paisa DECIMAL(12,2) ya (14,2), wazan kg mein DECIMAL(14,2). Kabhi float nahi.
-// - Enum values bilkul wahi hain jo frontend use karta hai.
-//
-// Naya column ya table add karo to `npx prisma migrate dev --name kuch_naam`
-// chalao — migration khud ban jayegi.
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -21,9 +9,328 @@ datasource db {
   shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
 }
 
-// ---------------------------------------------------------------------------
-// Enums (values frontend se bilkul wahi)
-// ---------------------------------------------------------------------------
+model User {
+  id                 String               @id @default(cuid())
+  role               Role
+  email              String               @unique @db.VarChar(255)
+  passwordHash       String               @map("password_hash") @db.VarChar(255)
+  fullName           String               @map("full_name") @db.VarChar(120)
+  phone              String?              @db.VarChar(30)
+  province           String?              @db.VarChar(60)
+  district           String?              @db.VarChar(60)
+  tehsil             String?              @db.VarChar(60)
+  village            String?              @db.VarChar(120)
+  address            String?              @db.VarChar(255)
+  farmSize           Decimal?             @map("farm_size") @db.Decimal(12, 2)
+  landUnit           String?              @map("land_unit") @db.VarChar(20)
+  soilType           String?              @map("soil_type") @db.VarChar(60)
+  irrigation         String?              @db.VarChar(60)
+  experienceYears    Int?                 @map("experience_years")
+  businessName       String?              @map("business_name") @db.VarChar(160)
+  description        String?              @db.Text
+  registrationStatus RegistrationStatus   @default(approved) @map("registration_status")
+  registrationNote   String?              @map("registration_note") @db.Text
+  active             Boolean              @default(true)
+  failedLoginCount   Int                  @default(0) @map("failed_login_count")
+  lockedUntil        DateTime?            @map("locked_until")
+  lastLoginAt        DateTime?            @map("last_login_at")
+  createdAt          DateTime             @default(now()) @map("created_at")
+  updatedAt          DateTime             @updatedAt @map("updated_at")
+  activities         ActivityUser[]
+  bookingsAsFarmer   Booking[]            @relation("BookingFarmer")
+  bookingsAsProvider Booking[]            @relation("BookingProvider")
+  harvests           Harvest[]
+  inquiriesAsBuyer   Inquiry[]            @relation("InquiryBuyer")
+  inquiriesAsFarmer  Inquiry[]            @relation("InquiryFarmer")
+  notifications      Notification[]
+  recommendations    Recommendation[]
+  refreshTokens      RefreshToken[]
+  reports            Report[]
+  services           Service[]
+  planResponses      SharedPlanResponse[]
+  preferences        UserPreference?
+
+  @@index([role, active])
+  @@index([province, district])
+  @@map("users")
+}
+
+model RefreshToken {
+  id         String    @id @default(cuid())
+  userId     String    @map("user_id")
+  tokenHash  String    @unique @map("token_hash") @db.VarChar(64)
+  familyId   String    @map("family_id") @db.VarChar(64)
+  expiresAt  DateTime  @map("expires_at")
+  revokedAt  DateTime? @map("revoked_at")
+  replacedBy String?   @map("replaced_by") @db.VarChar(64)
+  userAgent  String?   @map("user_agent") @db.VarChar(255)
+  ip         String?   @db.VarChar(45)
+  createdAt  DateTime  @default(now()) @map("created_at")
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, familyId])
+  @@index([expiresAt])
+  @@map("refresh_tokens")
+}
+
+model UserPreference {
+  userId        String   @id @map("user_id")
+  emailUpdates  Boolean  @default(true) @map("email_updates")
+  bookingAlerts Boolean  @default(true) @map("booking_alerts")
+  marketDigest  Boolean  @default(false) @map("market_digest")
+  compact       Boolean  @default(false)
+  updatedAt     DateTime @updatedAt @map("updated_at")
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_preferences")
+}
+
+model Image {
+  id        String    @id @default(cuid())
+  ownerType OwnerType @map("owner_type")
+  ownerId   String    @map("owner_id")
+  url       String    @db.VarChar(500)
+  position  Int       @default(0)
+  isCover   Boolean   @default(false) @map("is_cover")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+
+  @@index([ownerType, ownerId])
+  @@map("images")
+}
+
+model Harvest {
+  id            String               @id @default(cuid())
+  farmerId      String               @map("farmer_id")
+  crop          String               @db.VarChar(60)
+  category      String?              @db.VarChar(60)
+  quantity      Decimal              @db.Decimal(14, 2)
+  unit          String               @db.VarChar(20)
+  quantityKg    Decimal              @map("quantity_kg") @db.Decimal(14, 2)
+  pricePerUnit  Decimal              @map("price_per_unit") @db.Decimal(12, 2)
+  harvestDate   DateTime             @map("harvest_date") @db.Date
+  province      String               @db.VarChar(60)
+  district      String               @db.VarChar(60)
+  village       String?              @db.VarChar(120)
+  grade         String?              @db.VarChar(10)
+  description   String?              @db.Text
+  listingStatus HarvestListingStatus @default(draft) @map("listing_status")
+  availability  HarvestAvailability  @default(available)
+  adminNote     String?              @map("admin_note") @db.Text
+  createdAt     DateTime             @default(now()) @map("created_at")
+  updatedAt     DateTime             @updatedAt @map("updated_at")
+  farmer        User                 @relation(fields: [farmerId], references: [id])
+  inquiries     Inquiry[]
+
+  @@index([listingStatus, availability, crop, district])
+  @@index([farmerId, createdAt])
+  @@map("harvests")
+}
+
+model Service {
+  id                  String               @id @default(cuid())
+  providerId          String               @map("provider_id")
+  kind                ServiceKind
+  title               String               @db.VarChar(160)
+  storageType         String?              @map("storage_type") @db.VarChar(60)
+  vehicleType         String?              @map("vehicle_type") @db.VarChar(60)
+  province            String               @db.VarChar(60)
+  district            String               @db.VarChar(60)
+  capacityKg          Decimal              @map("capacity_kg") @db.Decimal(14, 2)
+  availableCapacityKg Decimal?             @map("available_capacity_kg") @db.Decimal(14, 2)
+  pricePerKgPerMonth  Decimal?             @map("price_per_kg_per_month") @db.Decimal(12, 2)
+  baseFee             Decimal?             @map("base_fee") @db.Decimal(12, 2)
+  pricePerKm          Decimal?             @map("price_per_km") @db.Decimal(12, 2)
+  facilities          Json?
+  transportTypes      Json?                @map("transport_types")
+  serviceAreas        Json?                @map("service_areas")
+  description         String?              @db.Text
+  listingStatus       ServiceListingStatus @default(pending) @map("listing_status")
+  availability        ServiceAvailability  @default(available)
+  adminNote           String?              @map("admin_note") @db.Text
+  createdAt           DateTime             @default(now()) @map("created_at")
+  updatedAt           DateTime             @updatedAt @map("updated_at")
+  bookings            Booking[]
+  crops               ServiceCrop[]
+  provider            User                 @relation(fields: [providerId], references: [id])
+
+  @@index([kind, listingStatus, availability, district])
+  @@index([providerId, createdAt])
+  @@map("services")
+}
+
+model ServiceCrop {
+  id        String  @id @default(cuid())
+  serviceId String  @map("service_id")
+  crop      String  @db.VarChar(60)
+  service   Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@unique([serviceId, crop])
+  @@index([crop])
+  @@map("service_crops")
+}
+
+model Inquiry {
+  id           String        @id @default(cuid())
+  harvestId    String        @map("harvest_id")
+  farmerId     String        @map("farmer_id")
+  buyerId      String        @map("buyer_id")
+  quantity     Decimal       @db.Decimal(14, 2)
+  offeredPrice Decimal       @map("offered_price") @db.Decimal(12, 2)
+  message      String        @db.Text
+  status       InquiryStatus @default(pending)
+  reply        String?       @db.Text
+  buyerPhone   String?       @map("buyer_phone") @db.VarChar(30)
+  farmerPhone  String?       @map("farmer_phone") @db.VarChar(30)
+  answeredAt   DateTime?     @map("answered_at")
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+  buyer        User          @relation("InquiryBuyer", fields: [buyerId], references: [id])
+  farmer       User          @relation("InquiryFarmer", fields: [farmerId], references: [id])
+  harvest      Harvest       @relation(fields: [harvestId], references: [id])
+
+  @@index([harvestId, buyerId, status])
+  @@index([farmerId, status, createdAt])
+  @@index([buyerId, createdAt])
+  @@map("inquiries")
+}
+
+model Booking {
+  id             String        @id @default(cuid())
+  kind           ServiceKind
+  serviceId      String        @map("service_id")
+  providerId     String        @map("provider_id")
+  farmerId       String        @map("farmer_id")
+  crop           String        @db.VarChar(60)
+  quantityKg     Decimal       @map("quantity_kg") @db.Decimal(14, 2)
+  date           DateTime      @db.Date
+  durationMonths Int?          @map("duration_months")
+  pickupLocation String?       @map("pickup_location") @db.VarChar(120)
+  destination    String?       @db.VarChar(120)
+  distanceKm     Decimal?      @map("distance_km") @db.Decimal(8, 2)
+  estimatedCost  Decimal       @map("estimated_cost") @db.Decimal(12, 2)
+  status         BookingStatus @default(pending)
+  providerNote   String?       @map("provider_note") @db.Text
+  sharedPlanKey  String?       @map("shared_plan_key") @db.VarChar(64)
+  respondedAt    DateTime?     @map("responded_at")
+  completedAt    DateTime?     @map("completed_at")
+  cancelledAt    DateTime?     @map("cancelled_at")
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+  farmer         User          @relation("BookingFarmer", fields: [farmerId], references: [id])
+  provider       User          @relation("BookingProvider", fields: [providerId], references: [id])
+  service        Service       @relation(fields: [serviceId], references: [id])
+
+  @@index([providerId, status, createdAt])
+  @@index([farmerId, createdAt])
+  @@index([serviceId])
+  @@index([sharedPlanKey])
+  @@map("bookings")
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  title     String   @db.VarChar(160)
+  message   String   @db.Text
+  type      String   @db.VarChar(40)
+  isRead    Boolean  @default(false) @map("is_read")
+  createdAt DateTime @default(now()) @map("created_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead, createdAt])
+  @@map("notifications")
+}
+
+model Activity {
+  id        String         @id @default(cuid())
+  title     String         @db.VarChar(160)
+  message   String         @db.Text
+  type      String         @db.VarChar(40)
+  createdAt DateTime       @default(now()) @map("created_at")
+  updatedAt DateTime       @updatedAt @map("updated_at")
+  users     ActivityUser[]
+
+  @@index([createdAt])
+  @@map("activities")
+}
+
+model ActivityUser {
+  activityId String   @map("activity_id")
+  userId     String   @map("user_id")
+  activity   Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([activityId, userId])
+  @@index([userId])
+  @@map("activity_users")
+}
+
+model Report {
+  id         String           @id @default(cuid())
+  reporterId String           @map("reporter_id")
+  targetType ReportTargetType @map("target_type")
+  targetId   String           @map("target_id")
+  reason     String           @db.Text
+  status     ReportStatus     @default(open)
+  adminNote  String?          @map("admin_note") @db.Text
+  createdAt  DateTime         @default(now()) @map("created_at")
+  updatedAt  DateTime         @updatedAt @map("updated_at")
+  reporter   User             @relation(fields: [reporterId], references: [id])
+
+  @@index([status, createdAt])
+  @@index([targetType, targetId])
+  @@index([reporterId], map: "reports_reporter_id_fkey")
+  @@map("reports")
+}
+
+model Recommendation {
+  id              String               @id @default(cuid())
+  farmerId        String               @map("farmer_id")
+  input           Json
+  recommendedCrop String               @map("recommended_crop") @db.VarChar(60)
+  appCrop         String               @map("app_crop") @db.VarChar(60)
+  probability     Decimal?             @db.Decimal(5, 4)
+  alternatives    Json?
+  confidence      String?              @db.VarChar(20)
+  modelUsed       String?              @map("model_used") @db.VarChar(60)
+  engine          RecommendationEngine @default(rules)
+  modelVersion    String?              @map("model_version") @db.VarChar(40)
+  createdAt       DateTime             @default(now()) @map("created_at")
+  updatedAt       DateTime             @updatedAt @map("updated_at")
+  farmer          User                 @relation(fields: [farmerId], references: [id])
+
+  @@index([farmerId, createdAt])
+  @@map("recommendations")
+}
+
+model SharedPlanResponse {
+  id        String       @id @default(cuid())
+  planKey   String       @map("plan_key") @db.VarChar(64)
+  farmerId  String       @map("farmer_id")
+  response  PlanResponse
+  createdAt DateTime     @default(now()) @map("created_at")
+  updatedAt DateTime     @updatedAt @map("updated_at")
+  farmer    User         @relation(fields: [farmerId], references: [id])
+
+  @@unique([planKey, farmerId])
+  @@index([farmerId], map: "shared_plan_responses_farmer_id_fkey")
+  @@map("shared_plan_responses")
+}
+
+model District {
+  id        String   @id @default(cuid())
+  province  String   @db.VarChar(60)
+  name      String   @db.VarChar(60)
+  latitude  Decimal  @db.Decimal(9, 6)
+  longitude Decimal  @db.Decimal(9, 6)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([province, name])
+  @@index([name])
+  @@map("districts")
+}
 
 enum Role {
   farmer
@@ -108,363 +415,4 @@ enum RecommendationEngine {
 enum PlanResponse {
   accepted
   declined
-}
-
-// ---------------------------------------------------------------------------
-// Accounts
-// ---------------------------------------------------------------------------
-
-model User {
-  id               String             @id @default(cuid())
-  role             Role
-  email            String             @unique @db.VarChar(255)
-  passwordHash     String             @map("password_hash") @db.VarChar(255)
-  fullName         String             @map("full_name") @db.VarChar(120)
-  phone            String?            @db.VarChar(30)
-  province         String?            @db.VarChar(60)
-  district         String?            @db.VarChar(60)
-  tehsil           String?            @db.VarChar(60)
-  village          String?            @db.VarChar(120)
-  address          String?            @db.VarChar(255)
-  farmSize         Decimal?           @map("farm_size") @db.Decimal(12, 2)
-  landUnit         String?            @map("land_unit") @db.VarChar(20)
-  soilType         String?            @map("soil_type") @db.VarChar(60)
-  irrigation       String?            @db.VarChar(60)
-  experienceYears  Int?               @map("experience_years")
-  businessName     String?            @map("business_name") @db.VarChar(160)
-  description      String?            @db.Text
-  registrationStatus RegistrationStatus @default(approved) @map("registration_status")
-  registrationNote String?            @map("registration_note") @db.Text
-  active           Boolean            @default(true)
-  failedLoginCount Int                @default(0) @map("failed_login_count")
-  lockedUntil      DateTime?          @map("locked_until")
-  lastLoginAt      DateTime?          @map("last_login_at")
-  createdAt        DateTime           @default(now()) @map("created_at")
-  updatedAt        DateTime           @updatedAt @map("updated_at")
-
-  refreshTokens    RefreshToken[]
-  preferences      UserPreference?
-  harvests         Harvest[]
-  services         Service[]
-  inquiriesAsFarmer Inquiry[]        @relation("InquiryFarmer")
-  inquiriesAsBuyer Inquiry[]         @relation("InquiryBuyer")
-  bookingsAsFarmer Booking[]         @relation("BookingFarmer")
-  bookingsAsProvider Booking[]       @relation("BookingProvider")
-  notifications    Notification[]
-  activities       ActivityUser[]
-  reports          Report[]
-  recommendations  Recommendation[]
-  planResponses    SharedPlanResponse[]
-
-  @@index([role, active])
-  @@index([province, district])
-  @@map("users")
-}
-
-model RefreshToken {
-  id         String    @id @default(cuid())
-  userId     String    @map("user_id")
-  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  tokenHash  String    @unique @map("token_hash") @db.VarChar(64)
-  familyId   String    @map("family_id") @db.VarChar(64)
-  expiresAt  DateTime  @map("expires_at")
-  revokedAt  DateTime? @map("revoked_at")
-  replacedBy String?   @map("replaced_by") @db.VarChar(64)
-  userAgent  String?   @map("user_agent") @db.VarChar(255)
-  ip         String?   @db.VarChar(45)
-  createdAt  DateTime  @default(now()) @map("created_at")
-
-  @@index([userId, familyId])
-  @@index([expiresAt])
-  @@map("refresh_tokens")
-}
-
-model UserPreference {
-  userId        String   @id @map("user_id")
-  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  emailUpdates  Boolean  @default(true) @map("email_updates")
-  bookingAlerts Boolean  @default(true) @map("booking_alerts")
-  marketDigest  Boolean  @default(false) @map("market_digest")
-  compact       Boolean  @default(false)
-  updatedAt     DateTime @updatedAt @map("updated_at")
-
-  @@map("user_preferences")
-}
-
-// Har photo (user, harvest ya service) yahan. owner_id generic hai, is liye
-// Prisma relation nahi de sakta — index se dhoondte hain.
-model Image {
-  id        String    @id @default(cuid())
-  ownerType OwnerType @map("owner_type")
-  ownerId   String    @map("owner_id")
-  url       String    @db.VarChar(500)
-  position  Int       @default(0)
-  isCover   Boolean   @default(false) @map("is_cover")
-  createdAt DateTime  @default(now()) @map("created_at")
-  updatedAt DateTime  @updatedAt @map("updated_at")
-
-  @@index([ownerType, ownerId])
-  @@map("images")
-}
-
-// ---------------------------------------------------------------------------
-// Marketplace
-// ---------------------------------------------------------------------------
-
-model Harvest {
-  id            String               @id @default(cuid())
-  farmerId      String               @map("farmer_id")
-  farmer        User                 @relation(fields: [farmerId], references: [id])
-  crop          String               @db.VarChar(60)
-  category      String?              @db.VarChar(60)
-  quantity      Decimal              @db.Decimal(14, 2)
-  unit          String               @db.VarChar(20)
-  quantityKg    Decimal              @map("quantity_kg") @db.Decimal(14, 2)
-  pricePerUnit  Decimal              @map("price_per_unit") @db.Decimal(12, 2)
-  harvestDate   DateTime             @map("harvest_date") @db.Date
-  province      String               @db.VarChar(60)
-  district      String               @db.VarChar(60)
-  village       String?              @db.VarChar(120)
-  grade         String?              @db.VarChar(10)
-  description   String?              @db.Text
-  listingStatus HarvestListingStatus @default(draft) @map("listing_status")
-  availability  HarvestAvailability  @default(available)
-  adminNote     String?              @map("admin_note") @db.Text
-  createdAt     DateTime             @default(now()) @map("created_at")
-  updatedAt     DateTime             @updatedAt @map("updated_at")
-
-  inquiries Inquiry[]
-
-  @@index([listingStatus, availability, crop, district])
-  @@index([farmerId, createdAt])
-  @@map("harvests")
-}
-
-model Service {
-  id                    String               @id @default(cuid())
-  providerId            String               @map("provider_id")
-  provider              User                 @relation(fields: [providerId], references: [id])
-  kind                  ServiceKind
-  title                 String               @db.VarChar(160)
-  storageType           String?              @map("storage_type") @db.VarChar(60)
-  vehicleType           String?              @map("vehicle_type") @db.VarChar(60)
-  province              String               @db.VarChar(60)
-  district              String               @db.VarChar(60)
-  capacityKg            Decimal              @map("capacity_kg") @db.Decimal(14, 2)
-  availableCapacityKg   Decimal?             @map("available_capacity_kg") @db.Decimal(14, 2)
-  pricePerKgPerMonth    Decimal?             @map("price_per_kg_per_month") @db.Decimal(12, 2)
-  baseFee               Decimal?             @map("base_fee") @db.Decimal(12, 2)
-  pricePerKm            Decimal?             @map("price_per_km") @db.Decimal(12, 2)
-  facilities            Json?
-  transportTypes        Json?                @map("transport_types")
-  serviceAreas          Json?                @map("service_areas")
-  description           String?              @db.Text
-  listingStatus         ServiceListingStatus @default(pending) @map("listing_status")
-  availability          ServiceAvailability  @default(available)
-  adminNote             String?              @map("admin_note") @db.Text
-  createdAt             DateTime             @default(now()) @map("created_at")
-  updatedAt             DateTime             @updatedAt @map("updated_at")
-
-  crops    ServiceCrop[]
-  bookings Booking[]
-
-  @@index([kind, listingStatus, availability, district])
-  @@index([providerId, createdAt])
-  @@map("services")
-}
-
-// Storage service kaun si crops leta hai (logistics mein filter hota hai).
-model ServiceCrop {
-  id        String  @id @default(cuid())
-  serviceId String  @map("service_id")
-  service   Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
-  crop      String  @db.VarChar(60)
-
-  @@unique([serviceId, crop])
-  @@index([crop])
-  @@map("service_crops")
-}
-
-// ---------------------------------------------------------------------------
-// Buyer inquiries
-// ---------------------------------------------------------------------------
-
-model Inquiry {
-  id           String        @id @default(cuid())
-  harvestId    String        @map("harvest_id")
-  harvest      Harvest       @relation(fields: [harvestId], references: [id])
-  farmerId     String        @map("farmer_id")
-  farmer       User          @relation("InquiryFarmer", fields: [farmerId], references: [id])
-  buyerId      String        @map("buyer_id")
-  buyer        User          @relation("InquiryBuyer", fields: [buyerId], references: [id])
-  quantity     Decimal       @db.Decimal(14, 2)
-  offeredPrice Decimal       @map("offered_price") @db.Decimal(12, 2)
-  message      String        @db.Text
-  status       InquiryStatus @default(pending)
-  reply        String?       @db.Text
-  buyerPhone   String?       @map("buyer_phone") @db.VarChar(30)
-  farmerPhone  String?       @map("farmer_phone") @db.VarChar(30)
-  answeredAt   DateTime?     @map("answered_at")
-  createdAt    DateTime      @default(now()) @map("created_at")
-  updatedAt    DateTime      @updatedAt @map("updated_at")
-
-  @@index([harvestId, buyerId, status])
-  @@index([farmerId, status, createdAt])
-  @@index([buyerId, createdAt])
-  @@map("inquiries")
-}
-
-// ---------------------------------------------------------------------------
-// Bookings (storage aur transport dono)
-// ---------------------------------------------------------------------------
-
-model Booking {
-  id             String        @id @default(cuid())
-  kind           ServiceKind
-  serviceId      String        @map("service_id")
-  service        Service       @relation(fields: [serviceId], references: [id])
-  providerId     String        @map("provider_id")
-  provider       User          @relation("BookingProvider", fields: [providerId], references: [id])
-  farmerId       String        @map("farmer_id")
-  farmer         User          @relation("BookingFarmer", fields: [farmerId], references: [id])
-  crop           String        @db.VarChar(60)
-  quantityKg     Decimal       @map("quantity_kg") @db.Decimal(14, 2)
-  date           DateTime      @db.Date
-  durationMonths Int?          @map("duration_months")
-  pickupLocation String?       @map("pickup_location") @db.VarChar(120)
-  destination    String?       @db.VarChar(120)
-  distanceKm     Decimal?      @map("distance_km") @db.Decimal(8, 2)
-  estimatedCost  Decimal       @map("estimated_cost") @db.Decimal(12, 2)
-  status         BookingStatus @default(pending)
-  providerNote   String?       @map("provider_note") @db.Text
-  sharedPlanKey  String?       @map("shared_plan_key") @db.VarChar(64)
-  respondedAt    DateTime?     @map("responded_at")
-  completedAt    DateTime?     @map("completed_at")
-  cancelledAt    DateTime?     @map("cancelled_at")
-  createdAt      DateTime      @default(now()) @map("created_at")
-  updatedAt      DateTime      @updatedAt @map("updated_at")
-
-  @@index([providerId, status, createdAt])
-  @@index([farmerId, createdAt])
-  @@index([serviceId])
-  @@index([sharedPlanKey])
-  @@map("bookings")
-}
-
-// ---------------------------------------------------------------------------
-// Notifications aur activity feed
-// ---------------------------------------------------------------------------
-
-model Notification {
-  id        String   @id @default(cuid())
-  userId    String   @map("user_id")
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  title     String   @db.VarChar(160)
-  message   String   @db.Text
-  type      String   @db.VarChar(40)
-  isRead    Boolean  @default(false) @map("is_read")
-  createdAt DateTime @default(now()) @map("created_at")
-
-  @@index([userId, isRead, createdAt])
-  @@map("notifications")
-}
-
-model Activity {
-  id        String         @id @default(cuid())
-  title     String         @db.VarChar(160)
-  message   String         @db.Text
-  type      String         @db.VarChar(40)
-  createdAt DateTime       @default(now()) @map("created_at")
-  updatedAt DateTime       @updatedAt @map("updated_at")
-  users     ActivityUser[]
-
-  @@index([createdAt])
-  @@map("activities")
-}
-
-model ActivityUser {
-  activityId String   @map("activity_id")
-  activity   Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
-  userId     String   @map("user_id")
-  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@id([activityId, userId])
-  @@index([userId])
-  @@map("activity_users")
-}
-
-// ---------------------------------------------------------------------------
-// Moderation
-// ---------------------------------------------------------------------------
-
-model Report {
-  id         String           @id @default(cuid())
-  reporterId String           @map("reporter_id")
-  reporter   User             @relation(fields: [reporterId], references: [id])
-  targetType ReportTargetType @map("target_type")
-  targetId   String           @map("target_id")
-  reason     String           @db.Text
-  status     ReportStatus     @default(open)
-  adminNote  String?          @map("admin_note") @db.Text
-  createdAt  DateTime         @default(now()) @map("created_at")
-  updatedAt  DateTime         @updatedAt @map("updated_at")
-
-  @@index([status, createdAt])
-  @@index([targetType, targetId])
-  @@map("reports")
-}
-
-// ---------------------------------------------------------------------------
-// Crop advisor aur shared logistics
-// ---------------------------------------------------------------------------
-
-model Recommendation {
-  id              String              @id @default(cuid())
-  farmerId        String              @map("farmer_id")
-  farmer          User                @relation(fields: [farmerId], references: [id])
-  input           Json
-  recommendedCrop String              @map("recommended_crop") @db.VarChar(60)
-  appCrop         String              @map("app_crop") @db.VarChar(60)
-  probability     Decimal?            @db.Decimal(5, 4)
-  alternatives    Json?
-  confidence      String?             @db.VarChar(20)
-  modelUsed       String?             @map("model_used") @db.VarChar(60)
-  engine          RecommendationEngine @default(rules)
-  modelVersion    String?             @map("model_version") @db.VarChar(40)
-  createdAt       DateTime            @default(now()) @map("created_at")
-  updatedAt       DateTime            @updatedAt @map("updated_at")
-
-  @@index([farmerId, createdAt])
-  @@map("recommendations")
-}
-
-model SharedPlanResponse {
-  id        String       @id @default(cuid())
-  planKey   String       @map("plan_key") @db.VarChar(64)
-  farmerId  String       @map("farmer_id")
-  farmer    User         @relation(fields: [farmerId], references: [id])
-  response  PlanResponse
-  createdAt DateTime     @default(now()) @map("created_at")
-  updatedAt DateTime     @updatedAt @map("updated_at")
-
-  @@unique([planKey, farmerId])
-  @@map("shared_plan_responses")
-}
-
-// ---------------------------------------------------------------------------
-// Reference data
-// ---------------------------------------------------------------------------
-
-model District {
-  id        String   @id @default(cuid())
-  province  String   @db.VarChar(60)
-  name      String   @db.VarChar(60)
-  latitude  Decimal  @db.Decimal(9, 6)
-  longitude Decimal  @db.Decimal(9, 6)
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
-
-  @@unique([province, name])
-  @@index([name])
-  @@map("districts")
 }

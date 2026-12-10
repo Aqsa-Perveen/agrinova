@@ -106,13 +106,13 @@ export function renderAppLayout(user, content, route) {
                 <div class="text-[11px] text-stone-500">${esc(user.email)}</div>
                 <div class="mt-1.5"><span class="badge badge-green">${esc(ROLE_LABELS[user.role])}</span></div>
               </div>
-              <a href="${ROLE_HOME[user.role]}">${icon('grid')} Dashboard</a>
-              <a href="${profilePath(user.role)}">${icon('user')} My profile</a>
-              <a href="/settings">${icon('settings')} Settings</a>
-              <a href="/notifications">${icon('bell')} Notifications</a>
-              <a href="/">${icon('home')} Go to homepage</a>
+                <a href="${ROLE_HOME[user.role]}">${icon('grid', 'w-4 h-4')} Dashboard</a>
+                <a href="${profilePath(user.role)}">${icon('user', 'w-4 h-4')} My profile</a>
+                <a href="/settings">${icon('settings', 'w-4 h-4')} Settings</a>
+                <a href="/notifications">${icon('bell', 'w-4 h-4')} Notifications</a>
+                <a href="/">${icon('home', 'w-4 h-4')} Go to homepage</a>
               <div class="h-px bg-[#EEF0E9] my-1"></div>
-              <button data-logout>${icon('logout')} Sign out</button>
+                <button data-logout>${icon('logout', 'w-4 h-4')} Sign out</button>
             </div>
           </details>
         </div>

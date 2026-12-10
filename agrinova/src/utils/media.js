@@ -35,7 +35,7 @@ export function picture(src, {
   fetchpriority = '', width = '', height = '', decoding = 'async', extra = '',
 } = {}) {
   if (!src) return '';
-  const isUpload = /^data:|^blob:/.test(src);
+  const isUpload = /^data:|^blob:|^\/uploads\//.test(src);
   if (isUpload) {
     return `<img src="${esc(src)}" alt="${esc(alt)}" class="${className}" ${width ? `width="${esc(width)}"` : ''} ${height ? `height="${esc(height)}"` : ''} loading="${loading}" decoding="${decoding}" ${extra} />`;
   }
