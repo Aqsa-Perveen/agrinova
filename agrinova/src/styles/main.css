@@ -857,3 +857,107 @@ table.data tbody tr:last-child td { border-bottom: 0; }
 .policy-body li::marker { color: #1B7038; }
 .link { color: #1B7038; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .link:hover { color: #123D2A; }
+
+/* ============================================================
+   Language switcher, Urdu font and RTL — phase 1
+   ============================================================ */
+
+/* Urdu needs its own face: Fraunces and Plus Jakarta have no Arabic glyphs.
+   Self-hosted like the other fonts, so there is no third-party request. */
+@font-face {
+  font-family: "Noto Naskh Arabic";
+  src: url("/fonts/noto-naskh-arabic.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ---------- English | اردو switch ---------- */
+.lang-switch {
+  display: inline-flex; align-items: center; gap: 2px; padding: 2px;
+  border-radius: 999px; background: #EDF3EC; border: 1px solid #D8E5D6;
+}
+.lang-btn {
+  border: 0; background: none; font: inherit; font-size: 12px; font-weight: 700;
+  color: #3C5546; padding: 5px 10px; border-radius: 999px; cursor: pointer;
+  line-height: 1.2; white-space: nowrap;
+}
+.lang-btn:hover { background: #E2EEE1; color: #123D2A; }
+.lang-btn.is-on { background: #123D2A; color: #fff; }
+.lang-btn[lang="ur"] { font-family: "Noto Naskh Arabic", var(--font-sans); font-size: 13px; padding-block: 3px; }
+.menu-lang { padding: 8px 6px 4px; border-top: 1px solid var(--line); margin-top: 6px; }
+
+/* The sidebar is dark, so the switch needs its own palette there. */
+.sidebar .lang-switch { background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .18); }
+.sidebar .lang-btn { color: #C6DFCB; }
+.sidebar .lang-btn:hover { background: rgba(255, 255, 255, .10); color: #fff; }
+.sidebar .lang-btn.is-on { background: #A8F06A; color: #123D2A; }
+
+/* ---------- Urdu typography ---------- */
+html[lang="ur"] {
+  --font-sans: "Noto Naskh Arabic", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Noto Naskh Arabic", "Plus Jakarta Sans", Georgia, serif;
+}
+html[lang="ur"] body { font-size: 15px; line-height: 1.8; }
+html[lang="ur"] h1, html[lang="ur"] h2, html[lang="ur"] h3, html[lang="ur"] h4 { letter-spacing: 0; line-height: 1.5; }
+html[lang="ur"] [class*="tracking-"] { letter-spacing: 0; }
+html[lang="ur"] .brand-tag, html[lang="ur"] .eyebrow, html[lang="ur"] .nav-label { text-transform: none; letter-spacing: 0; }
+html[lang="ur"] .hero-heading { line-height: 1.5; gap: 6px; }
+html[lang="ur"] .hero-rotator-item { line-height: 1.5; }
+html[lang="ur"] .trust-row { line-height: 1.9; }
+
+/* ---------- Right-to-left layout ---------- */
+html[dir="rtl"] .skip-link { left: auto; right: 16px; }
+html[dir="rtl"] .sidebar { inset: 0 0 0 auto; }
+html[dir="rtl"] .app-main { margin-left: 0; margin-right: 266px; }
+html[dir="rtl"] .sidebar-link .count { margin-left: 0; margin-right: auto; }
+html[dir="rtl"] .sidebar-link.active { background: linear-gradient(270deg, rgba(101, 217, 39, .22), rgba(101, 217, 39, .06)); }
+html[dir="rtl"] .menu-pop { right: auto; left: 0; transform-origin: top left; }
+html[dir="rtl"] .menu-pop a, html[dir="rtl"] .menu-pop button { text-align: right; }
+html[dir="rtl"] .toast-stack { right: auto; left: 16px; }
+html[dir="rtl"] .toast { border-left: 1px solid var(--line); border-right: 3px solid #218C45; }
+html[dir="rtl"] .toast.error { border-right-color: #C2452D; }
+html[dir="rtl"] .toast.info { border-right-color: #3B7BBF; }
+html[dir="rtl"] .search-wrap svg { left: auto; right: 12px; }
+html[dir="rtl"] .search-wrap .input { padding-left: 14px; padding-right: 36px; }
+html[dir="rtl"] .policy-body ul { padding-left: 0; padding-right: 1.15rem; }
+html[dir="rtl"] .hero-scrim {
+  background:
+    linear-gradient(270deg, rgba(7, 26, 18, .90) 0%, rgba(9, 32, 22, .78) 38%, rgba(9, 32, 22, .36) 70%, rgba(9, 32, 22, .14) 100%),
+    linear-gradient(0deg, rgba(7, 26, 18, .58), transparent 55%);
+}
+html[dir="rtl"] .hero-home .hero-video-toggle { right: auto; left: 24px; }
+html[dir="rtl"] .page-hero .hero-video-toggle { right: auto; left: 20px; }
+
+@media (max-width: 1023px) {
+  html[dir="rtl"] .sidebar { transform: translateX(100%); }
+  html[dir="rtl"] .sidebar.open { transform: none; }
+  html[dir="rtl"] .app-main { margin-right: 0; }
+  html[dir="rtl"] .toast-stack { left: 12px; right: 12px; }
+}
+
+/* Urdu runs longer than English: give the big display lines a smaller ceiling
+   so the hero heading wraps inside the screen instead of overflowing it. */
+html[lang="ur"] .display { font-size: clamp(26px, 4.4vw, 52px); }
+html[lang="ur"] .hero-home .display,
+html[lang="ur"] .page-hero .display { line-height: 1.45; }
+html[lang="ur"] .hero-heading-fixed { white-space: normal; }
+html[lang="ur"] .display,
+html[lang="ur"] .hero-title,
+html[lang="ur"] .page-hero .hero-sub { overflow-wrap: break-word; }
+
+/* In RTL the words sit on the right, so that side of the hero must stay dark
+   enough for white text even over the bright dashboard panels. */
+html[dir="rtl"] .hero-scrim {
+  background:
+    linear-gradient(270deg, rgba(7, 26, 18, .95) 0%, rgba(9, 32, 22, .86) 42%, rgba(9, 32, 22, .42) 74%, rgba(9, 32, 22, .12) 100%),
+    linear-gradient(0deg, rgba(7, 26, 18, .60), transparent 55%);
+}
+
+/* Keep the dark side wide enough: the Urdu hero block reaches the middle of the
+   screen, where the baked dashboard panels are brightest. */
+html[dir="rtl"] .hero-scrim {
+  background:
+    linear-gradient(270deg, rgba(7, 26, 18, .96) 0%, rgba(9, 32, 22, .92) 55%, rgba(9, 32, 22, .55) 82%, rgba(9, 32, 22, .12) 100%),
+    linear-gradient(0deg, rgba(7, 26, 18, .60), transparent 55%);
+}

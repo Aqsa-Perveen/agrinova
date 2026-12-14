@@ -2,8 +2,9 @@
 import './styles/main.css';
 import { getCurrentUser, logout } from './services/authService.js';
 import { countUnread } from './services/notificationService.js';
-import { startRouter, navigate, onAfterRender, currentPath } from './router/router.js';
+import { startRouter, navigate, refresh, onAfterRender, currentPath } from './router/router.js';
 import { showToast, initToasts } from './components/toast.js';
+import { setLanguage, t } from './services/language.js';
 
 initToasts();
 
@@ -46,10 +47,22 @@ document.addEventListener('click', async (event) => {
   const inMenu = event.target.closest('.menu-pop a, .menu-pop button');
   if (inMenu) inMenu.closest('details')?.removeAttribute('open');
 
+  // Language switch: change the language, then re-render the same page so every
+  // label changes at once. No reload, no lost scroll position beyond the render.
+  const langButton = event.target.closest('[data-set-lang]');
+  if (langButton) {
+    const changed = setLanguage(langButton.dataset.setLang);
+    if (changed) {
+      refresh();
+      showToast(t('language.switched'), 'success');
+    }
+    return;
+  }
+
   if (event.target.closest('[data-logout]')) {
     await logout();
     document.querySelectorAll('details[open]').forEach((d) => d.removeAttribute('open'));
-    showToast('You have signed out.', 'info');
+    showToast(t('You have signed out.'), 'info');
     navigate('/');
   }
 });
@@ -82,7 +95,7 @@ async function updateUnreadBadges() {
     el.classList.toggle('hidden', count === 0);
     // The visible count is part of the link's accessible name.
     const link = el.closest('a');
-    if (link) link.setAttribute('aria-label', count ? `Notifications, ${count} unread` : 'Notifications');
+    if (link) link.setAttribute('aria-label', count ? t('Notifications, {count} unread', { count }) : t('Notifications'));
   });
 }
 onAfterRender(updateUnreadBadges);
@@ -95,8 +108,8 @@ onAfterRender(() => {
 });
 
 // Connection feedback (the service worker serves the offline page on hard failures).
-window.addEventListener('offline', () => showToast('You are offline. Live listings need a connection.', 'info'));
-window.addEventListener('online', () => showToast('Back online.', 'success'));
+window.addEventListener('offline', () => showToast(t('You are offline. Live listings need a connection.'), 'info'));
+window.addEventListener('online', () => showToast(t('Back online.'), 'success'));
 
 // Register the offline shell worker in the production build only, never in dev.
 if ('serviceWorker' in navigator && import.meta.env.PROD) {

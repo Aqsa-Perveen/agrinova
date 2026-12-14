@@ -14,6 +14,19 @@
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href="https://agrinova.pk/" />
 
+    <!-- Language and direction before first paint, so Urdu never flashes LTR. -->
+    <script>
+      (function () {
+        try {
+          if (localStorage.getItem('agrinova.lang') === 'ur') {
+            document.documentElement.lang = 'ur';
+            document.documentElement.dir = 'rtl';
+            document.documentElement.dataset.lang = 'ur';
+          }
+        } catch (e) {}
+      })();
+    </script>
+
     <!-- Icons and installable app -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
