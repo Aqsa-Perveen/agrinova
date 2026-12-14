@@ -961,3 +961,39 @@ html[dir="rtl"] .hero-scrim {
     linear-gradient(270deg, rgba(7, 26, 18, .96) 0%, rgba(9, 32, 22, .92) 55%, rgba(9, 32, 22, .55) 82%, rgba(9, 32, 22, .12) 100%),
     linear-gradient(0deg, rgba(7, 26, 18, .60), transparent 55%);
 }
+
+/* ---------- Phase 2 RTL fixes: shell, auth and marketplace ---------- */
+/* Arrows that mean "back" or "forward" must point the other way in RTL. */
+html[dir="rtl"] .rtl-flip { transform: scaleX(-1); }
+
+/* Text blocks that still default to the left edge. */
+html[dir="rtl"] .eyebrow,
+html[dir="rtl"] .nav-label,
+html[dir="rtl"] .toast,
+html[dir="rtl"] .empty,
+html[dir="rtl"] .stat,
+html[dir="rtl"] .photo-tile .cap { text-align: right; }
+
+/* Breadcrumbs and the toast stack read right to left. */
+html[dir="rtl"] .crumbs { text-align: right; }
+html[dir="rtl"] .crumbs .sep { transform: scaleX(-1); display: inline-block; }
+
+/* Email addresses, phone numbers and prices stay left to right. */
+html[dir="rtl"] input[type="email"],
+html[dir="rtl"] input[type="tel"],
+html[dir="rtl"] input[type="password"],
+html[dir="rtl"] input[type="number"],
+html[dir="rtl"] .price,
+html[dir="rtl"] .chip { direction: ltr; }
+html[dir="rtl"] input[type="email"],
+html[dir="rtl"] input[type="tel"],
+html[dir="rtl"] input[type="password"],
+html[dir="rtl"] input[type="number"] { text-align: right; }
+
+/* The language switch sits at the reading start on both sides. */
+html[dir="rtl"] .sidebar .lang-switch { direction: rtl; }
+
+/* Photo captions and market prices keep their chips out of the way of the text. */
+html[dir="rtl"] .market-media .chip { left: auto; right: 10px; }
+html[dir="rtl"] .market-media .price { right: auto; left: 10px; }
+html[dir="rtl"] .market-meta span { justify-content: flex-start; }
