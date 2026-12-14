@@ -5,6 +5,7 @@ import { icon } from '../../utils/icons.js';
 import { esc } from '../../utils/dom.js';
 import { formatDate } from '../../utils/format.js';
 import { PHOTOS } from '../../config/constants.js';
+import { t } from '../../services/language.js';
 import * as notifications from '../../services/notificationService.js';
 
 let filter = 'all';
@@ -18,25 +19,25 @@ export async function render({ user }) {
 
   return `
   ${pageHeader({
-    eyebrow: 'Account',
-    title: 'Notifications',
-    subtitle: 'Buyer inquiries, booking answers, approvals and platform updates — all in one timeline.',
+    eyebrow: t('Account'),
+    title: t('Notifications'),
+    subtitle: esc(t('Buyer inquiries, booking answers, approvals and platform updates — all in one timeline.')),
     photo: PHOTOS.page.paddy,
-    actionsHtml: `<button class="btn btn-gold" data-mark-all ${unread.length ? '' : 'disabled'}>${icon('check')} Mark all as read</button>
-      <a class="btn btn-light" href="/settings">${icon('settings')} Settings</a>`,
+    actionsHtml: `<button class="btn btn-gold" data-mark-all ${unread.length ? '' : 'disabled'}>${icon('check')} ${esc(t('Mark all as read'))}</button>
+      <a class="btn btn-light" href="/settings">${icon('settings')} ${esc(t('Settings'))}</a>`,
     stats: [
-      { label: 'Total', value: all.length },
-      { label: 'Unread', value: unread.length },
-      { label: 'Read', value: all.length - unread.length },
-      { label: 'Types', value: new Set(all.map((n) => n.type)).size },
+      { label: t('Total'), value: all.length },
+      { label: t('Unread'), value: unread.length },
+      { label: t('Read'), value: all.length - unread.length },
+      { label: t('Types'), value: new Set(all.map((n) => n.type)).size },
     ],
   })}
 
   <div class="grid gap-5 mt-5 lg:grid-cols-[1.5fr_1fr]">
     <div>
       <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-        ${tabs([{ value: 'all', label: 'All', count: all.length }, { value: 'unread', label: 'Unread', count: unread.length }], filter)}
-        <button class="btn btn-ghost btn-sm" data-clear>${icon('trash', 'w-3.5 h-3.5')} Clear all</button>
+        ${tabs([{ value: 'all', label: t('All'), count: all.length }, { value: 'unread', label: t('Unread'), count: unread.length }], filter, t('Filters'))}
+        <button class="btn btn-ghost btn-sm" data-clear>${icon('trash', 'w-3.5 h-3.5')} ${esc(t('Clear all'))}</button>
       </div>
       ${sectionCard({
         padded: false,
@@ -49,27 +50,27 @@ export async function render({ user }) {
                 ${n.read ? '' : '<span class="w-1.5 h-1.5 rounded-full bg-[#65D927]"></span>'}
               </div>
               <div class="text-[12px] text-stone-600 leading-relaxed mt-0.5">${esc(n.message)}</div>
-              <div class="text-[11px] text-stone-400 mt-1">${esc(n.when)} · ${esc(formatDate(n.createdAt))}</div>
+              <div class="text-[11px] text-stone-400 mt-1">${esc(n.when)} · <span dir="ltr">${esc(formatDate(n.createdAt))}</span></div>
             </div>
-            ${n.read ? '' : `<button class="btn btn-ghost btn-sm shrink-0" data-read="${esc(n.id)}">Mark read</button>`}
+            ${n.read ? '' : `<button class="btn btn-ghost btn-sm shrink-0" data-read="${esc(n.id)}">${esc(t('Mark read'))}</button>`}
           </div>`).join('')}</div>`
-          : emptyState({ icon: 'bell', title: filter === 'unread' ? 'Nothing unread' : 'No notifications yet', text: 'Activity on your listings and bookings will appear here.' }),
+          : emptyState({ icon: 'bell', title: filter === 'unread' ? t('Nothing unread') : t('No notifications yet'), text: t('Activity on your listings and bookings will appear here.') }),
       })}
     </div>
 
     <aside class="space-y-5">
-      ${sectionCard({ title: 'What you get notified about', bodyHtml: `
+      ${sectionCard({ title: t('What you get notified about'), bodyHtml: `
         <ul class="space-y-2.5 text-[12px] text-stone-600">
           ${[['inbox', 'Buyer inquiries and farmer replies'], ['package', 'Booking accepted, rejected or completed'], ['shield', 'Provider and listing approvals'], ['basket', 'New harvests in the marketplace']].map(([ico, text]) => `
-            <li class="flex gap-2.5 items-start"><span class="text-brand-600 mt-0.5">${icon(ico, 'w-4 h-4')}</span><span>${esc(text)}</span></li>`).join('')}
+            <li class="flex gap-2.5 items-start"><span class="text-brand-600 mt-0.5">${icon(ico, 'w-4 h-4')}</span><span>${esc(t(text))}</span></li>`).join('')}
         </ul>` })}
-      ${sectionCard({ title: 'Quick links', bodyHtml: `
+      ${sectionCard({ title: t('Quick links'), bodyHtml: `
         <div class="grid gap-2">
           ${[['/marketplace', 'Browse marketplace', 'basket'], ['/settings', 'Notification settings', 'settings']].map(([href, label, ico]) => `
             <a href="${href}" class="flex items-center gap-2.5 rounded-xl border border-[#EDF0E7] px-3 py-2.5 no-underline hover:bg-[#F8FAF5]">
               <span class="stat-ico" style="width:32px;height:32px">${icon(ico, 'w-4 h-4')}</span>
-              <span class="text-[13px] font-bold text-forest">${esc(label)}</span>
-              <span class="ml-auto text-stone-300">${icon('chevronRight', 'w-4 h-4')}</span>
+              <span class="text-[13px] font-bold text-forest">${esc(t(label))}</span>
+              <span class="ms-auto text-stone-300 rtl-flip">${icon('chevronRight', 'w-4 h-4')}</span>
             </a>`).join('')}
         </div>` })}
     </aside>
@@ -83,7 +84,7 @@ export function mount({ root, user, refresh }) {
       if (tab) { filter = tab.dataset.tab; refresh(); return; }
       if (event.target.closest('[data-mark-all]')) {
         await notifications.markAllRead(user.id);
-        showToast('All notifications marked as read.');
+        showToast(t('All notifications marked as read.'));
         refresh();
         return;
       }
@@ -95,7 +96,7 @@ export function mount({ root, user, refresh }) {
       }
       if (event.target.closest('[data-clear]')) {
         await notifications.clearAll(user.id);
-        showToast('Notifications cleared.', 'info');
+        showToast(t('Notifications cleared.'), 'info');
         refresh();
       }
     } catch (error) { toastError(error); }

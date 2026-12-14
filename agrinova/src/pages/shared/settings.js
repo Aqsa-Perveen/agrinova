@@ -2,94 +2,94 @@
 import { pageHeader, sectionCard, statusBadge, banner, metaRow } from '../../components/ui.js';
 import { toggleField, inputField, applyFieldErrors } from '../../components/forms.js';
 import { showToast, toastError } from '../../components/toast.js';
-import { confirmDialog } from '../../components/modal.js';
 import { icon } from '../../utils/icons.js';
 import { esc } from '../../utils/dom.js';
 import { formatDate } from '../../utils/format.js';
 import { PHOTOS, ROLE_LABELS, ROLE_HOME } from '../../config/constants.js';
 import { getPreferences, savePreferences, changePassword, getUser } from '../../services/userService.js';
+import { t } from '../../services/language.js';
 
 export async function render({ user }) {
   const profile = await getUser(user.id);
   const prefs = await getPreferences(user.id);
   return `
   ${pageHeader({
-    eyebrow: 'Account',
-    title: 'Settings',
-    subtitle: 'Control your notifications, password and demo data. Business details live on your profile page.',
+    eyebrow: t('Account'),
+    title: t('Settings'),
+    subtitle: esc(t('Control your notifications, password and demo data. Business details live on your profile page.')),
     photo: PHOTOS.page.orchard,
-    actionsHtml: `<a class="btn btn-gold" href="${ROLE_HOME[user.role]}">${icon('grid')} Back to dashboard</a>
-      <button class="btn btn-light" data-logout>${icon('logout')} Sign out</button>`,
+    actionsHtml: `<a class="btn btn-gold" href="${ROLE_HOME[user.role]}">${icon('grid')} ${esc(t('Back to dashboard'))}</a>
+      <button class="btn btn-light" data-logout>${icon('logout')} ${esc(t('Sign out'))}</button>`,
     stats: [
-      { label: 'Role', value: ROLE_LABELS[user.role] },
-      { label: 'Account status', value: profile.active === false ? 'Suspended' : 'Active' },
-      { label: 'Member since', value: formatDate(profile.createdAt) },
-      { label: 'Session', value: 'Secure cookie' },
+      { label: t('Role'), value: t(ROLE_LABELS[user.role]) },
+      { label: t('Account status'), value: profile.active === false ? t('Suspended') : t('Active') },
+      { label: t('Member since'), value: formatDate(profile.createdAt), display: formatDate(profile.createdAt) },
+      { label: t('Session'), value: t('Secure cookie') },
     ],
   })}
 
   <div class="grid gap-5 mt-5 lg:grid-cols-[1.3fr_1fr]">
     <div class="space-y-5">
       ${sectionCard({
-        title: 'Notification preferences',
-        subtitle: 'Saved to your account',
+        title: t('Notification preferences'),
+        subtitle: t('Saved to your account'),
         bodyHtml: `
           <form id="prefs-form" class="space-y-2">
-            ${toggleField({ name: 'bookingAlerts', label: 'Booking alerts', checked: prefs.bookingAlerts, help: 'Accepted, rejected and completed bookings.' })}
-            ${toggleField({ name: 'emailUpdates', label: 'Inquiry and approval updates', checked: prefs.emailUpdates, help: 'Buyer inquiries and administrator decisions.' })}
-            ${toggleField({ name: 'marketDigest', label: 'Weekly market digest', checked: prefs.marketDigest, help: 'A weekly summary of new listings in your district.' })}
-            ${toggleField({ name: 'compact', label: 'Compact tables', checked: prefs.compact, help: 'Show tighter rows in dashboard tables.' })}
-            <button class="btn btn-primary mt-2" type="submit">${icon('check')} Save preferences</button>
+            ${toggleField({ name: 'bookingAlerts', label: t('Booking alerts'), checked: prefs.bookingAlerts, help: t('Accepted, rejected and completed bookings.') })}
+            ${toggleField({ name: 'emailUpdates', label: t('Inquiry and approval updates'), checked: prefs.emailUpdates, help: t('Buyer inquiries and administrator decisions.') })}
+            ${toggleField({ name: 'marketDigest', label: t('Weekly market digest'), checked: prefs.marketDigest, help: t('A weekly summary of new listings in your district.') })}
+            ${toggleField({ name: 'compact', label: t('Compact tables'), checked: prefs.compact, help: t('Show tighter rows in dashboard tables.') })}
+            <button class="btn btn-primary mt-2" type="submit">${icon('check')} ${esc(t('Save preferences'))}</button>
           </form>`,
       })}
 
       ${sectionCard({
-        title: 'Change password',
-        subtitle: 'Use at least 8 characters',
+        title: t('Change password'),
+        subtitle: t('Use at least 8 characters'),
         bodyHtml: `
           <form id="password-form" class="grid gap-x-4 sm:grid-cols-2">
-            ${inputField({ name: 'current', label: 'Current password', type: 'password', cls: 'sm:col-span-2' })}
-            ${inputField({ name: 'next', label: 'New password', type: 'password', help: 'At least 8 characters.' })}
-            ${inputField({ name: 'confirm', label: 'Confirm new password', type: 'password' })}
+            ${inputField({ name: 'current', label: t('Current password'), type: 'password', cls: 'sm:col-span-2' })}
+            ${inputField({ name: 'next', label: t('New password'), type: 'password', help: t('At least 8 characters.') })}
+            ${inputField({ name: 'confirm', label: t('Confirm new password'), type: 'password' })}
             <div class="sm:col-span-2 err hidden" data-form-error role="alert"></div>
-            <div class="sm:col-span-2"><button class="btn btn-primary" type="submit">${icon('key')} Update password</button></div>
+            <div class="sm:col-span-2"><button class="btn btn-primary" type="submit">${icon('key')} ${esc(t('Update password'))}</button></div>
           </form>`,
       })}
 
       ${sectionCard({
-        title: 'Your data',
-        subtitle: 'Stored on the AgriNova server',
+        title: t('Your data'),
+        subtitle: t('Stored on the AgriNova server'),
         bodyHtml: `
-          ${banner({ tone: 'green', iconName: 'shield', title: 'Real accounts, real records', text: 'Your profile, harvests and bookings are saved on the server. Signing in from another browser shows the same data.' })}
+          ${banner({ tone: 'green', iconName: 'shield', title: t('Real accounts, real records'), text: t('Your profile, harvests and bookings are saved on the server. Signing in from another browser shows the same data.') })}
           <div class="flex flex-wrap gap-2 mt-3">
-            <a class="btn btn-outline" href="/marketplace">${icon('basket')} Open marketplace</a>
+            <a class="btn btn-outline" href="/marketplace">${icon('basket')} ${esc(t('Open marketplace'))}</a>
           </div>`,
       })}
     </div>
 
     <aside class="space-y-5">
       ${sectionCard({
-        title: 'Account',
+        title: t('Account'),
         bodyHtml: `
           <div class="flex items-center gap-3 mb-3">
             <span class="avatar avatar-lg">${esc(profile.fullName.split(' ').map((p) => p[0]).slice(0, 2).join(''))}</span>
             <div class="min-w-0">
               <div class="text-[14px] font-extrabold text-forest truncate">${esc(profile.fullName)}</div>
               <div class="text-[12px] text-stone-500 truncate">${esc(profile.email)}</div>
-              <div class="mt-1">${statusBadge(profile.active === false ? 'suspended' : 'approved', profile.active === false ? 'Suspended' : 'Active')}</div>
+              <div class="mt-1">${statusBadge(profile.active === false ? 'suspended' : 'approved', profile.active === false ? t('Suspended') : t('Active'))}</div>
             </div>
           </div>
-          ${metaRow('Role', esc(ROLE_LABELS[profile.role]))}
-          ${metaRow('Phone', esc(profile.phone || '—'))}
-          ${metaRow('District', esc(profile.district || '—'))}
-          ${metaRow('Email verified', statusBadge('approved', 'Demo account'))}
-          <a class="btn btn-outline w-full mt-3" href="${settingsProfilePath(profile.role)}">${icon('user')} Edit profile details</a>`,
+          ${metaRow(t('Role'), esc(t(ROLE_LABELS[profile.role])))}
+          ${metaRow(t('Phone'), esc(profile.phone || '—'))}
+          ${metaRow(t('District'), esc(profile.district || '—'))}
+          ${metaRow(t('Email verified'), statusBadge('approved', t('Demo account')))}
+          <a class="btn btn-outline w-full mt-3" href="${settingsProfilePath(profile.role)}">${icon('user')} ${esc(t('Edit profile details'))}</a>`,
       })}
-      ${sectionCard({ title: 'Security notes', bodyHtml: `
+      ${sectionCard({ title: t('Security notes'), bodyHtml: `
         <ul class="space-y-2 text-[12px] text-stone-600">
-          <li class="flex gap-2">${icon('lock', 'w-4 h-4 text-brand-600 mt-0.5')} Passwords are hashed; the server never stores them in plain text.</li>
-          <li class="flex gap-2">${icon('shield', 'w-4 h-4 text-brand-600 mt-0.5')} Sessions use a short-lived access token and an httpOnly refresh cookie.</li>
-          <li class="flex gap-2">${icon('database', 'w-4 h-4 text-brand-600 mt-0.5')} Signing out revokes the refresh token on the server.</li>
+          <li class="flex gap-2">${icon('lock', 'w-4 h-4 text-brand-600 mt-0.5')} ${esc(t('Passwords are hashed; the server never stores them in plain text.'))}</li>
+          <li class="flex gap-2">${icon('shield', 'w-4 h-4 text-brand-600 mt-0.5')} ${esc(t('Sessions use a short-lived access token and an httpOnly refresh cookie.'))}</li>
+          <li class="flex gap-2">${icon('database', 'w-4 h-4 text-brand-600 mt-0.5')} ${esc(t('Signing out revokes the refresh token on the server.'))}</li>
         </ul>` })}
     </aside>
   </div>`;
@@ -113,7 +113,7 @@ export function mount({ root, user }) {
       marketDigest: data.get('marketDigest') === 'on',
       compact: data.get('compact') === 'on',
     });
-    showToast('Preferences saved.');
+    showToast(t('Preferences saved.'));
   });
 
   root.querySelector('#password-form')?.addEventListener('submit', async (event) => {
@@ -123,18 +123,18 @@ export function mount({ root, user }) {
     const errorBox = form.querySelector('[data-form-error]');
     errorBox.classList.add('hidden');
     const errors = {};
-    if (!data.current) errors.current = 'Enter your current password.';
-    if (!data.next || data.next.length < 8) errors.next = 'Use at least 8 characters.';
-    if (data.next !== data.confirm) errors.confirm = 'The new passwords do not match.';
+    if (!data.current) errors.current = t('Enter your current password.');
+    if (!data.next || data.next.length < 8) errors.next = t('Use at least 8 characters.');
+    if (data.next !== data.confirm) errors.confirm = t('The new passwords do not match.');
     applyFieldErrors(form, errors);
     if (Object.keys(errors).length) return;
     try {
       await changePassword(user.id, data.current, data.next);
-      showToast('Password updated.');
+      showToast(t('Password updated.'));
       form.reset();
     } catch (error) {
       toastError(error);
-      errorBox.textContent = error.message || 'Could not update the password.';
+      errorBox.textContent = error.message || t('Could not update the password.');
       errorBox.classList.remove('hidden');
     }
   });

@@ -7,6 +7,7 @@ import { icon } from '../utils/icons.js';
 import { MAX_PHOTOS, PHOTO_TYPES, photosFrom } from '../utils/photos.js';
 import { request } from '../services/api.js';
 import { mountModal } from './modal.js';
+import { t } from '../services/language.js';
 
 const MAX_EDGE = 1000;
 const QUALITY = 0.72;
@@ -15,23 +16,23 @@ const ALLOWED_EXT = /\.(jpe?g|png|webp)$/i;
 
 const thumbHtml = (src, index = 0) => `
   <figure class="photo-thumb" data-photo-thumb>
-    <img src="${esc(src)}" alt="Uploaded photo ${index + 1}" loading="lazy" />
+    <img src="${esc(src)}" alt="${esc(t('Uploaded photo {n}', { n: index + 1 }))}" loading="lazy" />
     <input type="hidden" name="photos" value="${esc(src)}" data-photo-value />
-    <span class="photo-cover-badge" data-photo-cover-badge>Cover</span>
+    <span class="photo-cover-badge" data-photo-cover-badge>${esc(t('Cover'))}</span>
     <div class="photo-thumb-actions">
-      <button type="button" class="photo-act" data-photo-cover title="Use as cover photo" aria-label="Use as cover photo">${icon('star', 'w-3.5 h-3.5')}</button>
-      <button type="button" class="photo-act" data-photo-replace title="Replace this photo" aria-label="Replace this photo">${icon('refresh', 'w-3.5 h-3.5')}</button>
-      <button type="button" class="photo-act is-danger" data-photo-remove title="Remove this photo" aria-label="Remove this photo">${icon('x', 'w-3.5 h-3.5')}</button>
+      <button type="button" class="photo-act" data-photo-cover title="${esc(t('Use as cover photo'))}" aria-label="${esc(t('Use as cover photo'))}">${icon('star', 'w-3.5 h-3.5')}</button>
+      <button type="button" class="photo-act" data-photo-replace title="${esc(t('Replace this photo'))}" aria-label="${esc(t('Replace this photo'))}">${icon('refresh', 'w-3.5 h-3.5')}</button>
+      <button type="button" class="photo-act is-danger" data-photo-remove title="${esc(t('Remove this photo'))}" aria-label="${esc(t('Remove this photo'))}">${icon('x', 'w-3.5 h-3.5')}</button>
     </div>
   </figure>`;
 
-export function photoField({ photos = [], label = 'Photos', help = '', max = MAX_PHOTOS } = {}) {
+export function photoField({ photos = [], label = t('Photos'), help = '', max = MAX_PHOTOS } = {}) {
   const list = photosFrom(photos);
   return `
   <div class="field photo-field" data-photo-field data-max="${max}">
     <div class="photo-field-head">
       <span class="label" style="margin:0">${esc(label)}</span>
-      <span class="photo-counter" data-photo-counter>${list.length} of ${max}</span>
+      <span class="photo-counter" data-photo-counter>${esc(t('{n} of {max}', { n: list.length, max }))}</span>
     </div>
     <div class="photo-upload">
       <div class="photo-previews" data-photo-previews>${list.map(thumbHtml).join('')}</div>
@@ -39,10 +40,10 @@ export function photoField({ photos = [], label = 'Photos', help = '', max = MAX
         <input type="file" accept="${PHOTO_TYPES.join(',')}" multiple data-photo-input />
         <span class="photo-drop-icon">${icon('upload', 'w-5 h-5')}</span>
         <span class="photo-drop-text">
-          <strong>Drag photos here, or tap to choose</strong>
-          <small>JPG, PNG or WebP · up to ${max} photos · 12 MB each</small>
+          <strong>${esc(t('Drag photos here, or tap to choose'))}</strong>
+          <small>${esc(t('JPG, PNG or WebP · up to {max} photos · 12 MB each', { max }))}</small>
         </span>
-        <span class="photo-drop-btn">Choose photos</span>
+        <span class="photo-drop-btn">${esc(t('Choose photos'))}</span>
       </label>
       <input type="file" accept="${PHOTO_TYPES.join(',')}" class="hidden" data-photo-replace-input />
     </div>
@@ -154,7 +155,7 @@ export function bindPhotoField(root) {
       list.forEach((thumb, index) => {
         thumb.querySelector('[data-photo-cover-badge]')?.classList.toggle('hidden', index !== 0);
       });
-      if (counter) counter.textContent = `${list.length} of ${max}`;
+      if (counter) counter.textContent = t('{n} of {max}', { n: list.length, max });
       const full = list.length >= max;
       drop?.classList.toggle('is-full', full);
       if (drop) drop.setAttribute('aria-disabled', full ? 'true' : 'false');
@@ -244,7 +245,7 @@ export function bindPhotoField(root) {
         event.preventDefault();
         remove.closest('[data-photo-thumb]')?.remove();
         showError('');
-        showOk('Photo removed.');
+        showOk(t('Photo removed.'));
         sync();
         return;
       }
@@ -254,7 +255,7 @@ export function bindPhotoField(root) {
         const thumb = cover.closest('[data-photo-thumb]');
         if (thumb && grid.firstElementChild !== thumb) {
           grid.prepend(thumb);
-          showOk('Cover photo updated.');
+          showOk(t('Cover photo updated.'));
         }
         sync();
         return;
@@ -281,7 +282,7 @@ export function bindPhotoField(root) {
         const hidden = target.querySelector('[data-photo-value]');
         if (img) img.src = dataUrl;
         if (hidden) hidden.value = dataUrl;
-        showOk('Photo replaced.');
+        showOk(t('Photo replaced.'));
       } catch (error) {
         showError(error.message);
       } finally {
@@ -296,22 +297,22 @@ export function bindPhotoField(root) {
 }
 
 // Read-only gallery dialog used by admin review and provider detail views.
-export function openPhotoGallery({ title = 'Photos', subtitle = '', photos = [], detailsHtml = '', actions = [] } = {}) {
+export function openPhotoGallery({ title = t('Photos'), subtitle = '', photos = [], detailsHtml = '', actions = [] } = {}) {
   const list = photosFrom(photos);
   const { backdrop, close } = mountModal(`
     <div class="modal-head">
       <div><h2 class="card-title" style="font-size:17px" data-modal-title>${esc(title)}</h2>${subtitle ? `<p class="card-sub">${esc(subtitle)}</p>` : ''}</div>
-      <button type="button" class="icon-btn" data-modal-close aria-label="Close photo gallery">${icon('x')}</button>
+      <button type="button" class="icon-btn" data-modal-close aria-label="${esc(t('Close photo gallery'))}">${icon('x')}</button>
     </div>
     <div class="modal-body">
       ${detailsHtml}
       ${list.length
-        ? `<div class="gallery-main"><img src="${esc(list[0])}" alt="${esc(title)} — photo 1 of ${list.length}" data-gallery-main /></div>
-           ${list.length > 1 ? `<div class="photo-strip" data-gallery-strip role="group" aria-label="Choose a photo">${list.map((src, i) => `<button type="button" class="${i === 0 ? 'active' : ''}" data-gallery-src="${esc(src)}" aria-label="Show photo ${i + 1} of ${list.length}" aria-current="${i === 0 ? 'true' : 'false'}"><img src="${esc(src)}" alt="" loading="lazy" decoding="async" /></button>`).join('')}</div>` : ''}`
-        : `<div class="gallery-empty">${icon('upload', 'w-5 h-5')} <span>No photos were uploaded for this record.</span></div>`}
+        ? `<div class="gallery-main"><img src="${esc(list[0])}" alt="${esc(t('{title} — photo {n} of {total}', { title, n: 1, total: list.length }))}" data-gallery-main /></div>
+           ${list.length > 1 ? `<div class="photo-strip" data-gallery-strip role="group" aria-label="${esc(t('Choose a photo'))}">${list.map((src, i) => `<button type="button" class="${i === 0 ? 'active' : ''}" data-gallery-src="${esc(src)}" aria-label="${esc(t('Show photo {n} of {total}', { n: i + 1, total: list.length }))}" aria-current="${i === 0 ? 'true' : 'false'}"><img src="${esc(src)}" alt="" loading="lazy" decoding="async" /></button>`).join('')}</div>` : ''}`
+        : `<div class="gallery-empty">${icon('upload', 'w-5 h-5')} <span>${esc(t('No photos were uploaded for this record.'))}</span></div>`}
     </div>
     <div class="modal-foot">
-      <button type="button" class="btn btn-ghost" data-modal-close>Close</button>
+      <button type="button" class="btn btn-ghost" data-modal-close>${esc(t('Close'))}</button>
       ${actions.map((a, i) => `<button type="button" class="btn ${a.tone === 'danger' ? 'btn-danger' : a.tone === 'primary' ? 'btn-primary' : 'btn-outline'}" data-gallery-action="${i}">${esc(a.label)}</button>`).join('')}
     </div>`, { wide: true });
 

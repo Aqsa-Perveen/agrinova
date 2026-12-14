@@ -3,6 +3,7 @@
 // phones, a visible pause control, and the still photograph underneath.
 import { icon } from '../utils/icons.js';
 import { PHOTOS } from '../config/constants.js';
+import { t } from '../services/language.js';
 
 export function videoLayer() {
   return `<video class="auth-video" data-bg-video muted loop playsinline preload="none"
@@ -12,7 +13,7 @@ export function videoLayer() {
 export function videoToggle() {
   return `<button class="hero-video-toggle auth-video-toggle" type="button" data-video-toggle hidden aria-pressed="false">
     <span data-video-icon>${icon('pause', 'w-4 h-4')}</span>
-    <span data-video-label>Pause background video</span>
+    <span data-video-label>${t('Pause background video')}</span>
   </button>`;
 }
 
@@ -44,7 +45,7 @@ export function mountBgVideo(root, { src = PHOTOS.authVideo, poster = '', minWid
 
   const paint = (playing) => {
     toggle.setAttribute('aria-pressed', playing ? 'false' : 'true');
-    toggle.querySelector('[data-video-label]').textContent = playing ? 'Pause background video' : 'Play background video';
+    toggle.querySelector('[data-video-label]').textContent = playing ? t('Pause background video') : t('Play background video');
     toggle.querySelector('[data-video-icon]').innerHTML = playing ? icon('pause', 'w-4 h-4') : icon('play', 'w-4 h-4');
   };
 

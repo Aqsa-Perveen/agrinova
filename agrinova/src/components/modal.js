@@ -3,6 +3,7 @@
 import { icon } from '../utils/icons.js';
 import { esc } from '../utils/dom.js';
 import { applyFieldErrors } from './forms.js';
+import { t } from '../services/language.js';
 
 let openCount = 0;
 let seq = 0;
@@ -24,7 +25,7 @@ function mountModal(html, { wide = false, onClose = null } = {}) {
     title.id = id;
     panel.setAttribute('aria-labelledby', id);
   } else {
-    panel.setAttribute('aria-label', 'Dialog');
+    panel.setAttribute('aria-label', t('Dialog'));
   }
 
   let closed = false;
@@ -63,29 +64,29 @@ function mountModal(html, { wide = false, onClose = null } = {}) {
 
 export { mountModal };
 
-export function confirmDialog({ title, message, confirmText = 'Confirm', danger = false }) {
+export function confirmDialog({ title, message, confirmText = t('Confirm'), danger = false }) {
   return new Promise((resolve) => {
     let settled = false;
     const finish = (value) => { if (!settled) { settled = true; resolve(value); } };
     const { backdrop, close } = mountModal(`
       <div class="modal-head"><div><h2 class="card-title" style="font-size:17px" data-modal-title>${esc(title)}</h2></div>
-        <button class="icon-btn" data-modal-close aria-label="Close dialog">${icon('x')}</button></div>
+        <button class="icon-btn" data-modal-close aria-label="${esc(t('Close dialog'))}">${icon('x')}</button></div>
       <div class="modal-body"><p class="text-[14px] text-stone-600 leading-relaxed">${esc(message)}</p></div>
       <div class="modal-foot">
-        <button class="btn btn-ghost" data-modal-close>Cancel</button>
+        <button class="btn btn-ghost" data-modal-close>${esc(t('Cancel'))}</button>
         <button class="btn ${danger ? 'btn-danger' : 'btn-primary'}" data-confirm>${esc(confirmText)}</button>
       </div>`, { onClose: () => finish(false) });
     backdrop.querySelector('[data-confirm]').addEventListener('click', () => { finish(true); close(); });
   });
 }
 
-export function promptDialog({ title, label, placeholder = '', confirmText = 'Save', danger = false, required = false }) {
+export function promptDialog({ title, label, placeholder = '', confirmText = t('Save'), danger = false, required = false }) {
   return new Promise((resolve) => {
     let settled = false;
     const finish = (value) => { if (!settled) { settled = true; resolve(value); } };
     const { backdrop, close, panel } = mountModal(`
       <div class="modal-head"><h2 class="card-title" style="font-size:17px" data-modal-title>${esc(title)}</h2>
-        <button class="icon-btn" data-modal-close aria-label="Close dialog">${icon('x')}</button></div>
+        <button class="icon-btn" data-modal-close aria-label="${esc(t('Close dialog'))}">${icon('x')}</button></div>
       <div class="modal-body">
         <div class="field">
           <label class="label" for="prompt-input">${esc(label)} ${required ? '<span class="req" aria-hidden="true">*</span>' : ''}</label>
@@ -94,7 +95,7 @@ export function promptDialog({ title, label, placeholder = '', confirmText = 'Sa
         </div>
       </div>
       <div class="modal-foot">
-        <button class="btn btn-ghost" data-modal-close>Cancel</button>
+        <button class="btn btn-ghost" data-modal-close>${esc(t('Cancel'))}</button>
         <button class="btn ${danger ? 'btn-danger' : 'btn-primary'}" data-save>${esc(confirmText)}</button>
       </div>`, { onClose: () => finish(null) });
     const input = panel.querySelector('#prompt-input');
@@ -102,7 +103,7 @@ export function promptDialog({ title, label, placeholder = '', confirmText = 'Sa
     panel.querySelector('[data-save]').addEventListener('click', () => {
       if (required && !input.value.trim()) {
         input.setAttribute('aria-invalid', 'true');
-        error.textContent = 'Please write a short note.';
+        error.textContent = t('Please write a short note.');
         error.classList.remove('hidden');
         input.focus();
         return;
@@ -119,16 +120,16 @@ export function promptDialog({ title, label, placeholder = '', confirmText = 'Sa
      onSubmit(values, helpers)   -> may throw; the modal stays open on error
    })
    Names inside bodyHtml must be unique. Checkbox groups are read as arrays. */
-export function openFormModal({ title, subtitle = '', bodyHtml, submitText = 'Save', schema = {}, wide = false, onSubmit }) {
+export function openFormModal({ title, subtitle = '', bodyHtml, submitText = t('Save'), schema = {}, wide = false, onSubmit }) {
   const { close, panel } = mountModal(`
     <form novalidate>
       <div class="modal-head">
         <div><h2 class="card-title" style="font-size:17px" data-modal-title>${esc(title)}</h2>${subtitle ? `<p class="card-sub">${esc(subtitle)}</p>` : ''}</div>
-        <button type="button" class="icon-btn" data-modal-close aria-label="Close dialog">${icon('x')}</button>
+        <button type="button" class="icon-btn" data-modal-close aria-label="${esc(t('Close dialog'))}">${icon('x')}</button>
       </div>
       <div class="modal-body">${bodyHtml}<div class="err hidden" data-form-error role="alert"></div></div>
       <div class="modal-foot">
-        <button type="button" class="btn btn-ghost" data-modal-close>Cancel</button>
+        <button type="button" class="btn btn-ghost" data-modal-close>${esc(t('Cancel'))}</button>
         <button type="submit" class="btn btn-primary" data-submit>${esc(submitText)}</button>
       </div>
     </form>`, { wide });
@@ -162,13 +163,13 @@ export function openFormModal({ title, subtitle = '', bodyHtml, submitText = 'Sa
     const button = form.querySelector('[data-submit]');
     const original = button.innerHTML;
     button.disabled = true;
-    button.innerHTML = '<span class="spinner" aria-hidden="true"></span> Saving…';
+    button.innerHTML = `<span class="spinner" aria-hidden="true"></span> ${esc(t('Saving…'))}`;
     try {
       await onSubmit(values, { close, form });
       close();
     } catch (error) {
       const slot = form.querySelector('[data-form-error]');
-      if (slot) { slot.textContent = error.message ?? 'Could not save.'; slot.classList.remove('hidden'); }
+      if (slot) { slot.textContent = error.message ?? t('Could not save.'); slot.classList.remove('hidden'); }
       button.disabled = false;
       button.innerHTML = original;
     }
