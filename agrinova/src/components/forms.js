@@ -2,6 +2,7 @@
 // and every control is linked to its helper and error text with aria-describedby.
 import { esc } from '../utils/dom.js';
 import { PROVINCES, districtsFor } from '../data/locations.js';
+import { t } from '../services/language.js';
 
 const key = (name) => String(name).replace(/[^a-zA-Z0-9_-]/g, '-');
 export const hintId = (name) => `hint-${key(name)}`;
@@ -25,7 +26,7 @@ export function inputField({ name, label, type = 'text', value = '', required = 
   </div>`;
 }
 
-export function selectField({ name, label, options, value = '', required = false, cls = '', help = '', includeBlank = true, blankLabel = 'Select…' }) {
+export function selectField({ name, label, options, value = '', required = false, cls = '', help = '', includeBlank = true, blankLabel = t('Select…') }) {
   const list = options.map((o) => (typeof o === 'string' ? { value: o, label: o } : o));
   const describedBy = [help ? hintId(name) : '', errorId(name)].filter(Boolean).join(' ');
   return `
@@ -71,8 +72,8 @@ export function checkboxGroup({ name, label, options, values = [], cls = '', col
 
 export const provinceDistrictFields = ({ province = 'Punjab', district = '' } = {}) => `
   <div class="grid gap-4 sm:grid-cols-2">
-    ${selectField({ name: 'province', label: 'Province', options: Object.keys(PROVINCES), value: province, required: true })}
-    ${selectField({ name: 'district', label: 'District', options: districtsFor(province || 'Punjab'), value: district, required: true })}
+    ${selectField({ name: 'province', label: t('Province'), options: Object.keys(PROVINCES), value: province, required: true })}
+    ${selectField({ name: 'district', label: t('District'), options: districtsFor(province || 'Punjab'), value: district, required: true })}
   </div>`;
 
 export const toggleField = ({ name, label, checked = false, help = '' }) => `
@@ -118,6 +119,6 @@ export function bindProvinceDistrict(root) {
   if (!province || !district) return;
   province.addEventListener('change', () => {
     const list = districtsFor(province.value);
-    district.innerHTML = `<option value="">Select…</option>${list.map((d) => `<option value="${esc(d)}">${esc(d)}</option>`).join('')}`;
+    district.innerHTML = `<option value="">${esc(t('Select…'))}</option>${list.map((d) => `<option value="${esc(d)}">${esc(d)}</option>`).join('')}`;
   });
 }

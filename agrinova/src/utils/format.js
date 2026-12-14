@@ -1,4 +1,5 @@
 // Small formatting helpers used by every page.
+import { t } from '../services/language.js';
 
 export const UNITS = {
   kg: { label: 'Kilogram (kg)', kg: 1 },
@@ -41,12 +42,12 @@ export const timeAgo = (value) => {
   const then = new Date(value).getTime();
   if (Number.isNaN(then)) return '';
   const mins = Math.round((Date.now() - then) / 60000);
-  if (mins < 1) return 'just now';
-  if (mins < 60) return `${mins} min ago`;
+  if (mins < 1) return t('just now');
+  if (mins < 60) return t('{n} min ago', { n: mins });
   const hours = Math.round(mins / 60);
-  if (hours < 24) return `${hours} hour${hours > 1 ? 's' : ''} ago`;
+  if (hours < 24) return hours > 1 ? t('{n} hours ago', { n: hours }) : t('{n} hour ago', { n: hours });
   const days = Math.round(hours / 24);
-  if (days < 30) return `${days} day${days > 1 ? 's' : ''} ago`;
+  if (days < 30) return days > 1 ? t('{n} days ago', { n: days }) : t('{n} day ago', { n: days });
   return formatDate(value);
 };
 
