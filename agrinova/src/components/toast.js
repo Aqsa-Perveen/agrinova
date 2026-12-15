@@ -2,6 +2,7 @@
 // Error toasts are assertive (role="alert"), everything else is polite.
 import { icon } from '../utils/icons.js';
 import { esc } from '../utils/dom.js';
+import { t } from '../services/language.js';
 
 const ICONS = { success: 'check', error: 'alert', info: 'info' };
 let stack = null;
@@ -36,4 +37,4 @@ export function showToast(message, tone = 'success') {
   }, 4200);
 }
 
-export const toastError = (error) => showToast(error?.message ?? 'Something went wrong.', 'error');
+export const toastError = (error) => showToast(error?.message ?? t('Something went wrong.'), 'error');

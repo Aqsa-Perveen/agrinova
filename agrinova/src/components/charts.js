@@ -1,5 +1,7 @@
 // Chart.js helpers with the AgriNova palette.
 // Chart.js (~200 kB) is imported on demand so it never blocks a page that has no charts.
+import { t } from '../services/language.js';
+
 let chartLib = null;
 let chartLibPromise = null;
 
@@ -26,7 +28,7 @@ export const CHART_COLOURS = {
   gold: '#F4C542', blue: '#3B7BBF', clay: '#C2452D', muted: '#DDE7DA',
 };
 
-export const chartBox = (id, { height = 'h-56', empty = false, emptyText = 'No data yet', label = '' } = {}) => `
+export const chartBox = (id, { height = 'h-56', empty = false, emptyText = t('No data yet'), label = '' } = {}) => `
   <div class="chart-box ${height}">
     ${empty
       ? `<div class="chart-empty" style="height:100%">${emptyText}</div>`

@@ -1331,6 +1331,9 @@ const phrasesUr = {
   'No connection detected. We will keep this page open until you are back.': 'کنکشن نہیں ملا۔ جب تک آپ واپس نہ آئیں ہم یہ صفحہ کھلا رکھیں گے۔',
   'You are offline': 'آپ آف لائن ہیں',
 
+  'No data yet': 'ابھی کوئی ڈیٹا نہیں',
+  'Something went wrong.': 'کچھ غلط ہو گیا۔',
+
 };
 
 export default phrasesUr;
