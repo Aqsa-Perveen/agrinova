@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex, follow" />
     <meta name="theme-color" content="#123D2A" />
-    <title>Page not found — AgriNova</title>
+    <title data-ur="صفحہ نہیں ملا — AgriNova">Page not found — AgriNova</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <style>
       :root { color-scheme: light; }
@@ -16,6 +16,11 @@
         background: radial-gradient(120% 90% at 0% 0%, #EAF3E3, transparent 60%), #F7F7F1;
         color: #12211A;
       }
+      html[lang="ur"] body {
+        font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Urdu Typesetting", "Segoe UI", Tahoma, sans-serif;
+        line-height: 2;
+      }
+      html[lang="ur"] h1 { line-height: 1.7; }
       .card { max-width: 560px; background: #fff; border: 1px solid #E6EAE0; border-radius: 22px; padding: 36px; box-shadow: 0 24px 60px -32px rgba(18,61,42,.45); }
       .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; color: #123D2A; text-decoration: none; }
       .brand img { width: 34px; height: 34px; }
@@ -28,19 +33,32 @@
       .secondary { background: #fff; color: #17513A; border: 1px solid #D7E2D8; }
       a:focus-visible { outline: 3px solid #1B7038; outline-offset: 2px; }
       .foot { margin-top: 22px; font-size: 12px; color: #5F6F66; }
+      .foot a { color: #17513A; font-weight: 700; }
     </style>
   </head>
   <body>
     <main class="card">
       <a class="brand" href="/"><img src="/agrinova-emblem.svg" alt="" width="34" height="34" />AgriNova</a>
-      <span class="tag">Error 404</span>
-      <h1>This field is not on the map.</h1>
-      <p>The page you asked for does not exist. It may have been moved or the link may be out of date. Head back to the homepage or browse today’s harvests.</p>
+      <span class="tag" data-ur="خرابی 404">Error 404</span>
+      <h1 data-ur="یہ کھیت نقشے پر نہیں ہے۔">This field is not on the map.</h1>
+      <p data-ur="آپ جو صفحہ مانگ رہے تھے وہ موجود نہیں۔ ہو سکتا ہے اسے منتقل کر دیا گیا ہو یا لنک پرانا ہو۔ واپس ہوم پیج پر جائیں یا آج کی فصلیں دیکھیں۔">The page you asked for does not exist. It may have been moved or the link may be out of date. Head back to the homepage or browse today’s harvests.</p>
       <div class="actions">
-        <a class="btn primary" href="/">Back to homepage</a>
-        <a class="btn secondary" href="/marketplace">Browse marketplace</a>
+        <a class="btn primary" href="/" data-ur="ہوم پیج پر واپس جائیں">Back to homepage</a>
+        <a class="btn secondary" href="/marketplace" data-ur="مارکیٹ دیکھیں">Browse marketplace</a>
       </div>
-      <p class="foot">Looking for an account? <a href="/login">Sign in</a> or <a href="/register">create one free</a>.</p>
+      <p class="foot"><span data-ur="اکاؤنٹ چاہیے؟">Looking for an account?</span> <a href="/login" data-ur="سائن ان کریں">Sign in</a> <span data-ur="یا">or</span> <a href="/register" data-ur="مفت بنائیں">create one free</a>.</p>
     </main>
+    <script>
+      try {
+        if (localStorage.getItem('agrinova.lang') === 'ur') {
+          document.documentElement.lang = 'ur';
+          document.documentElement.dir = 'rtl';
+          document.querySelectorAll('[data-ur]').forEach(function (el) {
+            if (el.tagName === 'TITLE') document.title = el.getAttribute('data-ur');
+            else el.textContent = el.getAttribute('data-ur');
+          });
+        }
+      } catch (e) {}
+    </script>
   </body>
 </html>

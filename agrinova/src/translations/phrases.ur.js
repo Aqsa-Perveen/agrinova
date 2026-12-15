@@ -1312,6 +1312,25 @@ const phrasesUr = {
   'Booking': 'بکنگ',
   'Logistics': 'لاجسٹکس',
 
+  'Error 404': 'خرابی 404',
+  'This field is not on the map.': 'یہ کھیت نقشے پر نہیں ہے۔',
+  'We could not find “{name}”.': 'ہمیں “{name}” نہیں ملا۔',
+  'The page you were looking for could not be found.': 'آپ جو صفحہ ڈھونڈ رہے تھے وہ نہیں ملا۔',
+  'It may have been moved or sold. Try the marketplace, or head back to the homepage.': 'ہو سکتا ہے اسے منتقل کر دیا گیا ہو یا بیچ دیا گیا ہو۔ مارکیٹ آزما کر دیکھیں، یا واپس ہوم پیج پر جائیں۔',
+  'Popular crops': 'مقبول فصلیں',
+  'Farmer walking through a wheat field at sunset': 'غروب آفتاب کے وقت گندم کے کھیت میں چلتا کسان',
+  'Still looking for a buyer?': 'ابھی بھی خریدار ڈھونڈ رہے ہیں؟',
+  'Fresh harvests are listed every day.': 'تازہ فصلیں ہر روز فہرست ہوتی ہیں۔',
+  'Page not found': 'صفحہ نہیں ملا',
+  'Connection lost': 'کنکشن ختم ہو گیا',
+  'You are offline right now.': 'آپ اس وقت آف لائن ہیں۔',
+  'Live listings, bookings and inquiries need a connection. Anything you already saved stays in this browser, so you can reconnect and carry on where you left off.': 'لائیو فہرست، بکنگ اور پوچھ گچھ کے لیے انٹرنیٹ ضروری ہے۔ آپ جو چیز پہلے محفوظ کر چکے ہیں وہ اسی براؤزر میں رہتی ہے، تو دوبارہ جڑنے پر وہیں سے آگے بڑھ سکتے ہیں۔',
+  'Try again': 'دوبارہ کوشش کریں',
+  'Checking your connection…': 'آپ کا کنکشن چیک ہو رہا ہے…',
+  'You are back online. Reload the page for live data.': 'آپ دوبارہ آن لائن ہیں۔ تازہ ڈیٹا کے لیے صفحہ دوبارہ لوڈ کریں۔',
+  'No connection detected. We will keep this page open until you are back.': 'کنکشن نہیں ملا۔ جب تک آپ واپس نہ آئیں ہم یہ صفحہ کھلا رکھیں گے۔',
+  'You are offline': 'آپ آف لائن ہیں',
+
 };
 
 export default phrasesUr;

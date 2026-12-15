@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex, follow" />
     <meta name="theme-color" content="#123D2A" />
-    <title>You are offline — AgriNova</title>
+    <title data-ur="آپ آف لائن ہیں — AgriNova">You are offline — AgriNova</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <style>
       :root { color-scheme: light; }
@@ -16,6 +16,11 @@
         background: radial-gradient(120% 90% at 100% 0%, #EAF3E3, transparent 60%), #F7F7F1;
         color: #12211A;
       }
+      html[lang="ur"] body {
+        font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Urdu Typesetting", "Segoe UI", Tahoma, sans-serif;
+        line-height: 2;
+      }
+      html[lang="ur"] h1 { line-height: 1.7; }
       .card { max-width: 560px; text-align: center; background: #fff; border: 1px solid #E6EAE0; border-radius: 22px; padding: 40px 32px; box-shadow: 0 24px 60px -32px rgba(18,61,42,.45); }
       .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; color: #123D2A; text-decoration: none; }
       .brand img { width: 34px; height: 34px; }
@@ -34,15 +39,25 @@
     <main class="card">
       <a class="brand" href="/"><img src="/agrinova-emblem.svg" alt="" width="34" height="34" />AgriNova</a>
       <div class="ico" aria-hidden="true">⌁</div>
-      <h1>You are offline right now.</h1>
-      <p>Live listings, bookings and inquiries need a connection. Anything you already saved stays in this browser, so you can pick up where you left off.</p>
+      <h1 data-ur="آپ اس وقت آف لائن ہیں۔">You are offline right now.</h1>
+      <p data-ur="لائیو فہرست، بکنگ اور پوچھ گچھ کے لیے انٹرنیٹ ضروری ہے۔ آپ جو چیز پہلے محفوظ کر چکے ہیں وہ اسی براؤزر میں رہتی ہے، تو جہاں چھوڑا تھا وہیں سے آگے بڑھ سکتے ہیں۔">Live listings, bookings and inquiries need a connection. Anything you already saved stays in this browser, so you can pick up where you left off.</p>
       <div class="actions">
-        <button class="btn primary" type="button" onclick="location.reload()">Try again</button>
-        <a class="btn secondary" href="/">Go to homepage</a>
+        <button class="btn primary" type="button" onclick="location.reload()" data-ur="دوبارہ کوشش کریں">Try again</button>
+        <a class="btn secondary" href="/" data-ur="ہوم پیج پر جائیں">Go to homepage</a>
       </div>
-      <p class="status" role="status">We will keep this page open until your connection returns.</p>
+      <p class="status" role="status" data-ur="جب تک آپ کا کنکشن واپس نہ آئے ہم یہ صفحہ کھلا رکھیں گے۔">We will keep this page open until your connection returns.</p>
     </main>
     <script>
+      try {
+        if (localStorage.getItem('agrinova.lang') === 'ur') {
+          document.documentElement.lang = 'ur';
+          document.documentElement.dir = 'rtl';
+          document.querySelectorAll('[data-ur]').forEach(function (el) {
+            if (el.tagName === 'TITLE') document.title = el.getAttribute('data-ur');
+            else el.textContent = el.getAttribute('data-ur');
+          });
+        }
+      } catch (e) {}
       window.addEventListener('online', function () { location.reload(); });
     </script>
   </body>
