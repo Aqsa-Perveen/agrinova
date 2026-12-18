@@ -784,6 +784,13 @@ table.data tbody tr:last-child td { border-bottom: 0; }
 }
 
 /* ---------- Responsive ---------- */
+/* Below the desktop nav breakpoint (xl = 1280px) the public header uses the
+   hamburger menu, so keep the brand compact on one line. */
+@media (max-width: 1279px) {
+  .public-nav .brand-tag { display: none; }
+  .public-nav-inner { gap: 10px; padding: 9px 16px; }
+  .pub-link { white-space: nowrap; }
+}
 @media (max-width: 1023px) {
   .sidebar { transform: translateX(-100%); box-shadow: 0 0 60px rgba(0, 0, 0, .4); }
   .sidebar.open { transform: none; }
@@ -796,10 +803,6 @@ table.data tbody tr:last-child td { border-bottom: 0; }
   .hero-home { min-height: 600px; }
   .hero-home .inner { padding: 64px 20px; }
   .hero-video-toggle { right: 16px; bottom: 16px; }
-  /* Tablet: keep the public nav on one line. */
-  .public-nav .brand-tag { display: none; }
-  .public-nav-inner { gap: 10px; padding: 9px 16px; }
-  .pub-link { white-space: nowrap; }
   /* Toasts must not cover the sticky header on touch layouts. */
   .toast-stack { top: 66px; left: 12px; right: 12px; max-width: none; }
   .card-actions { width: 100%; justify-content: flex-start; }

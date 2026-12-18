@@ -47,7 +47,7 @@ export function render() {
         <div class="card card-pad">
           <form id="login-form" novalidate>
             ${inputField({ name: 'email', label: t('Email address'), type: 'email', placeholder: 'farmer@agrinova.demo', required: true, attrs: 'autocomplete="email" aria-describedby="login-error"' })}
-            ${inputField({ name: 'password', label: t('Password'), type: 'password', placeholder: 'demo123', required: true, attrs: 'autocomplete="current-password" aria-describedby="login-error"' })}
+            ${inputField({ name: 'password', label: t('Password'), type: 'password', placeholder: PASSWORD, required: true, attrs: 'autocomplete="current-password" aria-describedby="login-error"' })}
             <div class="err hidden" id="login-error" data-login-error role="alert" tabindex="-1"></div>
             <button class="btn btn-primary w-full mt-2" type="submit">${icon('lock')} ${esc(t('Sign in'))}</button>
           </form>

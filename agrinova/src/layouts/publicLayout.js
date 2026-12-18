@@ -24,7 +24,7 @@ export function renderPublicLayout(user, content) {
     <header class="public-nav">
       <div class="public-nav-inner">
         ${logoMark(t('footer.tagline'))}
-        <nav class="hidden md:flex items-center gap-1 ms-2" aria-label="${esc(t('a11y.mainNav'))}">
+        <nav class="hidden xl:flex items-center gap-1 ms-2" aria-label="${esc(t('a11y.mainNav'))}">
           <a class="pub-link" href="/"${current('/')}>${esc(t('nav.home'))}</a>
           <a class="pub-link" href="/marketplace"${current('/marketplace')}>${esc(t('nav.marketplace'))}</a>
           <a class="pub-link" href="/about"${current('/about')}>${esc(t('nav.about'))}</a>
@@ -32,9 +32,9 @@ export function renderPublicLayout(user, content) {
           <a class="pub-link" href="/" data-scroll-to="roles">${esc(t('nav.whoFor'))}</a>
         </nav>
         <div class="ms-auto flex items-center gap-2">
-          ${languageSwitcher('hidden md:inline-flex')}
+          ${languageSwitcher('hidden xl:inline-flex')}
           ${account}
-          <details class="md:hidden relative">
+          <details class="xl:hidden relative">
             <summary class="icon-btn list-none" aria-label="${esc(t('a11y.openMenu'))}">${icon('menu')}</summary>
             <div class="menu-pop" style="width:210px">
               <a href="/">${esc(t('nav.home'))}</a>

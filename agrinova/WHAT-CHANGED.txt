@@ -112,7 +112,7 @@ Other commands:
    npm run test:logic   run the services tests
    npm run test:pages   render every page and check for errors
 
-Demo sign-in: any of the demo accounts on the sign-in page, password demo123.
+Demo sign-in: any of the demo accounts on the sign-in page, password DemoTest@2026.
 
 
 CHECKED ON RELEASE DAY (30 November 2026)

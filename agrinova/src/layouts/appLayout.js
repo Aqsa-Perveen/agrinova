@@ -55,9 +55,6 @@ function sidebar(user, path) {
             <div class="text-[11px] text-[#9FBBAA]">${esc(t(ROLE_LABELS[user.role]))}</div>
           </div>
         </div>
-        <button class="mt-2.5 text-[11px] font-semibold text-[#9FBBAA] hover:text-white flex items-center gap-1" data-reset-demo>
-          ${icon('refresh', 'w-3 h-3')} ${esc(t('Reset demo data'))}
-        </button>
         ${languageSwitcher('mt-3 w-full justify-center sidebar-lang')}
       </div>
     </div>

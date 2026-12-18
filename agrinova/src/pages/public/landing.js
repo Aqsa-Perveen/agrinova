@@ -1,5 +1,5 @@
 // Public homepage: photographic hero, the journey, role cards and proof strip.
-import { PHOTOS, DEMO_ACCOUNTS } from '../../config/constants.js';
+import { PHOTOS, DEMO_ACCOUNTS, DEMO_PASSWORD } from '../../config/constants.js';
 import { icon } from '../../utils/icons.js';
 import { marketplaceStats } from '../../services/marketplaceService.js';
 import { photoTile } from '../../components/ui.js';
@@ -142,7 +142,7 @@ export async function render() {
         <div>
           <div class="feature-ico">${icon('sparkles')}</div>
           <h3 class="text-[16px] font-extrabold text-forest">${esc(t('roles.demoTitle'))}</h3>
-          <p class="text-[13px] text-stone-600 mt-1.5 leading-relaxed">${esc(t('roles.demoText', { password: 'demo123' }))}</p>
+          <p class="text-[13px] text-stone-600 mt-1.5 leading-relaxed">${esc(t('roles.demoText', { password: DEMO_PASSWORD }))}</p>
         </div>
         <div class="flex flex-wrap gap-1.5 mt-4">
           ${DEMO_ACCOUNTS.map((a) => `<a class="btn btn-sm btn-outline" href="/login" data-demo="${a.role}">${esc(t(`roles.cards.${a.role.replace('_provider', '')}`).title)}</a>`).join('')}

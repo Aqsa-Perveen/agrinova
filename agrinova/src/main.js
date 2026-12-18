@@ -49,11 +49,14 @@ document.addEventListener('click', async (event) => {
 
   // Language switch: change the language, then re-render the same page so every
   // label changes at once. No reload, no lost scroll position beyond the render.
+  // Keep what the user typed in any form: save it before the render, put it back after.
   const langButton = event.target.closest('[data-set-lang]');
   if (langButton) {
+    const saved = captureFormState();
     const changed = setLanguage(langButton.dataset.setLang);
     if (changed) {
-      refresh();
+      await refresh();
+      restoreFormState(saved);
       showToast(t('language.switched'), 'success');
     }
     return;
@@ -66,6 +69,61 @@ document.addEventListener('click', async (event) => {
     navigate('/');
   }
 });
+
+// Form values across a re-render (used by the language switch).
+// Each control gets a key from its form, its name and its place among controls
+// with the same name, so text boxes, selects and checkbox/radio groups all match.
+const SKIP_INPUT_TYPES = ['hidden', 'submit', 'button', 'reset', 'file', 'image'];
+
+function controlKey(el, index, counters) {
+  const type = (el.getAttribute('type') || '').toLowerCase();
+  if (SKIP_INPUT_TYPES.includes(type)) return null;
+  const formKey = el.closest('form')?.id || '';
+  const name = el.getAttribute('name') || '';
+  if (name) {
+    const base = `${formKey}|${name}`;
+    const n = counters.get(base) || 0;
+    counters.set(base, n + 1);
+    return `${base}|${n}`;
+  }
+  return el.id ? `${formKey}|#${el.id}` : `${formKey}|@${index}`;
+}
+
+function captureFormState() {
+  const counters = new Map();
+  const state = [];
+  document.querySelectorAll('#app input, #app select, #app textarea').forEach((el, index) => {
+    const key = controlKey(el, index, counters);
+    if (!key) return;
+    state.push({ key, type: (el.getAttribute('type') || '').toLowerCase(), value: el.value, checked: el.checked });
+  });
+  return state;
+}
+
+function restoreFormState(state) {
+  if (!state.length) return;
+  const counters = new Map();
+  const controls = new Map();
+  document.querySelectorAll('#app input, #app select, #app textarea').forEach((el, index) => {
+    const key = controlKey(el, index, counters);
+    if (key) controls.set(key, el);
+  });
+  // Put values back in page order and fire input/change, so anything that depends
+  // on a field (district list, soil fields, filters, totals) updates too.
+  state.forEach(({ key, type, value, checked }) => {
+    const el = controls.get(key);
+    if (!el) return;
+    if (type === 'checkbox' || type === 'radio') {
+      if (el.checked === checked) return;
+      el.checked = checked;
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    } else if (el.value !== value) {
+      el.value = value;
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  });
+}
 
 // Mobile drawer: close on Escape and when the viewport grows back to desktop.
 function closeDrawer() {

@@ -196,7 +196,7 @@ Old `#/marketplace` links still work: the router turns them into real paths on l
 
 ## Demo accounts
 
-Password for every account: **`demo123`**. The sign-in page also has one-click demo buttons.
+Password for every account: **`DemoTest@2026`**. The sign-in page also has one-click demo buttons.
 
 | Role | Email |
 |---|---|
@@ -210,7 +210,7 @@ Pending provider registrations for testing admin approvals: `ihsan.ullah@agrinov
 (storage) and `asif.memon@agrinova.demo` (transport). A listing is also waiting for level-2
 approval (`Sahiwal Open Shed`).
 
-Use **Reset demo data** (sidebar or settings) to restore the original sample data.
+The sample data comes from the backend seed. To load it again, run `npm run db:seed` in the `backend` folder (see Backend setup above). The seed does not create duplicates.
 
 ---
 

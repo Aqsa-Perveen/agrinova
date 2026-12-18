@@ -169,6 +169,7 @@ function openForm(service = null) {
 }
 
 export function mount({ root, refresh }) {
+  const approved = profile.registrationStatus === 'approved';
   root.addEventListener('click', async (event) => {
     if (event.target.closest('[data-add]')) { openForm(); return; }
     const button = event.target.closest('[data-action]');
