@@ -1,5 +1,6 @@
 // Per-page SEO: unique title, description, canonical, Open Graph and Twitter
 // tags. URLs are real paths, so canonical links are normal absolute URLs.
+import { getLanguage } from '../services/language.js';
 
 // Change this one constant when the site gets its real domain.
 export const SITE_URL = 'https://agrinova.pk';
@@ -33,7 +34,7 @@ export const META = {
   },
   '/terms': {
     title: 'Terms of use',
-    description: 'The terms that apply to the AgriNova Stage 2 demo: sample data, simulated accounts, no payments and no warranty.',
+    description: 'The terms that apply to AgriNova: sample data, simulated accounts, no payments and no warranty.',
   },
   '/404': {
     title: 'Page not found',
@@ -89,7 +90,7 @@ export function applyMeta({ path = '/', title, description, image, noindex = fal
 
   setProperty('og:site_name', 'AgriNova');
   setProperty('og:type', type);
-  setProperty('og:locale', 'en_PK');
+  setProperty('og:locale', getLanguage() === 'ur' ? 'ur_PK' : 'en_PK');
   setProperty('og:title', finalTitle);
   setProperty('og:description', desc);
   setProperty('og:url', url);

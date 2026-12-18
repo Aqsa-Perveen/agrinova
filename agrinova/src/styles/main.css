@@ -930,6 +930,11 @@ html[dir="rtl"] .hero-scrim {
     linear-gradient(0deg, rgba(7, 26, 18, .58), transparent 55%);
 }
 html[dir="rtl"] .hero-home .hero-video-toggle { right: auto; left: 24px; }
+html[dir="rtl"] .auth-video-shade {
+  background:
+    linear-gradient(270deg, rgba(8, 30, 20, .74) 0%, rgba(9, 34, 23, .56) 58%, rgba(10, 36, 25, .30) 100%),
+    linear-gradient(0deg, rgba(7, 26, 18, .28), transparent 55%);
+}
 /* In RTL the text sits on the right, so mirror the hero crop to keep the bright
    dashboard panels on the opposite side. */
 html[dir="rtl"] .hero-home .bg,

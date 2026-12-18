@@ -7,6 +7,7 @@ import multer from 'multer';
 import { AppError, badRequest, validationFailed } from '../../lib/errors.js';
 import { IMAGE_MAX_BYTES, IMAGE_MIME_TYPES } from '../../lib/storage.js';
 import { requireAuth } from '../../middleware/auth.js';
+import { uploadLimiter } from '../../middleware/rateLimit.js';
 import * as controller from './controller.js';
 
 export const uploadsRouter = Router();
@@ -49,4 +50,4 @@ function singleImage(req, res, next) {
   });
 }
 
-uploadsRouter.post('/images', requireAuth, singleImage, controller.uploadImage);
+uploadsRouter.post('/images', requireAuth, uploadLimiter, singleImage, controller.uploadImage);
