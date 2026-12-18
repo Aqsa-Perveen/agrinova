@@ -55,8 +55,7 @@ MAIN FEATURES (ALL WORKING IN THIS VERSION)
   before it appears publicly.
 - Public marketplace with search, filters and sorting; listing detail page with farmer details
   and an inquiry form.
-- Notifications, settings, profile photo upload, installable app with an offline page, and a
-  "Reset demo data" button.
+- Notifications, settings, profile photo upload, installable app with an offline page.
 - Design: one agricultural theme with real photography, background video on the homepage and
   sign-in / registration panels, charts, and full phone layout.
 

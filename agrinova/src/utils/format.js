@@ -1,5 +1,7 @@
 // Small formatting helpers used by every page.
-import { t } from '../services/language.js';
+import { t, getLanguage } from '../services/language.js';
+
+const locale = () => (getLanguage() === 'ur' ? 'ur-PK' : 'en-PK');
 
 export const UNITS = {
   kg: { label: 'Kilogram (kg)', kg: 1 },
@@ -14,15 +16,15 @@ export const formatPKR = (value) => {
   if (!Number.isFinite(n)) return '—';
   if (Math.abs(n) >= 10000000) return `PKR ${(n / 10000000).toFixed(2)} crore`;
   if (Math.abs(n) >= 100000) return `PKR ${(n / 100000).toFixed(2)} lakh`;
-  return 'PKR ' + n.toLocaleString('en-PK', { maximumFractionDigits: 0 });
+  return 'PKR ' + n.toLocaleString(locale(), { maximumFractionDigits: 0 });
 };
 
 export const formatNumber = (value) => Number(value || 0).toLocaleString('en-PK', { maximumFractionDigits: 0 });
 
 export const formatKg = (kg) => {
   const n = Number(kg || 0);
-  if (n >= 1000) return `${(n / 1000).toLocaleString('en-PK', { maximumFractionDigits: 1 })} ton`;
-  return `${n.toLocaleString('en-PK', { maximumFractionDigits: 0 })} kg`;
+  if (n >= 1000) return `${(n / 1000).toLocaleString(locale(), { maximumFractionDigits: 1 })} ton`;
+  return `${n.toLocaleString(locale(), { maximumFractionDigits: 0 })} kg`;
 };
 
 export const formatDate = (value) => {

@@ -547,7 +547,7 @@ table.data tbody tr:last-child td { border-bottom: 0; }
 .modal-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 20px; border-top: 1px solid var(--line); background: #FBFCF8; border-radius: 0 0 20px 20px; }
 
 /* ---------- Toasts ---------- */
-.toast-stack { position: fixed; top: 16px; right: 16px; z-index: 200; display: flex; flex-direction: column; gap: 8px; max-width: min(360px, calc(100vw - 32px)); }
+.toast-stack { position: fixed; top: 72px; right: 16px; z-index: 200; display: flex; flex-direction: column; gap: 8px; max-width: min(360px, calc(100vw - 32px)); }
 .toast {
   display: flex; align-items: flex-start; gap: 9px; padding: 11px 14px;
   background: #fff; border: 1px solid var(--line); border-left: 3px solid #218C45;
@@ -930,6 +930,12 @@ html[dir="rtl"] .hero-scrim {
     linear-gradient(0deg, rgba(7, 26, 18, .58), transparent 55%);
 }
 html[dir="rtl"] .hero-home .hero-video-toggle { right: auto; left: 24px; }
+/* In RTL the text sits on the right, so mirror the hero crop to keep the bright
+   dashboard panels on the opposite side. */
+html[dir="rtl"] .hero-home .bg,
+html[dir="rtl"] .hero-video {
+  object-position: 34% 44%;
+}
 html[dir="rtl"] .page-hero .hero-video-toggle { right: auto; left: 20px; }
 
 @media (max-width: 1023px) {

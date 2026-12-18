@@ -1,6 +1,11 @@
 // Chart.js helpers with the AgriNova palette.
 // Chart.js (~200 kB) is imported on demand so it never blocks a page that has no charts.
-import { t } from '../services/language.js';
+import { t, getLanguage } from '../services/language.js';
+
+const chartFontFamily = () =>
+  getLanguage() === 'ur'
+    ? '"Noto Naskh Arabic", "Plus Jakarta Sans", system-ui, sans-serif'
+    : '"Plus Jakarta Sans", system-ui, sans-serif';
 
 let chartLib = null;
 let chartLibPromise = null;
@@ -10,7 +15,7 @@ function loadChart() {
   if (!chartLibPromise) {
     chartLibPromise = import('chart.js/auto').then((mod) => {
       const Chart = mod.default;
-      Chart.defaults.font.family = '"Plus Jakarta Sans", system-ui, sans-serif';
+      Chart.defaults.font.family = chartFontFamily();
       Chart.defaults.font.size = 11;
       Chart.defaults.color = '#5F6F66';
       Chart.defaults.animation = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? false : { duration: 600 };
@@ -39,6 +44,7 @@ export async function drawChart(id, config) {
   const canvas = document.getElementById(id);
   if (!canvas) return null;
   const Chart = await loadChart();
+  Chart.defaults.font.family = chartFontFamily();
   // The page may have changed while Chart.js was downloading.
   if (!canvas.isConnected) return null;
   instances.get(id)?.destroy();

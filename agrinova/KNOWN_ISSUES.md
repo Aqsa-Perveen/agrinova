@@ -108,11 +108,13 @@ _No high-severity issues are open after the Phase 8 migration._
 - **Also:** the worker only registers in a production build (`import.meta.env.PROD`), so the
   offline page does not exist while running `npm run dev`.
 
-### 10. English-only interface
+### 10. ~~English-only interface~~ — resolved
 
-- **What:** all interface text, validation messages and documents are English. There is no Urdu
-  translation, no language switch and no right-to-left support. Number and currency formatting are
-  English/Pakistani (`en-PK`, PKR, kg, maund).
+- **Was:** all interface text, validation messages and documents were English. There was no Urdu
+  translation, no language switch and no right-to-left support.
+- **Now:** an English / Urdu switch is available in the public header and the app sidebar; Urdu
+  text, RTL layout and an Urdu font are supported. Number and currency formatting follow the
+  chosen language (`en-PK` / `ur-PK`).
 - **Effect:** the primary audience may prefer Urdu; this needs a translation layer, not just
   string replacement.
 

@@ -35,6 +35,9 @@ import { adminRouter } from './modules/admin/routes.js';
 export function createApp() {
   const app = express();
 
+  // Behind a reverse proxy (nginx, Render, Heroku, …) trust the first hop so
+  // req.ip and the rate limiters see the real client IP instead of the proxy.
+  app.set('trust proxy', 1);
   app.disable('x-powered-by');
   app.use(requestId);
 

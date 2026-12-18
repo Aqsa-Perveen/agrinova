@@ -29,7 +29,7 @@ export const META = {
   },
   '/privacy': {
     title: 'Privacy',
-    description: 'What the AgriNova demo stores, where it is kept, and what it never does. All data stays in your browser; there are no cookies, trackers or third-party requests.',
+    description: 'What the AgriNova demo stores, where it is kept, and what it never does. Accounts and records live on the AgriNova server; a short-lived access token stays in memory and a rotating refresh token is kept in an httpOnly cookie.',
   },
   '/terms': {
     title: 'Terms of use',
