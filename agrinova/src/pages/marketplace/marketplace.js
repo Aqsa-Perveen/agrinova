@@ -92,7 +92,7 @@ export async function render({ query, user }) {
     ],
   })}
 
-  <div class="card card-pad mt-5 reveal">
+  <div class="card card-pad mt-5 reveal market-filters">
     <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-[1.4fr_1fr_1fr_1fr_1fr]">
       <div class="search-wrap">
         <label class="sr-only" for="mq">${esc(t('Search by crop, farmer, village or district'))}</label>
