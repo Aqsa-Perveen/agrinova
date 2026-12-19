@@ -58,7 +58,7 @@ export async function render({ params, user }) {
   const canInquire = listing.availability === 'available' && !isOwner;
   const gallery = listing.photos?.length ? photosFrom(listing.photos) : [cropImage(listing.crop)];
 
-  return `
+  const view = `
   <div class="mb-4 text-[12px] text-stone-500 flex items-center gap-2">
     <a href="/" class="hover:text-brand-700">${esc(t('Home'))}</a><span class="opacity-40">/</span>
     <a href="/marketplace" class="hover:text-brand-700">${esc(t('Marketplace'))}</a><span class="opacity-40">/</span>
@@ -175,6 +175,8 @@ export async function render({ params, user }) {
       </div>
     </aside>
   </div>`;
+  // Signed-in users already sit inside the padded app layout; guests get the same inset card frame.
+  return user ? view : `<div class="page">${view}</div>`;
 }
 
 export function mount({ root, user, params, refresh }) {

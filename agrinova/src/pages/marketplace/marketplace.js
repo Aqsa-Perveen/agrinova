@@ -76,6 +76,7 @@ export async function render({ query, user }) {
         : `<a class="btn btn-gold" href="/register/buyer">${icon('basket')} ${esc(t('Register as buyer'))}</a>${cheapest}`;
 
   return `
+  <div class="page">
   ${pageHeader({
     eyebrow: t('Farm to market'),
     title: t('The AgriNova marketplace'),
@@ -92,7 +93,7 @@ export async function render({ query, user }) {
     ],
   })}
 
-  <div class="card card-pad mt-5 reveal market-filters">
+  <div class="card card-pad mt-5 reveal">
     <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-[1.4fr_1fr_1fr_1fr_1fr]">
       <div class="search-wrap">
         <label class="sr-only" for="mq">${esc(t('Search by crop, farmer, village or district'))}</label>
@@ -136,7 +137,8 @@ export async function render({ query, user }) {
     <h2 class="text-[18px] text-forest">${esc(t('Available harvests'))}</h2>
     <div class="text-[12px] text-stone-500" aria-live="polite"><span id="result-count">${all.length}</span> ${esc(t('listings · prices shown per kg'))}</div>
   </div>
-  <div id="market-grid" class="market-grid">${all.length ? all.map(cardFor).join('') : emptyGrid()}</div>`;
+  <div id="market-grid" class="market-grid">${all.length ? all.map(cardFor).join('') : emptyGrid()}</div>
+  </div>`;
 }
 
 function apply() {

@@ -276,9 +276,10 @@ body.body-lock { overflow: hidden; }
 
 /* ---------- Photo hero / page header ---------- */
 .page-hero {
-  position: relative; overflow: hidden; border-radius: 0;
+  position: relative; overflow: hidden; border-radius: 26px;
   min-height: 208px; display: flex; align-items: flex-end;
   background: linear-gradient(120deg, #123D2A, #1B7038);
+  box-shadow: var(--shadow-lift);
   isolation: isolate;
 }
 .page-hero .hero-photo {
@@ -804,7 +805,7 @@ table.data tbody tr:last-child td { border-bottom: 0; }
   .page { padding: 16px 14px 96px; }
   .topbar { padding: 8px 14px; }
   .page-hero .hero-body { padding: 22px 20px; }
-  .page-hero { min-height: 186px; }
+  .page-hero { min-height: 186px; border-radius: 20px; }
   .bottom-nav { display: flex; }
   .hero-home { min-height: max(560px, calc(100vh - 56px)); min-height: max(560px, calc(100svh - 56px)); }
   .hero-home .inner { padding: 64px 20px; }
@@ -1032,13 +1033,4 @@ html[dir="rtl"] .market-media .price { right: auto; left: 10px; }
   }
 }
 
-/* Marketplace filter bar sits flush under the full-bleed page hero: square
-   corners, no floating-card shadow and no gap, so the two read as one header. */
-.market-filters {
-  margin-top: 0;
-  border-radius: 0;
-  border-left: 0;
-  border-right: 0;
-  box-shadow: none;
-}
 html[dir="rtl"] .market-meta span { justify-content: flex-start; }
