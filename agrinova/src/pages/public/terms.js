@@ -30,7 +30,7 @@ function sections() {
     },
     {
       title: t('5. Agricultural guidance'),
-      body: para('The crop advisor compares soil, water, weather and land inputs against published reference ranges. It is general information, not agronomic, financial or legal advice. Yields, prices and weather vary; confirm any decision with your local agriculture extension office before acting on it.'),
+      body: para('The crop advisor compares soil, water, weather and land inputs against a trained model or published reference ranges. It is general information, not agronomic, financial or legal advice. Yields, prices and weather vary; confirm any decision with your local agriculture extension office before acting on it.'),
     },
     {
       title: t('6. Acceptable use'),

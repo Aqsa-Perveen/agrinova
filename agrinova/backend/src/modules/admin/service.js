@@ -170,20 +170,25 @@ export async function listRegistrations({ page, pageSize, status }) {
 }
 
 export async function reviewRegistration(userId, { decision, note }, adminUser) {
-  const user = await prisma.user.findUnique({ where: { id: userId } });
-
-  // Sirf providers ki registration hoti hai; baqi par 404.
-  if (!user || !PROVIDER_ROLES.includes(user.role)) {
-    throw notFound('Account not found.');
-  }
-
-  if (user.registrationStatus !== 'pending') {
-    throw conflict('This registration was already reviewed.');
-  }
-
   const registrationStatus = decision === 'approved' ? 'approved' : 'rejected';
 
   const updated = await prisma.$transaction(async (tx) => {
+    // Lock the account row, then check its status inside the transaction so
+    // two admins cannot review the same registration at the same time.
+    const locked = await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId} FOR UPDATE`;
+    if (!locked.length) throw notFound('Account not found.');
+
+    const user = await tx.user.findUnique({ where: { id: userId } });
+
+    // Sirf providers ki registration hoti hai; baqi par 404.
+    if (!user || !PROVIDER_ROLES.includes(user.role)) {
+      throw notFound('Account not found.');
+    }
+
+    if (user.registrationStatus !== 'pending') {
+      throw conflict('This registration was already reviewed.');
+    }
+
     const row = await tx.user.update({
       where: { id: user.id },
       data: { registrationStatus, registrationNote: note || null },
@@ -240,28 +245,32 @@ export async function listServiceListings({ page, pageSize, status, kind }) {
 }
 
 export async function reviewServiceListing(serviceId, { decision, note }, adminUser) {
-  const service = await prisma.service.findUnique({
-    where: { id: serviceId },
-    include: { provider: true, crops: true },
-  });
-
-  if (!service) throw notFound('Service not found.');
-  if (service.listingStatus !== 'pending') {
-    throw conflict('This listing was already reviewed.');
-  }
-
   await prisma.$transaction(async (tx) => {
+    // Lock the listing row, then check its status inside the transaction.
+    const locked = await tx.$queryRaw`SELECT id FROM services WHERE id = ${serviceId} FOR UPDATE`;
+    if (!locked.length) throw notFound('Service not found.');
+
+    const service = await tx.service.findUnique({
+      where: { id: serviceId },
+      include: { provider: true, crops: true },
+    });
+
+    if (!service) throw notFound('Service not found.');
+    if (service.listingStatus !== 'pending') {
+      throw conflict('This listing was already reviewed.');
+    }
+
     await applyListingReview(tx, service, decision, note, adminUser);
   });
 
   const updated = await prisma.service.findUnique({
-    where: { id: service.id },
+    where: { id: serviceId },
     include: { provider: true, crops: true },
   });
 
-  const photos = await photosForServices([service.id]);
+  const photos = await photosForServices([serviceId]);
   return serviceDto(updated, {
-    photos: photos.get(service.id) ?? [],
+    photos: photos.get(serviceId) ?? [],
     provider: updated.provider,
   });
 }
@@ -361,9 +370,11 @@ export async function takeDownHarvest(id, { reason }, adminUser) {
   if (!harvest) throw notFound('Harvest not found.');
 
   const updated = await prisma.$transaction(async (tx) => {
+    // Only the listing status changes. A reserved or sold harvest keeps its
+    // availability so an accepted deal is not silently reopened by a take-down.
     const row = await tx.harvest.update({
       where: { id },
-      data: { listingStatus: 'draft', availability: 'available', adminNote: reason || null },
+      data: { listingStatus: 'draft', adminNote: reason || null },
       include: { farmer: true },
     });
 

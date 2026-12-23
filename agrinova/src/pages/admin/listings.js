@@ -1,7 +1,7 @@
 // Level 2 approvals: every storage / transport listing must be approved.
 import { pageHeader, statCard, sectionCard, statusBadge, emptyState, tabs } from '../../components/ui.js';
 import { dataTable, actionButtons } from '../../components/table.js';
-import { promptDialog, confirmDialog } from '../../components/modal.js';
+import { promptDialog } from '../../components/modal.js';
 import { openPhotoGallery } from '../../components/photos.js';
 import { showToast, toastError } from '../../components/toast.js';
 import { icon } from '../../utils/icons.js';
@@ -65,10 +65,12 @@ export async function render({ user }) {
           { label: t('Capacity'), render: (s) => esc(formatKg(s.capacityKg)) },
           { label: t('Price'), render: (s) => (s.kind === 'storage' ? `${esc(formatPKR(s.pricePerKgPerMonth))} / ${esc(t('kg / mo'))}` : `${esc(formatPKR(s.baseFee))} + ${esc(formatPKR(s.pricePerKm))} / ${esc(t('km'))}`) },
           { label: t('Status'), render: (s) => `${statusBadge(s.listingStatus, t(s.listingStatus))}${s.adminNote ? `<span class="block text-[11px] text-[#B83A25] mt-1 max-w-[160px]">${esc(s.adminNote)}</span>` : ''}` },
+          // The server reviews pending listings only; an approved or rejected
+          // listing is final, so those actions are not shown for them.
           { label: t('Actions'), render: (s) => actionButtons([
             { action: 'review', id: s.id, label: t('Review') },
-            s.listingStatus !== 'approved' ? { action: 'approve', id: s.id, label: t('Approve'), tone: 'primary' } : { action: 'unapprove', id: s.id, label: t('Revoke') },
-            s.listingStatus !== 'rejected' ? { action: 'reject', id: s.id, label: t('Reject'), tone: 'danger' } : null,
+            s.listingStatus === 'pending' ? { action: 'approve', id: s.id, label: t('Approve'), tone: 'primary' } : null,
+            s.listingStatus === 'pending' ? { action: 'reject', id: s.id, label: t('Reject'), tone: 'danger' } : null,
           ]) },
         ],
       }),
@@ -98,8 +100,8 @@ function openReview(service, user, refresh) {
     subtitle: `${service.providerName} · ${service.listingStatus === 'pending' ? t('waiting for your decision') : t(service.listingStatus)}`,
     photos,
     detailsHtml,
-    actions: [
-      ...(service.listingStatus !== 'approved' ? [{
+    actions: service.listingStatus !== 'pending' ? [] : [
+      {
         label: t('Approve listing'), tone: 'primary',
         onClick: async (close) => {
           try {
@@ -108,8 +110,8 @@ function openReview(service, user, refresh) {
             close(); refresh();
           } catch (error) { toastError(error); }
         },
-      }] : []),
-      ...(service.listingStatus !== 'rejected' ? [{
+      },
+      {
         label: t('Reject listing'), tone: 'danger',
         onClick: async (close) => {
           close();
@@ -121,7 +123,7 @@ function openReview(service, user, refresh) {
             refresh();
           } catch (error) { toastError(error); }
         },
-      }] : []),
+      },
     ],
   });
 }
@@ -142,11 +144,6 @@ export function mount({ root, user, refresh }) {
       if (action === 'approve') {
         await providerService.reviewService(id, 'approved', '', user.id);
         showToast(t('Listing approved and published.'));
-      } else if (action === 'unapprove') {
-        const ok = await confirmDialog({ title: t('Revoke approval?'), message: t('The listing becomes private to farmers immediately.'), confirmText: t('Revoke'), danger: true });
-        if (!ok) return;
-        await providerService.reviewService(id, 'rejected', t('Approval revoked by an administrator.'), user.id);
-        showToast(t('Listing approval revoked.'), 'info');
       } else {
         const note = await promptDialog({ title: t('Reject listing'), label: t('Reason (shown to the provider)'), placeholder: t('Incomplete details, unrealistic capacity…'), confirmText: t('Reject'), danger: true, required: true });
         if (note === null) return;

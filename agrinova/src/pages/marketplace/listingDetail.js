@@ -47,7 +47,12 @@ export function meta() {
 }
 
 export async function render({ params, user }) {
-  const listing = await getListing(params.id, user);
+  let listing = null;
+  try {
+    listing = await getListing(params.id, user);
+  } catch {
+    listing = null;
+  }
   current = listing;
   currentId = params.id;
   if (!listing) {
@@ -145,7 +150,7 @@ export async function render({ params, user }) {
                ${esc(t('Inquiries are free. The farmer accepts or declines, and their phone number is revealed when accepted.'))}
              </div>
              <button class="btn btn-primary w-full" data-inquire>${icon('basket')} ${esc(t('Send an inquiry'))}</button>
-             <button class="btn btn-outline w-full mt-2" data-report>${icon('alert')} ${esc(t('Report this listing'))}</button>
+             ${user ? `<button class="btn btn-outline w-full mt-2" data-report>${icon('alert')} ${esc(t('Report this listing'))}</button>` : ''}
              ${!user ? `<p class="text-[12px] text-stone-500 mt-2 text-center">${esc(t('You need a buyer account to send an inquiry.'))}</p>` : ''}`
           : isOwner
             ? `<div class="text-[12px] text-stone-600 mb-3">${esc(t('This is your own listing.'))}</div>
@@ -218,6 +223,7 @@ export function mount({ root, user, params, refresh }) {
   });
 
   root.querySelector('[data-report]')?.addEventListener('click', () => {
+    if (!user) { location.replace('/login'); return; }
     openFormModal({
       title: t('Report this listing'),
       subtitle: t('Administrators review every report'),
@@ -225,7 +231,7 @@ export function mount({ root, user, params, refresh }) {
       bodyHtml: textareaField({ name: 'reason', label: t('What is wrong?'), required: true, placeholder: t('Describe the problem in at least 10 characters…') }),
       schema: { reason: [v.minLength(10, t('Please describe the problem in at least 10 characters'))] },
       onSubmit: async (values) => {
-        await createReport(user?.id ?? 'guest', { targetType: 'harvest', targetId: params.id, reason: values.reason });
+        await createReport(user.id, { targetType: 'harvest', targetId: params.id, reason: values.reason });
         showToast(t('Report submitted. Thank you.'));
       },
     });

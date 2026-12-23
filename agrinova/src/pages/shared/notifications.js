@@ -1,5 +1,6 @@
 // Notifications: unread badge, mark read, clear and quick links.
 import { pageHeader, sectionCard, emptyState, tabs } from '../../components/ui.js';
+import { confirmDialog } from '../../components/modal.js';
 import { showToast, toastError } from '../../components/toast.js';
 import { icon } from '../../utils/icons.js';
 import { esc } from '../../utils/dom.js';
@@ -95,6 +96,8 @@ export function mount({ root, user, refresh }) {
         return;
       }
       if (event.target.closest('[data-clear]')) {
+        const ok = await confirmDialog({ title: t('Clear all notifications?'), message: t('This removes every notification from your account. It cannot be undone.'), confirmText: t('Clear all'), danger: true });
+        if (!ok) return;
         await notifications.clearAll(user.id);
         showToast(t('Notifications cleared.'), 'info');
         refresh();

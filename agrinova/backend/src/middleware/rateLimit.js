@@ -16,6 +16,9 @@ export const apiLimiter = rateLimit({
   limit: 300,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
+  // Health checks run from monitoring every few seconds; they must never be
+  // rate-limited or use up the budget of real users behind the same address.
+  skip: (req) => req.path === '/health',
   message: {
     error: {
       code: 'RATE_LIMITED',

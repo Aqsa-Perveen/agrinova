@@ -159,17 +159,22 @@ export async function listReports({ page, pageSize, status }) {
 }
 
 export async function reviewReport(id, { status, note }, adminUser) {
-  const existing = await prisma.report.findUnique({
-    where: { id },
-    include: { reporter: true },
-  });
-
-  if (!existing) throw notFound('Report not found.');
-  if (existing.status !== 'open') {
-    throw conflict('This report was already reviewed.');
-  }
-
   const updated = await prisma.$transaction(async (tx) => {
+    // Lock the row first, then check its status inside the transaction: two
+    // admins clicking at the same moment cannot both review the same report.
+    const locked = await tx.$queryRaw`SELECT id FROM reports WHERE id = ${id} FOR UPDATE`;
+    if (!locked.length) throw notFound('Report not found.');
+
+    const existing = await tx.report.findUnique({
+      where: { id },
+      include: { reporter: true },
+    });
+
+    if (!existing) throw notFound('Report not found.');
+    if (existing.status !== 'open') {
+      throw conflict('This report was already reviewed.');
+    }
+
     const row = await tx.report.update({
       where: { id },
       data: { status, adminNote: note || '' },
@@ -190,6 +195,7 @@ export async function reviewReport(id, { status, note }, adminUser) {
 
     return row;
   });
+
 
   const maps = await describeTargets([updated]);
   return reportDto(updated, targetInfo(updated, maps));

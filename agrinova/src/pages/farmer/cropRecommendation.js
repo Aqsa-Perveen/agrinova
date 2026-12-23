@@ -1,7 +1,7 @@
 // Crop advisor: trained ML model first, rule-based estimate when it is down.
 // Both answers arrive in the same shape, so one result view handles both.
 import { pageHeader, sectionCard, emptyState, progressBar, banner } from '../../components/ui.js';
-import { inputField, selectField, provinceDistrictFields } from '../../components/forms.js';
+import { inputField, selectField, provinceDistrictFields, applyFieldErrors } from '../../components/forms.js';
 import { chartBox, radarChart } from '../../components/charts.js';
 import { showToast, toastError } from '../../components/toast.js';
 import { icon } from '../../utils/icons.js';
@@ -306,6 +306,7 @@ export function mount({ root, user }) {
       history = await historyForFarmer(user.id);
     } catch (error) {
       toastError(error);
+      if (error?.fields && Object.keys(error.fields).length) applyFieldErrors(form, error.fields);
       errorBox.textContent = error.message || t('Could not score the crops. Check the values and try again.');
       errorBox.classList.remove('hidden');
     } finally {

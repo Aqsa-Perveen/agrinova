@@ -1,6 +1,6 @@
 // Profile, preferences and admin user management.
 import { request, getAll } from './api.js';
-import { getCurrentUser } from './authService.js';
+import { getCurrentUser, updateCachedUser } from './authService.js';
 
 // There is no GET /users/:id on purpose. Pages only ever ask for the signed-in
 // account, so the cached /auth/me user is the right answer.
@@ -35,6 +35,7 @@ export async function updateProfile(_userId, data) {
     if (data[key] !== undefined) body[key] = data[key];
   }
   const result = await request('/users/me', { method: 'PATCH', body });
+  updateCachedUser(result.user);
   return result.user;
 }
 

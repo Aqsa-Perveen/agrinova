@@ -2,7 +2,7 @@
 import { pageHeader, emptyState, sectionCard, banner, statusBadge } from '../../components/ui.js';
 import { openFormModal } from '../../components/modal.js';
 import { openPhotoGallery } from '../../components/photos.js';
-import { inputField, selectField, textareaField, provinceDistrictFields } from '../../components/forms.js';
+import { inputField, selectField } from '../../components/forms.js';
 import { showToast, toastError } from '../../components/toast.js';
 import { icon } from '../../utils/icons.js';
 import { esc } from '../../utils/dom.js';
@@ -18,6 +18,7 @@ import { t } from '../../services/language.js';
 let list = [];
 let filter = { district: '', maxPrice: '', capacity: '' };
 let kind = 'storage';
+let lastKind = '';
 let myCrops = [];
 
 const serviceCard = (s) => {
@@ -62,6 +63,11 @@ const serviceCard = (s) => {
 
 export async function render({ user, route }) {
   kind = route.kind;
+  // Moving between Storage and Transport starts with clean filters.
+  if (kind !== lastKind) {
+    filter = { district: '', maxPrice: '', capacity: '' };
+    lastKind = kind;
+  }
   list = await bookingService.listPublicServices(kind);
   const harvests = await harvestService.listHarvestsForFarmer(user.id);
   myCrops = [...new Set(harvests.map((h) => h.crop))];
@@ -195,7 +201,6 @@ function openBookingModal(service, user, refresh) {
         ${inputField({ name: 'pickupLocation', label: t('Pickup location'), required: true, placeholder: t('Village / district') })}
         ${inputField({ name: 'destination', label: t('Destination'), required: true, placeholder: t('Market / city') })}
       </div>`}
-      ${textareaField({ name: 'note', label: t('Note for the provider (optional)'), placeholder: t('Loading help, timing…') })}
       <div class="rounded-xl bg-[#F8FAF5] border border-[#EDF0E7] px-3 py-2 text-[12px] text-stone-600" id="estimate-box">
         ${esc(t('Cost estimate: enter a quantity to see the estimate.'))}
       </div>`,

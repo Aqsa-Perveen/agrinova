@@ -7,7 +7,7 @@ import { photoField, bindPhotoField, openPhotoGallery } from '../../components/p
 import { showToast, toastError } from '../../components/toast.js';
 import { icon } from '../../utils/icons.js';
 import { esc } from '../../utils/dom.js';
-import { formatPKR, formatKg, formatDate, kgFor } from '../../utils/format.js';
+import { formatPKR, formatKg, formatDate, kgFor, todayIso } from '../../utils/format.js';
 import { PHOTOS, CROP_NAMES, UNITS, GRADES, cropImage } from '../../config/constants.js';
 import { photoOf, photosFrom } from '../../utils/photos.js';
 import { PROVINCES } from '../../data/locations.js';
@@ -36,7 +36,7 @@ function harvestForm(h = {}, profile = {}) {
       ${inputField({ name: 'quantity', label: t('Quantity'), type: 'number', value: h.quantity, required: true, min: 0, step: 'any', placeholder: 'e.g. 300' })}
       ${selectField({ name: 'unit', label: t('Unit'), options: Object.entries(UNITS).map(([value, label]) => ({ value, label: t(label) })), value: h.unit ?? 'maund', required: true, includeBlank: false })}
       ${inputField({ name: 'pricePerUnit', label: t('Price per unit (PKR)'), type: 'number', value: h.pricePerUnit, required: true, min: 0, step: 'any', placeholder: 'e.g. 3900' })}
-      ${inputField({ name: 'harvestDate', label: t('Harvest date'), type: 'date', value: h.harvestDate ?? new Date().toISOString().slice(0, 10), required: true })}
+      ${inputField({ name: 'harvestDate', label: t('Harvest date'), type: 'date', value: h.harvestDate ?? todayIso(), required: true })}
     </div>
     ${provinceDistrictFields({ province: h.province ?? profile.province ?? 'Punjab', district: h.district ?? profile.district ?? '' })}
     <div class="grid gap-x-4 sm:grid-cols-2 mt-4">
@@ -46,7 +46,7 @@ function harvestForm(h = {}, profile = {}) {
     <div class="mt-4">
       ${photoField({ photos: h.photos ?? [], label: t('Photos of this crop'), help: t('Upload up to 6 real photos of the crop. Drag them in or pick from your gallery — the first photo is the cover shown on your marketplace listing.') })}
     </div>
-    <div class="mt-2"><label class="check"><input type="checkbox" name="publish" ${h.listingStatus === 'published' ? 'checked' : 'checked'} /><span>${esc(t('Publish to the marketplace immediately'))}</span></label></div>`;
+    ${h.id ? '' : `<div class="mt-2"><label class="check"><input type="checkbox" name="publish" checked /><span>${esc(t('Publish to the marketplace immediately'))}</span></label></div>`}`;
 }
 
 const schema = {
@@ -134,8 +134,8 @@ export function mount({ root, user, refresh }) {
     const button = event.target.closest('[data-action]');
     if (!button) return;
     const { action, id } = button.dataset;
-    const harvest = await harvestService.getHarvest(id);
     try {
+      const harvest = await harvestService.getHarvest(id);
       if (action === 'edit') { openEdit(harvest); return; }
       if (action === 'photos') { openPhotoGallery({ title: t('{crop} photos', { crop: t(harvest.crop) }), subtitle: t('These are the photos buyers see on your listing.'), photos: photosFrom(harvest.photos) }); return; }
       if (action === 'publish') {

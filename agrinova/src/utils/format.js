@@ -19,7 +19,7 @@ export const formatPKR = (value) => {
   return 'PKR ' + n.toLocaleString(locale(), { maximumFractionDigits: 0 });
 };
 
-export const formatNumber = (value) => Number(value || 0).toLocaleString('en-PK', { maximumFractionDigits: 0 });
+export const formatNumber = (value) => Number(value || 0).toLocaleString(locale(), { maximumFractionDigits: 0 });
 
 export const formatKg = (kg) => {
   const n = Number(kg || 0);
@@ -31,7 +31,7 @@ export const formatDate = (value) => {
   if (!value) return '—';
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return String(value);
-  return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+  return d.toLocaleDateString(locale() === 'ur-PK' ? 'ur-PK' : 'en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 };
 
 export const todayIso = () => {

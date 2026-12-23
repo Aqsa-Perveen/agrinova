@@ -74,8 +74,7 @@ export async function render({ user }) {
         <div class="flex flex-wrap gap-2 mt-3">
           ${p.registrationStatus === 'pending' ? `
             <button class="btn btn-primary btn-sm" data-approve="${esc(p.id)}">${icon('check', 'w-3.5 h-3.5')} ${esc(t('Approve business'))}</button>
-            <button class="btn btn-danger btn-sm" data-reject="${esc(p.id)}">${esc(t('Reject'))}</button>` : `
-            <button class="btn btn-outline btn-sm" data-${p.registrationStatus === 'approved' ? 'reject' : 'approve'}="${esc(p.id)}">${esc(p.registrationStatus === 'approved' ? t('Revoke approval') : t('Approve after all'))}</button>`}
+            <button class="btn btn-danger btn-sm" data-reject="${esc(p.id)}">${esc(t('Reject'))}</button>` : ''}
           <a class="btn btn-ghost btn-sm" href="/admin/users">${esc(t('Open account'))}</a>
         </div>
       </article>`).join('')

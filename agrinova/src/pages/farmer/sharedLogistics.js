@@ -37,7 +37,7 @@ export async function render({ user }) {
 
   <div class="space-y-5 mt-5">
     ${plans.length ? plans.map((p) => {
-      const mine = p.transport?.perFarmer.find((f) => f.farmerId === user.id);
+      const mine = p.transport?.perFarmer?.find((f) => f.farmerId === user.id);
       const responded = p.responses[user.id];
       return `
       <section class="card overflow-hidden reveal">

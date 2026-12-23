@@ -200,15 +200,20 @@ export async function refresh(req, res) {
     throw unauthorized('This account is not active. Please contact support.');
   }
 
-  // Rotation: purana band, naya usi family mein.
+  // Rotation: purana band, naya usi family mein. The update is conditional on
+  // the token still being unrevoked, so two requests that arrive at the same
+  // moment with the same cookie cannot both win: one rotates, the other is
+  // treated as reuse and the whole family is closed.
   const nextRawToken = newRefreshToken();
 
-  await prisma.$transaction([
-    prisma.refreshToken.update({
-      where: { id: stored.id },
+  const rotated = await prisma.$transaction(async (tx) => {
+    const claimed = await tx.refreshToken.updateMany({
+      where: { id: stored.id, revokedAt: null },
       data: { revokedAt: new Date(), replacedBy: hashRefreshToken(nextRawToken) },
-    }),
-    prisma.refreshToken.create({
+    });
+    if (claimed.count === 0) return false;
+
+    await tx.refreshToken.create({
       data: {
         userId: stored.userId,
         tokenHash: hashRefreshToken(nextRawToken),
@@ -217,8 +222,18 @@ export async function refresh(req, res) {
         userAgent: (req.get('user-agent') || '').slice(0, 255) || null,
         ip: (req.ip || '').slice(0, 45) || null,
       },
-    }),
-  ]);
+    });
+    return true;
+  });
+
+  if (!rotated) {
+    await prisma.refreshToken.updateMany({
+      where: { familyId: stored.familyId, revokedAt: null },
+      data: { revokedAt: new Date() },
+    });
+    clearCookie();
+    throw unauthorized('Your session has ended. Please sign in again.');
+  }
 
   res.cookie(REFRESH_COOKIE, nextRawToken, refreshCookieOptions());
 

@@ -120,7 +120,12 @@ export async function getListing(id, viewer) {
       })
     : null;
 
-  const isPublic = harvest.listingStatus === 'published' && harvest.availability === 'available';
+  // Same rule as the search list (lib/visibility.js): a suspended farmer's
+  // listing is hidden everywhere, including its direct detail page.
+  const isPublic =
+    harvest.listingStatus === 'published' &&
+    harvest.availability === 'available' &&
+    harvest.farmer?.active !== false;
 
   if (!isPublic && !isOwner && !isAdmin && !acceptedInquiry) {
     throw notFound('Listing not found.');

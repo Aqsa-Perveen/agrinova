@@ -67,6 +67,7 @@ export async function render({ user }) {
         ${q.status === 'accepted' ? `
           <div class="mt-2.5 rounded-xl bg-brand-50 border border-brand-200 px-3 py-2">
             <div class="text-[12px] font-bold text-brand-900 flex items-center gap-1.5">${icon('phone', 'w-3.5 h-3.5')} ${esc(t('Farmer accepted — call to arrange pickup'))}</div>
+            ${q.farmerPhone ? `<a class="inline-flex items-center gap-1.5 mt-1 text-[13px] font-extrabold text-forest" href="tel:${esc(String(q.farmerPhone).replace(/[^+\d]/g, ''))}" dir="ltr">${esc(q.farmerPhone)}</a>` : ''}
             <div class="text-[13px] text-forest mt-0.5">${esc(q.reply || t('No note added.'))}</div>
           </div>` : q.reply ? `<div class="mt-2 rounded-lg bg-[#F8FAF5] px-2.5 py-1.5 text-[12px] text-stone-600">${esc(t('Farmer note'))}: ${esc(q.reply)}</div>` : ''}
         <div class="flex gap-2 mt-3">

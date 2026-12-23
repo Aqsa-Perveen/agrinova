@@ -81,7 +81,17 @@ export function mount({ root, user, refresh }) {
   let timer;
   search?.addEventListener('input', () => {
     clearTimeout(timer);
-    timer = setTimeout(() => { query = search.value; refresh(); }, 250);
+    timer = setTimeout(async () => {
+      query = search.value;
+      const caret = search.selectionStart;
+      await refresh();
+      // Re-rendering replaces the input; put the cursor back so typing can go on.
+      const next = document.getElementById('harvest-search');
+      if (next) {
+        next.focus();
+        try { next.setSelectionRange(caret, caret); } catch { /* not all input types allow it */ }
+      }
+    }, 250);
   });
 
   root.addEventListener('click', async (event) => {

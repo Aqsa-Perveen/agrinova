@@ -94,7 +94,7 @@ export async function render({ user, route }) {
                   ${b.providerNote ? `<div class="text-[11px] text-brand-700 mt-0.5">${esc(t('Your note'))}: ${esc(b.providerNote)}</div>` : ''}
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
-                  ${statusBadge(b.status)}
+                  ${statusBadge(b.status, t(b.status))}
                   ${b.status === 'pending' ? `
                     <button class="btn btn-sm btn-primary" data-accept="${esc(b.id)}">${esc(t('Accept'))}</button>
                     <button class="btn btn-sm btn-danger" data-reject="${esc(b.id)}">${esc(t('Reject'))}</button>` : ''}
@@ -116,7 +116,7 @@ export async function render({ user, route }) {
                   <div class="text-[13px] font-extrabold text-forest truncate">${esc(s.title)}</div>
                   <div class="text-[12px] text-stone-500">${esc(s.district)} · ${kind === 'storage' ? `${esc(formatKg(s.availableCapacityKg))} ${esc(t('free of'))} ${esc(formatKg(s.capacityKg))}` : `${esc(formatKg(s.capacityKg))} · ${esc(formatPKR(s.baseFee))} + ${esc(formatPKR(s.pricePerKm))}/km`}</div>
                 </div>
-                ${statusBadge(s.listingStatus)}
+                ${statusBadge(s.listingStatus, t(s.listingStatus))}
               </div>`).join('')}</div>`
           : emptyState({ icon: kind === 'storage' ? 'warehouse' : 'truck', title: t('No listings yet'), text: t('Add your first {thing} to start receiving requests.', { thing: kind === 'storage' ? t('storage facility') : t('vehicle') }), actionHtml: approved ? `<a class="btn btn-primary btn-sm" href="${base}/services">${esc(t('Add listing'))}</a>` : '' }),
       })}
@@ -171,7 +171,7 @@ export async function render({ user, route }) {
 export function mount({ root, user, refresh }) {
   if (view.statuses?.length) {
     const labels = ['pending', 'accepted', 'completed', 'rejected'];
-    doughnutChart('prov-status-chart', labels, view.counts, labels.map((l) => STATUS_COLOURS[l] ?? '#DDE7DA'));
+    doughnutChart('prov-status-chart', labels.map((l) => t(l)), view.counts, labels.map((l) => STATUS_COLOURS[l] ?? '#DDE7DA'));
   }
 
   root.addEventListener('click', async (event) => {

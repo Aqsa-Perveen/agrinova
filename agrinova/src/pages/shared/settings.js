@@ -82,7 +82,6 @@ export async function render({ user }) {
           ${metaRow(t('Role'), esc(t(ROLE_LABELS[profile.role])))}
           ${metaRow(t('Phone'), esc(profile.phone || '—'))}
           ${metaRow(t('District'), esc(profile.district || '—'))}
-          ${metaRow(t('Email verified'), statusBadge('approved', t('Demo account')))}
           <a class="btn btn-outline w-full mt-3" href="${settingsProfilePath(profile.role)}">${icon('user')} ${esc(t('Edit profile details'))}</a>`,
       })}
       ${sectionCard({ title: t('Security notes'), bodyHtml: `
@@ -107,13 +106,17 @@ export function mount({ root, user }) {
   root.querySelector('#prefs-form')?.addEventListener('submit', async (event) => {
     event.preventDefault();
     const data = new FormData(event.target);
-    await savePreferences(user.id, {
-      bookingAlerts: data.get('bookingAlerts') === 'on',
-      emailUpdates: data.get('emailUpdates') === 'on',
-      marketDigest: data.get('marketDigest') === 'on',
-      compact: data.get('compact') === 'on',
-    });
-    showToast(t('Preferences saved.'));
+    try {
+      await savePreferences(user.id, {
+        bookingAlerts: data.get('bookingAlerts') === 'on',
+        emailUpdates: data.get('emailUpdates') === 'on',
+        marketDigest: data.get('marketDigest') === 'on',
+        compact: data.get('compact') === 'on',
+      });
+      showToast(t('Preferences saved.'));
+    } catch (error) {
+      toastError(error);
+    }
   });
 
   root.querySelector('#password-form')?.addEventListener('submit', async (event) => {

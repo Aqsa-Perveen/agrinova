@@ -21,6 +21,8 @@ export function render() {
   </section>`;
 }
 
+let stopWatching = null;
+
 export function mount({ root }) {
   const status = root.querySelector('[data-network-status]');
   const paint = () => {
@@ -32,7 +34,16 @@ export function mount({ root }) {
   paint();
   window.addEventListener('online', paint);
   window.addEventListener('offline', paint);
+  stopWatching = () => {
+    window.removeEventListener('online', paint);
+    window.removeEventListener('offline', paint);
+    stopWatching = null;
+  };
   root.querySelector('[data-retry]')?.addEventListener('click', () => window.location.reload());
+}
+
+export function unmount() {
+  stopWatching?.();
 }
 
 export function meta() {

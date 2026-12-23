@@ -40,7 +40,18 @@ function matchRoute(path) {
     const names = [];
     const pattern = new RegExp('^' + route.path.replace(/:([a-zA-Z]+)/g, (_, n) => (names.push(n), '([^/]+)')) + '$');
     const match = path.match(pattern);
-    if (match) return { route, params: Object.fromEntries(names.map((n, i) => [n, decodeURIComponent(match[i + 1])])) };
+    if (match) {
+      const params = Object.fromEntries(names.map((n, i) => {
+        const raw = match[i + 1];
+        try {
+          return [n, decodeURIComponent(raw)];
+        } catch {
+          // Malformed escape (e.g. /marketplace/%E0%A4) must not crash the page.
+          return [n, raw];
+        }
+      }));
+      return { route, params };
+    }
   }
   return null;
 }
@@ -53,6 +64,12 @@ async function renderCurrent() {
   const path = currentPath();
   const user = await getCurrentUser();
   const matched = matchRoute(path);
+
+  // Leave the previous page before any branch: a 404 or a redirect must not
+  // keep its video, timers, charts or window listeners running in the background.
+  pageUnmount?.();
+  pageUnmount = null;
+  destroyAllCharts();
 
   if (!matched) {
     try {
@@ -86,9 +103,6 @@ async function renderCurrent() {
     return;
   }
 
-  pageUnmount?.();
-  pageUnmount = null;
-  destroyAllCharts();
   const ctx = { user, params, query: currentQuery(), route, root: null, navigate, refresh };
 
   try {

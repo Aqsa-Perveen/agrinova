@@ -1,6 +1,6 @@
 // Admin overview: platform health, approvals queue and analytics.
 import { pageHeader, statCard, sectionCard, statusBadge, emptyState, tabs, banner } from '../../components/ui.js';
-import { chartBox, barChart, doughnutChart, lineChart } from '../../components/charts.js';
+import { chartBox, barChart, doughnutChart } from '../../components/charts.js';
 import { icon } from '../../utils/icons.js';
 import { esc } from '../../utils/dom.js';
 import { formatPKR, formatKg, formatDate, timeAgo } from '../../utils/format.js';
@@ -179,5 +179,4 @@ export async function render() {
 export function mount() {
   if (view.roleLabels) barChart('admin-role-chart', view.roleLabels, view.roleCounts, { label: t('Users'), colour: '#218C45' });
   if (view.statusCounts) doughnutChart('admin-status-chart', view.statusKeys.map((s) => t(s)), view.statusCounts);
-  if (view.weekValues) lineChart('admin-booking-trend', view.weekLabels, view.weekValues, { label: t('Bookings') });
 }

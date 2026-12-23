@@ -65,6 +65,9 @@ export async function render({ query, user }) {
     province: query.province ?? '', minQuantityKg: query.minQty ?? '', maxPricePerKg: query.maxPrice ?? '',
     sort: query.sort ?? 'newest',
   };
+  // A link such as /marketplace?sort=priceAsc or ?crop=Wheat must show the
+  // filtered and sorted grid straight away, not the unfiltered list.
+  const initial = apply();
 
   const cheapest = `<a class="btn btn-light" href="/marketplace?sort=priceAsc">${icon('trend')} ${esc(t('Cheapest first'))}</a>`;
   const actionsHtml = user?.role === 'farmer'
@@ -135,9 +138,9 @@ export async function render({ query, user }) {
 
   <div class="flex flex-wrap items-center justify-between gap-3 mt-6 mb-4">
     <h2 class="text-[18px] text-forest">${esc(t('Available harvests'))}</h2>
-    <div class="text-[12px] text-stone-500" aria-live="polite"><span id="result-count">${all.length}</span> ${esc(t('listings · prices shown per kg'))}</div>
+    <div class="text-[12px] text-stone-500" aria-live="polite"><span id="result-count">${initial.length}</span> ${esc(t('listings · prices shown per kg'))}</div>
   </div>
-  <div id="market-grid" class="market-grid">${all.length ? all.map(cardFor).join('') : emptyGrid()}</div>
+  <div id="market-grid" class="market-grid">${initial.length ? initial.map(cardFor).join('') : emptyGrid()}</div>
   </div>`;
 }
 

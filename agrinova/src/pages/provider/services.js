@@ -145,7 +145,7 @@ export async function render({ user, route }) {
   </div>`;
 }
 
-function openForm(service = null) {
+function openForm(service = null, refresh) {
   const isEdit = Boolean(service);
   openFormModal({
     title: isEdit ? t('Edit {name}', { name: service.title }) : t('Add a {thing}', { thing: kind === 'storage' ? t('storage facility') : t('vehicle') }),
@@ -158,8 +158,7 @@ function openForm(service = null) {
       if (isEdit) await providerService.updateService(service.id, profile.id, values);
       else await providerService.createService(profile.id, values);
       showToast(isEdit ? t('Listing updated and sent for approval.') : t('Listing submitted for approval.'));
-      location.replace(`/${kind}/services`);
-      window.dispatchEvent(new Event('hashchange'));
+      refresh?.();
     },
   });
   setTimeout(() => {
@@ -171,19 +170,19 @@ function openForm(service = null) {
 export function mount({ root, refresh }) {
   const approved = profile.registrationStatus === 'approved';
   root.addEventListener('click', async (event) => {
-    if (event.target.closest('[data-add]')) { openForm(); return; }
+    if (event.target.closest('[data-add]')) { openForm(null, refresh); return; }
     const button = event.target.closest('[data-action]');
     if (!button) return;
     const { action, id } = button.dataset;
     const service = services.find((s) => s.id === id);
     try {
-      if (action === 'edit') { openForm(service); return; }
+      if (action === 'edit') { openForm(service, refresh); return; }
       if (action === 'photos') {
         openPhotoGallery({
           title: service.title,
           subtitle: `${t('{n} uploaded photos', { n: photosFrom(service.photos).length })} · ${t(service.listingStatus)}`,
           photos: photosFrom(service.photos),
-          actions: approved ? [{ label: t('Edit listing'), tone: 'primary', onClick: (close) => { close(); openForm(service); } }] : [],
+          actions: approved ? [{ label: t('Edit listing'), tone: 'primary', onClick: (close) => { close(); openForm(service, refresh); } }] : [],
         });
         return;
       }

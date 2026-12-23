@@ -13,7 +13,7 @@ const ROLES = [
 
 const FACTS = [
   { value: 'No commission', label: 'on inquiries between farmers and buyers' },
-  { value: 'Four roles', label: 'farmer, buyer, storage and transport' },
+  { value: 'Five roles', label: 'farmer, buyer, storage, transport and admin' },
   { value: 'Two-level approval', label: 'before any provider goes live' },
   { value: 'Voice-ready', label: 'large tap targets and a mobile-first layout' },
 ];
@@ -82,7 +82,7 @@ export async function render() {
             ${esc(t('AgriNova is at the Stage 2 backend: accounts, harvests, listings, inquiries and bookings are saved on the server, so the same data follows you across browsers and devices. A session survives a page refresh, and the other side of a deal sees exactly what you published.'))}
           </p>
           <p class="mt-2">
-            ${esc(t('The crop advisor compares your soil, water and weather inputs against published reference ranges for nine crops. It is a rule-based guide, not a trained model and not a substitute for your local agriculture extension office.'))}
+            ${esc(t('The crop advisor compares your soil, water and weather inputs against a trained model when the AI service is available, and against published reference ranges for nine crops when it is not. It is a guide, not a substitute for your local agriculture extension office.'))}
           </p>
         </div>
       </div>

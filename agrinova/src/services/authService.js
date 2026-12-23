@@ -33,6 +33,13 @@ const remember = (session) => {
   return cachedUser;
 };
 
+// Keep the in-memory session user in step after a profile update so the header
+// and every page see the new name straight away, without a reload.
+export const updateCachedUser = (user) => {
+  if (user && cachedUser) cachedUser = publicUser({ ...cachedUser, ...user });
+  return cachedUser;
+};
+
 export async function login(email, password) {
   try {
     const session = await request('/auth/login', {

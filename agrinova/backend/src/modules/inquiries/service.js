@@ -80,7 +80,11 @@ export async function createInquiry(buyer, data) {
       include: { farmer: true },
     });
 
-    if (harvest.listingStatus !== 'published' || harvest.availability === 'sold') {
+    if (
+      harvest.listingStatus !== 'published' ||
+      harvest.availability === 'sold' ||
+      harvest.farmer?.active === false
+    ) {
       throw conflict('This listing is not open for inquiries.');
     }
 

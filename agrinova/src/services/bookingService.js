@@ -50,8 +50,6 @@ export async function createBooking(_farmerId, data) {
 export const listForFarmer = () => getAll('/bookings/mine');
 export const listForProvider = () => getAll('/bookings/mine');
 
-export const getBooking = (id) => request(`/bookings/${id}`);
-
 export const respondToBooking = (id, _providerId, status, note = '') =>
   request(`/bookings/${id}/respond`, { method: 'POST', body: { status, note } });
 
