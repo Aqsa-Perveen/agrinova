@@ -2,3 +2,13 @@
 # router renders the right page. Netlify and Cloudflare Pages read this file.
 # (Apache / nginx equivalents are in the README, under "Deploying with real URLs".)
 /*    /index.html   200
+
+# API calls and /uploads images are NOT part of this static site. Before you
+# build for Netlify, set VITE_API_BASE to your backend address (for example
+# https://api.example.com/api/v1). Without it the app calls /api/v1 on the
+# Netlify domain, and the rule above would answer those calls with index.html.
+#
+# To send /api/* and /uploads/* through Netlify to a separate backend instead,
+# uncomment these lines and replace api.example.com with your backend host.
+# /api/*      https://api.example.com/api/:splat      200
+# /uploads/*  https://api.example.com/uploads/:splat  200

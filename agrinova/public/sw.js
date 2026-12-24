@@ -1,6 +1,8 @@
 /* AgriNova service worker: keeps the shell available offline and serves the
    friendly offline page when a navigation cannot reach the network. */
-const VERSION = 'agrinova-v1';
+// Bump this string when the shell or the build changes, so old bundled assets
+// are removed from the cache on the next visit.
+const VERSION = 'agrinova-v2';
 const SHELL = [
   '/',
   '/index.html',
@@ -10,6 +12,7 @@ const SHELL = [
   '/apple-touch-icon.png',
   '/fonts/plus-jakarta-sans-latin.woff2',
   '/fonts/fraunces-latin.woff2',
+  '/fonts/noto-naskh-arabic.woff2',
 ];
 
 self.addEventListener('install', (event) => {

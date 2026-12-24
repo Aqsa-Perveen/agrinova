@@ -1,10 +1,10 @@
 // Buyer inquiries for this farmer, with accept / decline and reply notes.
-import { pageHeader, statCard, sectionCard, statusBadge, emptyState, avatar, tabs } from '../../components/ui.js';
+import { pageHeader, statCard, statusBadge, emptyState, avatar, tabs } from '../../components/ui.js';
 import { promptDialog, confirmDialog } from '../../components/modal.js';
 import { showToast, toastError } from '../../components/toast.js';
 import { icon } from '../../utils/icons.js';
 import { esc } from '../../utils/dom.js';
-import { formatPKR, formatDate, timeAgo } from '../../utils/format.js';
+import { formatPKR, timeAgo } from '../../utils/format.js';
 import { PHOTOS, cropImage } from '../../config/constants.js';
 import * as marketplace from '../../services/marketplaceService.js';
 import { t } from '../../services/language.js';

@@ -15,7 +15,7 @@ import { t } from '../../services/language.js';
 
 let filter = 'pending';
 
-export async function render({ user }) {
+export async function render() {
   const all = await adminService.allServices();
   const pending = all.filter((s) => s.listingStatus === 'pending');
   const approved = all.filter((s) => s.listingStatus === 'approved');

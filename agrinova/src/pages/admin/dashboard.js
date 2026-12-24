@@ -1,5 +1,5 @@
 // Admin overview: platform health, approvals queue and analytics.
-import { pageHeader, statCard, sectionCard, statusBadge, emptyState, tabs, banner } from '../../components/ui.js';
+import { pageHeader, statCard, sectionCard, statusBadge, emptyState, banner } from '../../components/ui.js';
 import { chartBox, barChart, doughnutChart } from '../../components/charts.js';
 import { icon } from '../../utils/icons.js';
 import { esc } from '../../utils/dom.js';

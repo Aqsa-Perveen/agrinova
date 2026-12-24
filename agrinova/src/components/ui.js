@@ -13,7 +13,7 @@ export const statusBadge = (status, label) => {
   return `<span class="badge badge-${tone}">${esc(label ?? String(status ?? '').replace(/_/g, ' '))}</span>`;
 };
 
-export function pageHeader({ eyebrow, title, subtitle, photo, video = '', videoPoster = '', actionsHtml = '', stats = [] }) {
+export function pageHeader({ eyebrow, title, subtitle, photo, video = '', actionsHtml = '', stats = [] }) {
   return `
   <header class="page-hero reveal" ${video ? 'data-video-panel' : ''}>
     ${photo ? picture(photo, { alt: '', className: 'hero-photo', sizes: '100vw', loading: 'eager', fetchpriority: 'high' }) : ''}

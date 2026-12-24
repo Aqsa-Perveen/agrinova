@@ -13,7 +13,7 @@ import { t } from '../../services/language.js';
 let filter = 'all';
 let query = '';
 
-export async function render({ user }) {
+export async function render() {
   const all = await listUsers();
   const rows = all.filter((u) => (filter === 'all' || u.role === filter) && (!query || [u.fullName, u.email, u.district, u.businessName].filter(Boolean).some((v) => String(v).toLowerCase().includes(query.toLowerCase()))));
 

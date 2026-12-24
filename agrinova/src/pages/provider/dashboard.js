@@ -1,6 +1,6 @@
 // Shared dashboard for storage and transport providers (route.kind decides which).
 import { pageHeader, statCard, sectionCard, statusBadge, banner, emptyState, progressBar, metaRow, avatar } from '../../components/ui.js';
-import { chartBox, doughnutChart, barChart, STATUS_COLOURS } from '../../components/charts.js';
+import { chartBox, doughnutChart, STATUS_COLOURS } from '../../components/charts.js';
 import { icon } from '../../utils/icons.js';
 import { esc } from '../../utils/dom.js';
 import { formatPKR, formatKg, formatDate } from '../../utils/format.js';
@@ -21,15 +21,13 @@ export async function render({ user, route }) {
     getUser(user.id),
     providerService.listServices({ providerId: user.id }),
     bookingService.listForProvider(user.id),
-    listNotifications(user.id, { limit: 4 }),
-    listActivities({ userId: user.id, limit: 4 }),
+    listNotifications({ limit: 4 }),
+    listActivities({ limit: 4 }),
   ]);
   const stats = await providerService.providerStats();
-  const live = services.filter((s) => s.listingStatus === 'approved' && s.availability === 'available');
   const pending = bookings.filter((b) => b.status === 'pending');
   const approved = profile.registrationStatus === 'approved';
   const base = `/${kind}`;
-  const colour = '#218C45';
 
   view = {
     statuses: Object.keys(bookings.reduce((a, b) => ({ ...a, [b.status]: 1 }), {})),
@@ -126,7 +124,7 @@ export async function render({ user, route }) {
         ${sectionCard({ title: t('Capacity in use'), subtitle: t('Top listings'), bodyHtml: services.length ? `
           <div class="space-y-3">${services.slice(0, 4).map((s) => `
             <div>
-              <div class="flex justify-between text-[12px] mb-1"><span class="font-semibold text-forest truncate pr-2">${esc(s.title)}</span><span class="text-stone-500">${Math.round(((s.capacityKg - (s.availableCapacityKg ?? s.capacityKg)) / s.capacityKg) * 100)}%</span></div>
+              <div class="flex justify-between text-[12px] mb-1"><span class="font-semibold text-forest truncate pe-2">${esc(s.title)}</span><span class="text-stone-500">${Math.round(((s.capacityKg - (s.availableCapacityKg ?? s.capacityKg)) / s.capacityKg) * 100)}%</span></div>
               ${progressBar(s.capacityKg - (s.availableCapacityKg ?? s.capacityKg), s.capacityKg, 'gold')}
             </div>`).join('')}          </div>` : emptyState({ icon: 'layers', title: t('Nothing to show') }) })}
       </div>

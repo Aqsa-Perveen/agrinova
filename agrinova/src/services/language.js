@@ -72,6 +72,10 @@ export function applyLanguage() {
   html.lang = current === 'ur' ? 'ur' : 'en';
   html.dir = getDirection();
   html.dataset.lang = current;
+  // Point the manifest at the Urdu copy so the installable app name and
+  // direction follow the chosen language.
+  const manifest = document.querySelector('link[rel="manifest"]');
+  if (manifest) manifest.setAttribute('href', current === 'ur' ? '/manifest-ur.webmanifest' : '/manifest.webmanifest');
 }
 
 // Returns true when the language really changed, so the caller can re-render.

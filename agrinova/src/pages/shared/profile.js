@@ -1,36 +1,24 @@
 // Role-aware profile page (farmer, buyer, storage and transport providers).
-import { pageHeader, statCard, sectionCard, statusBadge, metaRow, banner } from '../../components/ui.js';
+import { pageHeader, sectionCard, statusBadge, metaRow, banner } from '../../components/ui.js';
 import { inputField, selectField, textareaField, provinceDistrictFields, bindProvinceDistrict, applyFieldErrors } from '../../components/forms.js';
-import { photoField, bindPhotoField, openPhotoGallery } from '../../components/photos.js';
+import { bindPhotoField, openPhotoGallery } from '../../components/photos.js';
 import { showToast, toastError } from '../../components/toast.js';
 import { icon } from '../../utils/icons.js';
 import { esc } from '../../utils/dom.js';
 import { photosFrom, photoOf } from '../../utils/photos.js';
-import { formatDate, formatKg, formatPKR } from '../../utils/format.js';
+import { formatDate, formatKg } from '../../utils/format.js';
 import { PHOTOS, ROLE_LABELS, SOIL_TYPES, IRRIGATION, LAND_UNITS } from '../../config/constants.js';
 import { getUser, updateProfile } from '../../services/userService.js';
-import { listHarvestsForFarmer, summaryForFarmer } from '../../services/harvestService.js';
+import { summaryForFarmer } from '../../services/harvestService.js';
 import { listForFarmer } from '../../services/bookingService.js';
 import { listInquiriesForFarmer, listInquiriesForBuyer } from '../../services/marketplaceService.js';
 import { listServices } from '../../services/providerService.js';
-import { v } from '../../utils/validators.js';
 import { t } from '../../services/language.js';
 
 const photoFor = (role) => ({ farmer: PHOTOS.farmer, buyer: PHOTOS.market, storage_provider: PHOTOS.storage, transport_provider: PHOTOS.transport }[role] ?? PHOTOS.home);
 
-const photosLabel = (role) => role === 'farmer' ? t('Photos of your farm and crops')
-  : role === 'storage_provider' ? t('Photos of your storage facility')
-    : role === 'transport_provider' ? t('Photos of your vehicles') : t('Photos of your business');
-
 let currentPhotos = [];
 
-const photoGrid = (photos) => `
-  <div class="photo-previews">
-    ${photos.map((src, i) => `<button type="button" class="photo-thumb" data-profile-photo="${i}" aria-label="${esc(t('Open photo {n}', { n: i + 1 }))}">
-      <img src="${esc(src)}" alt="${esc(t('Uploaded photo {n}', { n: i + 1 }))}" loading="lazy" />
-      ${i === 0 ? `<span class="photo-cover-badge">${esc(t('Cover'))}</span>` : ''}
-    </button>`).join('')}
-  </div>`;
 
 export async function render({ user }) {
   const profile = await getUser(user.id);

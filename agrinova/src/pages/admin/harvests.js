@@ -15,7 +15,7 @@ import { t } from '../../services/language.js';
 let filter = 'published';
 let query = '';
 
-export async function render({ user }) {
+export async function render() {
   const all = await adminService.allHarvests();
   const rows = all.filter((h) => (filter === 'all' || h.listingStatus === filter)
     && (!query || [h.crop, h.farmerName, h.district, h.village].filter(Boolean).some((v) => String(v).toLowerCase().includes(query.toLowerCase()))));

@@ -32,7 +32,10 @@ export const hashRefreshToken = (token) =>
 export const refreshCookieOptions = () => ({
   httpOnly: true,
   secure: env.COOKIE_SECURE,
-  sameSite: 'strict',
+  // Production is often a static frontend on one host and the API on another.
+  // That is cross-site, so the cookie needs SameSite=None with Secure. Locally
+  // (HTTP) keep Strict. CSRF is handled by the required X-Requested-With header.
+  sameSite: env.COOKIE_SECURE ? 'none' : 'strict',
   path: '/api/v1/auth',
   maxAge: REFRESH_TOKEN_DAYS * 24 * 60 * 60 * 1000,
 });

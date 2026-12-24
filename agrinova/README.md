@@ -60,7 +60,7 @@ Vite 7, Chart.js 4. No React, Vue or Angular.
 Backend (`backend/`): Node.js, Express 5, Prisma + MySQL 8.4, Zod, Vitest + Supertest. The
 frontend talks to it through `src/services/api.js` and one service file per feature.
 
-ML (`ml/`): Python 3.12, FastAPI, scikit-learn, pandas, joblib. It serves the two saved models on
+ML (`ml/`): Python 3.12 or newer (the bundled models were built with 3.14.7), FastAPI, scikit-learn, pandas, joblib. It serves the two saved models on
 `127.0.0.1:8000`; only the backend calls it, never the browser.
 
 Icons are inline SVGs in `src/utils/icons.js` (the previous `lucide` dependency was dropped so no
@@ -194,9 +194,41 @@ Old `#/marketplace` links still work: the router turns them into real paths on l
 
 ---
 
+## Deploying the frontend and backend
+
+The frontend is a static build; the API is a separate Node app. They can live on different hosts.
+
+1. **Backend host** (Render, Railway, VPS, …): in `backend/`, run `npm ci --omit=dev`, set
+   `NODE_ENV=production`, `DATABASE_URL`, both `JWT_*_SECRET` values, `CORS_ORIGIN` (the exact
+   frontend origin, for example `https://agrinova.netlify.app`), `COOKIE_SECURE=true` and
+   `UPLOAD_DIR`. Run `npx prisma migrate deploy`, then `npm start`. Keep `UPLOAD_DIR` on a
+   persistent disk, because uploaded photos live there.
+2. **Cross-origin cookies.** In production the refresh cookie is sent with `SameSite=None; Secure`,
+   so both hosts must use HTTPS. The required `X-Requested-With: agrinova` header protects refresh
+   calls from CSRF. `helmet` is set to allow `/uploads` images to load from another origin.
+3. **Frontend build.** Build with the API address:
+   `VITE_API_BASE=https://api.example.com/api/v1 npm run build` (PowerShell:
+   `$env:VITE_API_BASE="https://api.example.com/api/v1"; npm run build`).
+   If `VITE_API_BASE` is not set, the app calls `/api/v1` on its own host.
+4. **Netlify / Cloudflare Pages.** `public/_redirects` sends unknown paths to `index.html`. Never let
+   that rule answer `/api/*` or `/uploads/*` calls: either set `VITE_API_BASE` to the backend
+   address, or uncomment the two proxy lines at the bottom of `public/_redirects` and put your
+   backend host there. The same choice applies to the nginx and Apache rules below.
+5. **ML service (optional).** Deploy `ml/` if you want the trained advisor; otherwise the backend
+   falls back to the rule engine.
+6. **Domain.** `agrinova.pk` in `index.html`, `public/sitemap.xml` and `src/utils/seo.js` is a
+   placeholder. Replace it in all three places, or set `SITE_URL` in `src/utils/seo.js`, before
+   going live.
+
+---
+
 ## Demo accounts
 
 Password for every account: **`DemoTest@2026`**. The sign-in page also has one-click demo buttons.
+
+The backend seed reads this password from `DEMO_PASSWORD` in `backend/.env`. Set
+`DEMO_PASSWORD="DemoTest@2026"` before `npm run db:seed`, or the demo buttons will fail. If you
+change the password, change `DEMO_PASSWORD` in `src/config/constants.js` too and rebuild.
 
 | Role | Email |
 |---|---|

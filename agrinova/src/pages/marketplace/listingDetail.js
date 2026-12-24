@@ -2,7 +2,7 @@
 import { statusBadge, sectionCard, emptyState, metaRow, avatar } from '../../components/ui.js';
 import { openFormModal } from '../../components/modal.js';
 import { inputField, textareaField } from '../../components/forms.js';
-import { showToast, toastError } from '../../components/toast.js';
+import { showToast } from '../../components/toast.js';
 import { icon } from '../../utils/icons.js';
 import { esc } from '../../utils/dom.js';
 import { formatPKR, formatKg, formatDate, timeAgo } from '../../utils/format.js';
@@ -58,7 +58,6 @@ export async function render({ params, user }) {
   if (!listing) {
     return `<div class="py-16">${emptyState({ icon: 'wheat', title: t('Listing not found'), text: t('This harvest may have been sold or removed.'), actionHtml: `<a class="btn btn-primary" href="/marketplace">${esc(t('Back to marketplace'))}</a>` })}</div>`;
   }
-  const isBuyer = user?.role === 'buyer';
   const isOwner = user?.id === listing.farmerId;
   const canInquire = listing.availability === 'available' && !isOwner;
   const gallery = listing.photos?.length ? photosFrom(listing.photos) : [cropImage(listing.crop)];
@@ -76,7 +75,7 @@ export async function render({ params, user }) {
         <div class="relative" style="aspect-ratio:16/9;background:#123D2A">
           <img src="${esc(gallery[0])}" alt="${esc(t('{crop} harvest', { crop: t(listing.crop) }))}" class="w-full h-full object-cover" data-gallery-main loading="eager" fetchpriority="high" />
           <div class="absolute inset-0" style="background:linear-gradient(to top,rgba(9,34,23,.85),transparent 55%)"></div>
-          <div class="absolute left-4 top-4 flex gap-2">
+          <div class="absolute start-4 top-4 flex gap-2">
             <span class="badge badge-green">${esc(t(listing.crop))} · ${esc(t('Grade'))} ${esc(listing.grade ?? 'A')}</span>
             ${statusBadge(listing.availability, t(listing.availability))}
           </div>

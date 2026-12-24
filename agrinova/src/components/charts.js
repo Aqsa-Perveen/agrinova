@@ -48,7 +48,11 @@ export async function drawChart(id, config) {
   // The page may have changed while Chart.js was downloading.
   if (!canvas.isConnected) return null;
   instances.get(id)?.destroy();
-  const chart = new Chart(canvas.getContext('2d'), config);
+  // Urdu charts read right to left and use Urdu number formatting.
+  const finalConfig = getLanguage() === 'ur'
+    ? { ...config, options: { ...(config.options ?? {}), rtl: true, locale: 'ur-PK' } }
+    : config;
+  const chart = new Chart(canvas.getContext('2d'), finalConfig);
   instances.set(id, chart);
   return chart;
 }

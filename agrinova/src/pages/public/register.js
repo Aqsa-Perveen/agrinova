@@ -2,7 +2,7 @@
 import { register } from '../../services/authService.js';
 import { ROLES, ROLE_HOME } from '../../config/constants.js';
 import { inputField, selectField, textareaField, provinceDistrictFields, bindProvinceDistrict, applyFieldErrors } from '../../components/forms.js';
-import { showToast, toastError } from '../../components/toast.js';
+import { showToast } from '../../components/toast.js';
 import { SOIL_TYPES, IRRIGATION, LAND_UNITS } from '../../config/constants.js';
 import { icon } from '../../utils/icons.js';
 import { esc } from '../../utils/dom.js';

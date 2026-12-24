@@ -2,9 +2,9 @@ AgriNova - Release Notes
 ========================
 
 Project:        AgriNova - Smart Agriculture and Farm-to-Market Platform
-Version:        2.1.0
-Release date:   30 November 2026
-Project type:   Front-end demo (no server, no database)
+Version:        2.2.0
+Release date:   24 December 2026
+Project type:   Web app (Vite front end + Express/Prisma/MySQL backend + optional Python ML service)
 Platform:       Web browser, works on desktop and phone
 
 
@@ -79,11 +79,12 @@ BUG FIXES
 
 KNOWN LIMITATIONS (PLEASE READ)
 ------------------------------
-- This is a demonstration. There is no server and no database. All data is stored inside the
-  browser and disappears if the browser's site data is cleared.
-- Sign-in is simulated and demo passwords are visible in the browser; never use a real password.
-- No payments, no SMS, no email, and no real document or business verification.
-- The crop advisor is a rule-based comparison, not a trained artificial-intelligence model.
+- This is a demonstration with real accounts on an AgriNova server. Demo accounts use a
+  published demo password and contain sample data only; never use a real password for them.
+- No payments, no SMS, no email delivery, and no real document or business verification.
+- The crop advisor runs a small trained model (logistic regression). Four crops are trained on
+  synthetic rows only and rainfall unit is unverified; see the model card and KNOWN_ISSUES.md.
+  If the ML service is down, a rule engine answers instead.
 - Distance and cost figures are straight-line estimates, not transport quotes.
 - When a listing is shared on WhatsApp, the preview picture is the site's default picture, not
   that listing's photo. A per-listing preview needs a server.
@@ -93,8 +94,8 @@ KNOWN LIMITATIONS (PLEASE READ)
 TECHNOLOGY STACK
 ----------------
 HTML5, CSS3, vanilla JavaScript (ES modules), Vite 7, Tailwind CSS 4 with the project's own design
-system, Chart.js 4, localStorage for data, inline SVG icons, self-hosted fonts. Tests run with Node
-and jsdom. No framework and no backend.
+system, Chart.js 4, inline SVG icons, self-hosted fonts. Backend: Node.js, Express, Prisma, MySQL,
+bcrypt, JWT. ML: Python, FastAPI, scikit-learn. Tests run with Node, jsdom and Vitest.
 
 
 HOW TO RUN IT
@@ -114,11 +115,12 @@ Other commands:
 Demo sign-in: any of the demo accounts on the sign-in page, password DemoTest@2026.
 
 
-CHECKED ON RELEASE DAY (30 November 2026)
+CHECKED ON RELEASE DAY (24 December 2026)
 -----------------------------------------
 - Production build: passed.
-- Services tests: 109 passed, 0 failed.
-- Page render test: 91 pages checked, 0 failed.
+- Services tests: 45 passed, 0 failed.
+- Page render test: 92 pages checked, 0 failed.
+- Backend: syntax check passed; database-backed tests could not run here (no MySQL server).
 - Asset check: every image, video, font and manifest file referenced by the code exists.
 - Not checked: appearance in a real browser (no browser was available in the build environment);
   the checks above were done without a screen.

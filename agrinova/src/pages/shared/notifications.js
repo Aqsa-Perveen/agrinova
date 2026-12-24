@@ -13,8 +13,8 @@ let filter = 'all';
 
 const ICON_FOR = { inquiry: 'inbox', booking: 'package', market: 'basket', admin: 'shield', account: 'user', service: 'layers', info: 'info', logistics: 'route' };
 
-export async function render({ user }) {
-  const all = await notifications.listNotifications(user.id, { limit: 100 });
+export async function render() {
+  const all = await notifications.listNotifications({ limit: 100 });
   const unread = all.filter((n) => !n.read);
   const visible = filter === 'unread' ? unread : all;
 
@@ -47,10 +47,10 @@ export async function render({ user }) {
             <span class="feed-ico">${icon(ICON_FOR[n.type] ?? 'bell', 'w-4 h-4')}</span>
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-2">
-                <span class="text-[13px] font-extrabold text-forest">${esc(n.title)}</span>
+                <span class="text-[13px] font-extrabold text-forest">${esc(t(n.title))}</span>
                 ${n.read ? '' : '<span class="w-1.5 h-1.5 rounded-full bg-[#65D927]"></span>'}
               </div>
-              <div class="text-[12px] text-stone-600 leading-relaxed mt-0.5">${esc(n.message)}</div>
+              <div class="text-[12px] text-stone-600 leading-relaxed mt-0.5">${esc(t(n.message))}</div>
               <div class="text-[11px] text-stone-400 mt-1">${esc(n.when)} · <span dir="ltr">${esc(formatDate(n.createdAt))}</span></div>
             </div>
             ${n.read ? '' : `<button class="btn btn-ghost btn-sm shrink-0" data-read="${esc(n.id)}">${esc(t('Mark read'))}</button>`}

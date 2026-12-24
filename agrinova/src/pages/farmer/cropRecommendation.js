@@ -179,7 +179,7 @@ function modelPanel() {
       <div class="space-y-1.5">
         ${rows.map(([label, value]) => `<div class="flex justify-between gap-3 text-[12px]"><span class="text-stone-500">${esc(label)}</span><span class="font-semibold text-forest text-right">${esc(value)}</span></div>`).join('')}
       </div>
-      <ul class="mt-3 space-y-1 text-[11px] text-stone-500 leading-relaxed list-disc pl-4">
+      <ul class="mt-3 space-y-1 text-[11px] text-stone-500 leading-relaxed list-disc ps-4">
         ${(advisorInfo.notes ?? []).map((note) => `<li>${esc(note)}</li>`).join('')}
         <li>${esc(t('Rainfall is read as mm per month during the growing season; the unit is an assumption from the training data, not a confirmed fact.'))}</li>
         <li>${esc(t("The probability is the model's class probability, not a guarantee that the crop will succeed."))}</li>
@@ -205,7 +205,7 @@ function resultHtml(res) {
           ${res.recommended.specificCrop && res.recommended.specificCrop.toLowerCase() !== String(res.recommended.crop).toLowerCase()
             ? `<div class="text-[12px] text-white/70">${esc(res.recommended.specificCrop)}</div>` : ''}
         </div>
-        <div class="absolute right-4 top-4 rounded-xl bg-white/95 px-3 py-1.5 text-center">
+        <div class="absolute end-4 top-4 rounded-xl bg-white/95 px-3 py-1.5 text-center">
           <div class="text-[20px] font-extrabold text-forest leading-none">${percent(res.recommended)}%</div>
           <div class="text-[10px] uppercase tracking-wider text-stone-500 font-bold">${esc(t('probability'))}</div>
         </div>
@@ -250,7 +250,7 @@ function resultHtml(res) {
         </div>
 
         ${(res.notes ?? []).length ? `
-          <ul class="mt-4 space-y-1 text-[11px] text-stone-500 leading-relaxed list-disc pl-4">
+          <ul class="mt-4 space-y-1 text-[11px] text-stone-500 leading-relaxed list-disc ps-4">
             ${res.notes.map((note) => `<li>${esc(note)}</li>`).join('')}
           </ul>` : ''}
 

@@ -1,15 +1,14 @@
 // Find storage or transport: filtered provider cards with a working booking form.
-import { pageHeader, emptyState, sectionCard, banner, statusBadge } from '../../components/ui.js';
+import { pageHeader, emptyState, banner } from '../../components/ui.js';
 import { openFormModal } from '../../components/modal.js';
 import { openPhotoGallery } from '../../components/photos.js';
 import { inputField, selectField } from '../../components/forms.js';
-import { showToast, toastError } from '../../components/toast.js';
+import { showToast } from '../../components/toast.js';
 import { icon } from '../../utils/icons.js';
 import { esc } from '../../utils/dom.js';
 import { formatPKR, formatKg, todayIso } from '../../utils/format.js';
 import { PHOTOS, CROP_NAMES, KIND_LABELS } from '../../config/constants.js';
 import { photoOf, photosFrom } from '../../utils/photos.js';
-import { districtsFor } from '../../data/locations.js';
 import * as bookingService from '../../services/bookingService.js';
 import * as harvestService from '../../services/harvestService.js';
 import { v } from '../../utils/validators.js';
@@ -34,8 +33,8 @@ const serviceCard = (s) => {
         <div class="text-[14px] font-extrabold leading-tight">${esc(s.title)}</div>
         <div class="text-[11px] text-[#CFE3D5]">${esc(s.district)}, ${esc(s.province)} · ${esc(s.providerName)}</div>
       </div>
-      <span class="absolute right-3 top-3 badge badge-green pointer-events-none">${icon('shield', 'w-3 h-3')} ${esc(t('verified'))}</span>
-      ${photos.length > 1 ? `<span class="absolute left-3 top-3 badge badge-stone pointer-events-none">${esc(t('{n} photos', { n: photos.length }))}</span>` : ''}
+      <span class="absolute end-3 top-3 badge badge-green pointer-events-none">${icon('shield', 'w-3 h-3')} ${esc(t('verified'))}</span>
+      ${photos.length > 1 ? `<span class="absolute start-3 top-3 badge badge-stone pointer-events-none">${esc(t('{n} photos', { n: photos.length }))}</span>` : ''}
     </div>
     <div class="p-3.5">
       <div class="flex items-end justify-between gap-2">

@@ -1,6 +1,6 @@
 # AgriNova — Known Issues and Limitations
 
-Release checked: **2.1.0**, 30 November 2026.
+Release checked: **2.2.0**, 24 December 2026 (re-audit follow-up).
 
 Every item below was checked in the source on release day; nothing here is copied from an old
 document without verification. Items are grouped by severity:
@@ -101,10 +101,10 @@ _No high-severity issues are open after the Phase 8 migration._
 
 ### 9. Service worker cache name is fixed
 
-- **What:** `public/sw.js` uses the fixed cache name `agrinova-v1`. Navigations are network-first
-  and static files are stale-while-revalidate, so new builds do update, but the shell copy is only
-  replaced after a successful navigation.
-- **Effect:** on a flaky connection a user can briefly see the previous shell. No data is affected.
+- **What:** `public/sw.js` keeps its cache name in one constant, now `agrinova-v2`. The activation
+  step deletes every cache with an older name, so old hashed bundles are removed.
+- **Care needed:** bump `VERSION` on every release that changes the shell or the build, otherwise
+  the old cache stays until the browser evicts it.
 - **Also:** the worker only registers in a production build (`import.meta.env.PROD`), so the
   offline page does not exist while running `npm run dev`.
 
@@ -135,13 +135,12 @@ _No high-severity issues are open after the Phase 8 migration._
 - **Effect:** the workflows stop at "approved" and "booked"; money and messages happen outside the
   app.
 
-### 13. Version metadata is split between files
+### 13. ~~Version metadata is split between files~~ — resolved
 
-- **What:** the app version is in `package.json` / `package-lock.json`; the interface still says
-  "Stage 2 demo" in the footer and on the sign-in page, and the meta description of the Terms page
-  says "Stage 2 demo".
-- **Effect:** only wording. No functional impact; the footer text was intentionally left alone so
-  the design and content stay unchanged in this release.
+- **Was:** `package.json` / `package-lock.json` said 2.1.0, the CHANGELOG listed 2.2.0 and 2.1.1 as
+  unreleased, and the footer said data stays only in the browser.
+- **Now:** version is 2.2.0 in `package.json`, `package-lock.json`, `WHAT-CHANGED.txt` and the
+  CHANGELOG; the footer note and Terms description describe the server-backed demo.
 
 ### 14. Crop advisor needs its own Python service
 
@@ -152,17 +151,26 @@ _No high-severity issues are open after the Phase 8 migration._
   and the page says so. A cold or stopped service adds up to `ML_TIMEOUT_MS` (5 s) to the first run.
 - **Also:** four crops (potato, sugarcane, vegetables, wheat) are trained on synthetic rows only,
   so their real-world accuracy is unknown. Rainfall is treated as mm per month; the training data
-  does not confirm that unit. Both facts are shown in the "About this advisor" panel.
+  does not confirm that unit (the model card now says so too). Confidence cut-offs were chosen on
+  the same test rows used to report accuracy. Both facts are shown in the "About this advisor"
+  panel.
 - **Verified:** `backend/src/integrations/mlClient.js`, `backend/src/modules/recommendations/`,
   `ml/models/metadata.json` (`syntheticCrops`, `data.rainfallUnitVerified: false`).
 
-### 15. No version control history yet
+### 15. ~~No version control history yet~~ — resolved
 
-- **What:** the project folder has no Git repository of its own and therefore no commit history.
-  A baseline commit is prepared (`.gitignore` reviewed and extended) but **not made**, because the
-  owner asked to confirm before any commit.
-- **Effect:** edits cannot yet be compared or rolled back through Git. Once the baseline commit and
-  future commits exist, `git log` becomes the authoritative project history.
+- **Now:** the project is in a Git repository with pushed commits, so changes can be compared and
+  rolled back with `git log` / `git diff`.
+
+### 16. Some text stays English in Urdu mode
+
+- **What:** interface labels, option lists, validation errors, page metadata and notification
+  titles are translated. Notification and activity **bodies** are saved in the database as full
+  English sentences (for example "Aslam offered PKR 90,000 for Wheat"), so they still show in
+  English in Urdu mode. District names in dropdowns are also English.
+- **Why:** saved sentences mix text and values. Translating them needs the backend to store a
+  message key plus values; that is a schema change, not a text change.
+- **Verified:** `backend/src/modules/*/service.js` notification `message:` fields, `src/data/locations.js`.
 
 ---
 
@@ -179,3 +187,21 @@ _No high-severity issues are open after the Phase 8 migration._
 | Asset references | script scanning `src/` for `/images/`, `/media/`, `/fonts/` paths | **0 real missing files** (two apparent hits were a doc-comment example and a template string) |
 | Routing and sharing | jsdom check of in-app navigation, canonical URL, legacy `#/` migration, deep render, unknown path | **Passed** |
 | Browser visual review | — | **Not performed** (no browser available) |
+
+### 17. Login lockout and refresh-rotation trade-offs
+
+- **Lockout:** five wrong passwords lock an account for 15 minutes. The lock message is generic and
+  is only shown after a correct password, so it does not reveal whether an email exists. Someone
+  who knows an email can still lock that account for 15 minutes; the per-IP login limit is the
+  second layer of defence.
+- **Refresh tokens:** two tabs refreshing at the same moment with the same cookie can look like
+  token theft; the second request is rejected and the session family is revoked. This is the safe
+  choice for stolen tokens, and it matches the backend tests, but a slow or duplicated tab may ask
+  the user to sign in again.
+
+### 18. Verification limits (24 December 2026)
+
+- Not run here: the database-backed backend suite (no MySQL server was available; 64 tests were
+  skipped), the ML pytest suite (no Python environment), and a real-browser click-through.
+- Run them before release: `cd backend && npm test` with MySQL and `TEST_DATABASE_URL` set, and
+  `python -m pytest` in `ml/` with the requirements installed.

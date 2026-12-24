@@ -17,8 +17,8 @@ export async function render({ user }) {
     getUser(user.id),
     listInquiriesForBuyer(user.id),
     searchListings({ sort: 'newest' }),
-    listNotifications(user.id, { limit: 5 }),
-    listActivities({ userId: user.id, limit: 5 }),
+    listNotifications({ limit: 5 }),
+    listActivities({ limit: 5 }),
   ]);
   const stats = await marketplaceStats();
   const pending = inquiries.filter((q) => q.status === 'pending');

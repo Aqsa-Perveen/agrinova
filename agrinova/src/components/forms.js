@@ -27,7 +27,8 @@ export function inputField({ name, label, type = 'text', value = '', required = 
 }
 
 export function selectField({ name, label, options, value = '', required = false, cls = '', help = '', includeBlank = true, blankLabel = t('Select…') }) {
-  const list = options.map((o) => (typeof o === 'string' ? { value: o, label: o } : o));
+  // Option text goes through t() so lists switch to Urdu with the rest of the page.
+  const list = options.map((o) => (typeof o === 'string' ? { value: o, label: t(o) } : { ...o, label: t(o.label) }));
   const describedBy = [help ? hintId(name) : '', errorId(name)].filter(Boolean).join(' ');
   return `
   <div class="field ${cls}">
@@ -56,9 +57,9 @@ export function checkboxGroup({ name, label, options, values = [], cls = '', col
   return `
   <div class="field ${cls}">
     <span class="label" id="group-${esc(key(name))}">${esc(label)}</span>
-    <div class="grid gap-2 ${columns} ${scroll ? 'max-h-44 overflow-y-auto pr-1' : ''}" role="group" aria-labelledby="group-${esc(key(name))}">
+    <div class="grid gap-2 ${columns} ${scroll ? 'max-h-44 overflow-y-auto pe-1' : ''}" role="group" aria-labelledby="group-${esc(key(name))}">
       ${options.map((o) => {
-        const opt = typeof o === 'string' ? { value: o, label: o } : o;
+        const opt = typeof o === 'string' ? { value: o, label: t(o) } : { ...o, label: t(o.label) };
         return `<label class="check">
           <input type="checkbox" name="${esc(name)}" value="${esc(opt.value)}" ${values.includes(opt.value) ? 'checked' : ''} />
           <span>${esc(opt.label)}</span>

@@ -1,5 +1,5 @@
 // Level 1 approvals: verify storage and transport businesses.
-import { pageHeader, statCard, sectionCard, statusBadge, emptyState, avatar, tabs } from '../../components/ui.js';
+import { pageHeader, statCard, statusBadge, emptyState, avatar, tabs } from '../../components/ui.js';
 import { confirmDialog, promptDialog } from '../../components/modal.js';
 import { showToast, toastError } from '../../components/toast.js';
 import { icon } from '../../utils/icons.js';
@@ -12,7 +12,7 @@ import { t } from '../../services/language.js';
 
 let filter = 'pending';
 
-export async function render({ user }) {
+export async function render() {
   const [providers, pendingListings] = await Promise.all([
     adminService.registrationsForReview(),
     adminService.pendingListings(),

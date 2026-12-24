@@ -10,7 +10,7 @@ uses seed 42, so the numbers come out the same.
 
 ## What you need
 
-1. **Python 3.12** from python.org. On Windows, tick *"Add python.exe to PATH"*
+1. **Python 3.12 or newer** from python.org (the bundled models were built with 3.14.7). On Windows, tick *"Add python.exe to PATH"*
    during the install — without it `python` is not found in the terminal.
 2. **The Kaggle data file.** Download *"Crop Recommendation Dataset"* from Kaggle
    (free account), file name `Crop_recommendation.csv`, and save it exactly here:

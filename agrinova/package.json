@@ -1,8 +1,8 @@
 {
   "name": "agrinova",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "private": true,
-  "description": "AgriNova - AI-Powered Smart Agriculture and Farm-to-Market Management Platform (front-end demo, release 2.1.0)",
+  "description": "AgriNova - AI-Powered Smart Agriculture and Farm-to-Market Management Platform (front-end demo, release 2.2.0)",
   "type": "module",
   "scripts": {
     "dev": "vite",

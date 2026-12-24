@@ -14,7 +14,7 @@ import { t } from '../../services/language.js';
 let filter = 'all';
 let view = {};
 
-export async function render({ user }) {
+export async function render() {
   const all = await adminService.allBookings();
   const visible = filter === 'all' ? all : all.filter((b) => b.status === filter);
   const stats = bookingService.bookingSummary(all);
@@ -70,7 +70,7 @@ export async function render({ user }) {
         columns: [
           { label: t('Farmer'), render: (b) => `<strong>${esc(b.farmerName)}</strong><span class="block text-[11px] text-stone-500">${esc(b.farmerLocation || '')}</span>` },
           { label: t('Provider'), render: (b) => `<div class="flex items-center gap-2.5"><img src="${esc(photoOf({ photos: b.servicePhotos }, b.kind === 'storage' ? PHOTOS.storage : PHOTOS.transport))}" alt="" class="w-9 h-9 rounded-lg object-cover" loading="lazy" /><div>${esc(b.providerName)}<span class="block text-[11px] text-stone-500">${esc(b.serviceTitle)}</span></div></div>` },
-          { label: t('Type'), render: (b) => `<span class="badge ${b.kind === 'storage' ? 'badge-green' : 'badge-blue'}">${esc(t(b.kind))}</span>${b.sharedPlanKey ? `<span class="badge badge-plum ml-1">${esc(t('shared'))}</span>` : ''}` },
+          { label: t('Type'), render: (b) => `<span class="badge ${b.kind === 'storage' ? 'badge-green' : 'badge-blue'}">${esc(t(b.kind))}</span>${b.sharedPlanKey ? `<span class="badge badge-plum ms-1">${esc(t('shared'))}</span>` : ''}` },
           { label: t('Load'), render: (b) => `${esc(b.crop)} · ${esc(formatKg(b.quantityKg))}` },
           { label: t('Date'), render: (b) => esc(formatDate(b.date)) },
           { label: t('Value'), render: (b) => `<strong>${esc(formatPKR(b.estimatedCost))}</strong>` },

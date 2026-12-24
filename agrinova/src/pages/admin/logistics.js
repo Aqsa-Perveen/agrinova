@@ -1,5 +1,5 @@
 // Admin view of every shared-logistics group on the platform.
-import { pageHeader, statCard, sectionCard, emptyState, banner, progressBar } from '../../components/ui.js';
+import { pageHeader, emptyState, banner, progressBar } from '../../components/ui.js';
 import { icon } from '../../utils/icons.js';
 import { esc } from '../../utils/dom.js';
 import { formatPKR, formatKg, formatDate } from '../../utils/format.js';
@@ -47,7 +47,7 @@ export async function render() {
               <span class="w-1.5 h-1.5 rounded-full bg-brand-500"></span>
               <span class="font-semibold text-forest">${esc(f.farmerName)}</span>
               <span class="text-stone-500">${esc(f.village || f.district)} · ${esc(formatKg(f.quantityKg))}</span>
-              <span class="ml-auto text-[11px] ${p.responses[f.farmerId] === 'accepted' ? 'text-brand-700 font-bold' : 'text-stone-400'}">${esc(p.responses[f.farmerId] === 'accepted' ? t('joined') : t('invited'))}</span>
+              <span class="ms-auto text-[11px] ${p.responses[f.farmerId] === 'accepted' ? 'text-brand-700 font-bold' : 'text-stone-400'}">${esc(p.responses[f.farmerId] === 'accepted' ? t('joined') : t('invited'))}</span>
             </div>`).join('')}
         </div>
         ${p.transport ? `

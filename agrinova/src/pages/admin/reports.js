@@ -1,5 +1,5 @@
 // Admin reports queue: investigate, resolve or dismiss user reports.
-import { pageHeader, statCard, sectionCard, statusBadge, emptyState, tabs, avatar } from '../../components/ui.js';
+import { pageHeader, statCard, statusBadge, emptyState, tabs, avatar } from '../../components/ui.js';
 import { promptDialog } from '../../components/modal.js';
 import { showToast, toastError } from '../../components/toast.js';
 import { icon } from '../../utils/icons.js';

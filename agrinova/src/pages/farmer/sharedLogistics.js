@@ -1,5 +1,5 @@
 // Shared logistics: group nearby farmers with the same crop and show the saving.
-import { pageHeader, sectionCard, emptyState, banner, statusBadge } from '../../components/ui.js';
+import { pageHeader, emptyState, banner, statusBadge } from '../../components/ui.js';
 import { confirmDialog } from '../../components/modal.js';
 import { showToast, toastError } from '../../components/toast.js';
 import { icon } from '../../utils/icons.js';

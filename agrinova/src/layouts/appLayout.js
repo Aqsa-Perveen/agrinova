@@ -6,7 +6,6 @@ import { esc } from '../utils/dom.js';
 import { avatar } from '../components/ui.js';
 import { languageSwitcher } from '../components/languageSwitcher.js';
 import { t } from '../services/language.js';
-import { initials } from '../utils/format.js';
 
 const isActive = (href, path) => path === href || (href !== '/' && path.startsWith(href));
 const current = (on) => (on ? ' aria-current="page"' : '');
@@ -62,7 +61,7 @@ function sidebar(user, path) {
   <div class="fixed inset-0 z-[56] bg-black/40 hidden lg:hidden" data-sidebar-backdrop></div>`;
 }
 
-function breadcrumbs(route, user, path) {
+function breadcrumbs(route, user) {
   const home = `<a href="/" title="${esc(t('AgriNova home'))}">${esc(t('Home'))}</a>`;
   const role = `<a href="${ROLE_HOME[user.role]}">${esc(t(roleLabel(user.role)))}</a>`;
   const showGroup = route.group && route.group !== route.title && !['Dashboard', 'Admin dashboard'].includes(route.title);
@@ -83,7 +82,7 @@ export function renderAppLayout(user, content, route) {
     <div class="app-main">
       <header class="topbar">
         <button class="icon-btn lg:hidden" data-open-menu aria-label="${esc(t('Open navigation'))}">${icon('menu')}</button>
-        ${breadcrumbs(route ?? {}, user, path)}
+        ${breadcrumbs(route ?? {}, user)}
         <div class="ms-auto flex items-center gap-2">
           ${languageSwitcher('hidden sm:inline-flex')}
           <a class="icon-btn hidden sm:grid" href="/" title="${esc(t('Go to homepage'))}" aria-label="${esc(t('Home'))}">${icon('home')}</a>

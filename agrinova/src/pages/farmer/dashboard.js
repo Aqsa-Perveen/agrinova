@@ -4,7 +4,7 @@ import { pageHeader, statCard, sectionCard, statusBadge, emptyState, progressBar
 import { chartBox, barChart, doughnutChart, STATUS_COLOURS } from '../../components/charts.js';
 import { icon } from '../../utils/icons.js';
 import { esc, countBy } from '../../utils/dom.js';
-import { formatPKR, formatKg, formatDate, timeAgo } from '../../utils/format.js';
+import { formatPKR, formatKg, formatDate } from '../../utils/format.js';
 import { PHOTOS, cropImage } from '../../config/constants.js';
 import { photoOf } from '../../utils/photos.js';
 import { getUser } from '../../services/userService.js';
@@ -26,8 +26,8 @@ export async function render({ user }) {
     summaryForFarmer(user.id),
     listForFarmer(user.id),
     listInquiriesForFarmer(user.id),
-    listNotifications(user.id, { limit: 5 }),
-    listActivities({ userId: user.id, limit: 5 }),
+    listNotifications({ limit: 5 }),
+    listActivities({ limit: 5 }),
     historyForFarmer(user.id),
   ]);
   const market = await marketplaceStats();

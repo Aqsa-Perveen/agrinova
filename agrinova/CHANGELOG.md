@@ -10,9 +10,9 @@ evidence does not exist, it is labelled as unverified instead of being guessed.
 
 ---
 
-## Version 2.2.0 — Unreleased (Phase 9: crop advisor ML)
+## Version 2.2.0 — 24 December 2026 (Phase 9: crop advisor ML, Urdu, audit fixes)
 
-**Date:** 7 December 2026
+**Date:** 7 December 2026 (audit follow-up 24 December 2026)
 **Scope:** trained crop model behind the backend, rule-engine fallback, model-info panel.
 
 ### Added
@@ -42,6 +42,12 @@ evidence does not exist, it is labelled as unverified instead of being guessed.
   the rule engine.
 - **OpenAPI** is at 0.9.0 with the new endpoint and response schemas.
 - **`scripts/start-dev.ps1`** opens the ML, backend and frontend terminals together.
+- **Urdu interface.** English / Urdu switch with right-to-left layout, Urdu font, translated option
+  lists, number/unit formatting, page metadata and chart direction. Backend messages and
+  notification titles are translated on display. See KNOWN_ISSUES.md for what remains English.
+- **Audit fixes (24 December 2026).** Hardened review locks and refresh rotation, clearer client
+  error statuses, dashboard/search/notification fixes, cross-origin upload and cookie settings,
+  deployment guide, unused photos removed (46 files, 7.3 MB), lint cleanup.
 
 ### Verified
 
@@ -55,9 +61,7 @@ evidence does not exist, it is labelled as unverified instead of being guessed.
 
 ---
 
-## Version 2.1.1 — Unreleased
-
-**Date:** 30 November 2026
+## Version 2.1.1 — 30 November 2026
 **Scope:** homepage layout fix, public page contrast, unused media removed.
 
 ### Fixed

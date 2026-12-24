@@ -50,7 +50,10 @@ export function createApp() {
     }),
   );
 
-  app.use(helmet());
+  // Uploaded photos are loaded by the frontend from this API origin. The default
+  // Cross-Origin-Resource-Policy (same-origin) would block them when the static
+  // site and the API sit on different origins, so allow cross-origin reads.
+  app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
   app.use(
     cors({
       origin: env.CORS_ORIGIN,

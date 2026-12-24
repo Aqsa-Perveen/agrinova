@@ -84,7 +84,7 @@ export function promptDialog({ title, label, placeholder = '', confirmText = t('
   return new Promise((resolve) => {
     let settled = false;
     const finish = (value) => { if (!settled) { settled = true; resolve(value); } };
-    const { backdrop, close, panel } = mountModal(`
+    const { close, panel } = mountModal(`
       <div class="modal-head"><h2 class="card-title" style="font-size:17px" data-modal-title>${esc(title)}</h2>
         <button class="icon-btn" data-modal-close aria-label="${esc(t('Close dialog'))}">${icon('x')}</button></div>
       <div class="modal-body">

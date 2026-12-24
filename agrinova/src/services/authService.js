@@ -22,7 +22,9 @@ let loading = null;
 
 export const publicUser = (user) => {
   if (!user) return null;
-  const { password, passwordHash, ...rest } = user;
+  const rest = { ...user };
+  delete rest.password;
+  delete rest.passwordHash;
   return rest;
 };
 

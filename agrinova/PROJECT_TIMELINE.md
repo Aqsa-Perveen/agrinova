@@ -23,6 +23,7 @@ timezone those timestamps were written in, so dates (not times) are the reliable
 | 29 Nov 2026 (16:42–16:51) | Page banner photographs, homepage hero video, first Stage 2 archive | Confirmed |
 | 29 Nov 2026 (18:20–18:24) | Sign-in / registration video panels, second archive | Confirmed |
 | 30 Nov 2026 | Real URLs, About/Privacy/Terms, WhatsApp sharing, release 2.1.0 and this documentation | Confirmed |
+| Dec 2026 | Backend (Express/Prisma/MySQL), Phase 9 crop advisor ML, Urdu interface, audit fixes; release 2.2.0 | Confirmed |
 
 ---
 

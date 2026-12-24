@@ -57,6 +57,11 @@ seed dobara chalane par admin ka password `.env` wali value par wapas set ho jat
 Demo login ke liye misal: `farmer@agrinova.demo`, `buyer@agrinova.demo`,
 `storage@agrinova.demo`, `transport@agrinova.demo`.
 
+Frontend ke one-click demo buttons aur sign-in page par likha password `DemoTest@2026` hai
+(`src/config/constants.js`). Seed wahi password deta hai jo `.env` ke `DEMO_PASSWORD` mein ho,
+is liye seed chalane se pehle `DEMO_PASSWORD="DemoTest@2026"` set karein. Password badalna ho
+to frontend ka constant bhi badlein aur frontend dobara build karein.
+
 Tables dekhne ke liye (browser mein database viewer khulta hai):
 
 ```powershell

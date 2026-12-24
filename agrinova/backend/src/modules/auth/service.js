@@ -110,12 +110,6 @@ export async function register(role, data, req, res) {
 export async function login(data, req, res) {
   const user = await prisma.user.findUnique({ where: { email: data.email } });
 
-  if (user?.lockedUntil && user.lockedUntil > new Date()) {
-    throw tooManyRequests(
-      `Too many failed attempts. Try again in ${LOCK_MINUTES} minutes, or contact support.`,
-    );
-  }
-
   const passwordOk = await bcrypt.compare(data.password, user?.passwordHash ?? DUMMY_HASH);
 
   if (!user || !passwordOk) {
@@ -136,6 +130,13 @@ export async function login(data, req, res) {
     }
 
     throw unauthorized('Email or password is incorrect.');
+  }
+
+  // The lock is checked only after a correct password, so a wrong guess always
+  // gets the same generic answer. This stops the 429 response from revealing
+  // that an email address exists.
+  if (user.lockedUntil && user.lockedUntil > new Date()) {
+    throw tooManyRequests('Too many attempts. Please wait 15 minutes and try again.');
   }
 
   if (user.active === false) {

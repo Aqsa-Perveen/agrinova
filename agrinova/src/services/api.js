@@ -6,6 +6,10 @@
 // - a 401 is retried once after refreshing the session,
 // - a server error becomes `new Error(message)`, so pages keep their existing
 //   `catch (error) { toastError(error) }` code.
+//
+// Server messages are English. `errorFrom` passes them through t(), so a
+// translated message shows in Urdu and unknown strings stay as they came.
+import { t } from './language.js';
 
 const envBase = () => {
   // Tests and non-browser hosts can point at a real server.
@@ -41,7 +45,8 @@ const queryString = (query = {}) => {
 };
 
 const errorFrom = (status, body) => {
-  const message = body?.error?.message || body?.message || `Request failed (${status}).`;
+  const raw = body?.error?.message || body?.message || `Request failed (${status}).`;
+  const message = t(raw);
   const error = new Error(message);
   error.status = status;
   error.code = body?.error?.code ?? null;

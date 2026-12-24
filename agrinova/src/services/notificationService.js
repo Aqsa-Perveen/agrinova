@@ -5,12 +5,12 @@ import { timeAgo } from '../utils/format.js';
 
 const withWhen = (row) => ({ ...row, when: timeAgo(row.createdAt) });
 
-export async function listNotifications(_userId, { limit = 30 } = {}) {
+export async function listNotifications({ limit = 30 } = {}) {
   const rows = await getAll('/notifications');
   return rows.slice(0, limit).map(withWhen);
 }
 
-export async function countUnread(_userId) {
+export async function countUnread() {
   const data = await request('/notifications/unread-count');
   return data.unread ?? 0;
 }
@@ -21,7 +21,7 @@ export const markRead = (id) => request(`/notifications/${id}/read`, { method: '
 
 export const clearAll = () => request('/notifications', { method: 'DELETE' });
 
-export async function listActivities({ userId = null, limit = 8 } = {}) {
+export async function listActivities({ limit = 8 } = {}) {
   const rows = await getAll('/activities');
   return rows.slice(0, limit).map(withWhen);
 }

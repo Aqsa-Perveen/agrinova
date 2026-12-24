@@ -34,7 +34,7 @@ export const META = {
   },
   '/terms': {
     title: 'Terms of use',
-    description: 'The terms that apply to AgriNova: sample data, simulated accounts, no payments and no warranty.',
+    description: 'The terms that apply to AgriNova: sample data, demo accounts, no payments and no warranty.',
   },
   '/404': {
     title: 'Page not found',
@@ -44,6 +44,50 @@ export const META = {
   '/offline': {
     title: 'You are offline',
     description: 'AgriNova needs a connection for live listings. Your saved data stays in this browser.',
+    noindex: true,
+  },
+};
+
+// Urdu titles and descriptions for the same public paths. Used when the
+// language is Urdu so the page title, meta description, Open Graph and Twitter
+// tags all follow the chosen language.
+export const META_UR = {
+  '/': {
+    title: 'AgriNova — سمجھداری سے اگائیں، بہتر کاشت کریں',
+    description: 'اپنی فصل براہ راست بیچیں، تصدیق شدہ اسٹوریج اور ٹرانسپورٹ بک کریں اور فصل کا مشورہ لیں — پاکستانی کسانوں کے لیے بنایا گیا پلیٹ فارم، بغیر کسی کمیشن کے۔',
+  },
+  '/marketplace': {
+    title: 'مارکیٹ — تصدیق شدہ کھیتوں سے گریڈ شدہ فصلیں',
+    description: 'تصدیق شدہ پاکستانی کسانوں کی گندم، چاول، مکئی، کپاس اور تازہ پیداوار کی لائیو فہرستیں دیکھیں۔ فصل، ضلع اور فی کلو قیمت سے فلٹر کریں۔',
+  },
+  '/login': {
+    title: 'سائن ان',
+    description: 'اپنے AgriNova اکاؤنٹ میں سائن ان کریں یا ڈیمو ڈیش بورڈ آزما کر دیکھیں۔',
+  },
+  '/register': {
+    title: 'اکاؤنٹ بنائیں',
+    description: 'کسان، خریدار، اسٹوریج یا ٹرانسپورٹ فراہم کنندہ کے طور پر مفت اکاؤنٹ بنائیں۔',
+  },
+  '/about': {
+    title: 'AgriNova کے بارے میں',
+    description: 'AgriNova کیوں ہے: فصل کا مشورہ، فصل کا ریکارڈ، لائیو مارکیٹ اور تصدیق شدہ اسٹوریج و ٹرانسپورٹ، بغیر کسی کمیشن کے۔',
+  },
+  '/privacy': {
+    title: 'رازداری',
+    description: 'AgriNova ڈیمو کیا محفوظ کرتا ہے، کہاں رکھتا ہے اور کیا کبھی نہیں کرتا۔ اکاؤنٹ اور ریکارڈ AgriNova سرور پر رہتے ہیں؛ مختصر مدت کا access token میموری میں اور rotating refresh token httpOnly cookie میں رہتا ہے۔',
+  },
+  '/terms': {
+    title: 'استعمال کی شرائط',
+    description: 'AgriNova پر لاگو شرائط: نمونہ ڈیٹا، ڈیمو اکاؤنٹ، کوئی ادائیگی نہیں اور کوئی وارنٹی نہیں۔',
+  },
+  '/404': {
+    title: 'صفحہ نہیں ملا',
+    description: 'آپ کا تلاش کردہ صفحہ موجود نہیں ہے۔ AgriNova مارکیٹ دیکھیں یا ہوم پیج پر واپس جائیں۔',
+    noindex: true,
+  },
+  '/offline': {
+    title: 'آپ آف لائن ہیں',
+    description: 'لائیو فہرستوں کے لیے AgriNova کو انٹرنیٹ چاہیے۔ آپ کا محفوظ ڈیٹا اسی براؤزر میں رہتا ہے۔',
     noindex: true,
   },
 };
@@ -75,7 +119,8 @@ function setProperty(property, content) {
 
 export function applyMeta({ path = '/', title, description, image, noindex = false, type = 'website' } = {}) {
   const section = path.startsWith('/register') ? '/register' : path;
-  const preset = META[section] ?? META[path] ?? {};
+  const presets = getLanguage() === 'ur' ? META_UR : META;
+  const preset = presets[section] ?? presets[path] ?? {};
   const pageTitle = title || preset.title || 'AgriNova';
   const finalTitle = /AgriNova/.test(pageTitle) ? pageTitle : `${pageTitle} — AgriNova`;
   const desc = description || preset.description || DEFAULT_DESCRIPTION;
@@ -102,4 +147,20 @@ export function applyMeta({ path = '/', title, description, image, noindex = fal
   setNamed('twitter:title', finalTitle);
   setNamed('twitter:description', desc);
   setNamed('twitter:image', ogImage);
+
+  // Keep the structured-data language in step with the chosen language.
+  const ld = document.head.querySelector('script[type="application/ld+json"]');
+  if (ld) {
+    try {
+      const data = JSON.parse(ld.textContent);
+      const lang = getLanguage() === 'ur' ? 'ur-PK' : 'en-PK';
+      for (const node of data['@graph'] ?? []) {
+        if (node['@type'] === 'WebSite') node.inLanguage = lang;
+        if (node['@type'] === 'Organization') node.description = getLanguage() === 'ur' ? 'پاکستانی کسانوں کے لیے فارم ٹو مارکیٹ پلیٹ فارم: فصل کا مشورہ، فصل کا ریکارڈ، لائیو مارکیٹ اور تصدیق شدہ اسٹوریج و ٹرانسپورٹ۔' : node.description;
+      }
+      ld.textContent = JSON.stringify(data);
+    } catch {
+      // Leave the static JSON-LD alone if it is not valid JSON.
+    }
+  }
 }

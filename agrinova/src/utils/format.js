@@ -14,17 +14,20 @@ export const kgFor = (quantity, unit) => Number(quantity || 0) * (UNITS[unit]?.k
 export const formatPKR = (value) => {
   const n = Number(value);
   if (!Number.isFinite(n)) return '—';
-  if (Math.abs(n) >= 10000000) return `PKR ${(n / 10000000).toFixed(2)} crore`;
-  if (Math.abs(n) >= 100000) return `PKR ${(n / 100000).toFixed(2)} lakh`;
-  return 'PKR ' + n.toLocaleString(locale(), { maximumFractionDigits: 0 });
+  const urdu = getLanguage() === 'ur';
+  if (Math.abs(n) >= 10000000) return urdu ? `${(n / 10000000).toFixed(2)} کروڑ روپے` : `PKR ${(n / 10000000).toFixed(2)} crore`;
+  if (Math.abs(n) >= 100000) return urdu ? `${(n / 100000).toFixed(2)} لاکھ روپے` : `PKR ${(n / 100000).toFixed(2)} lakh`;
+  return (urdu ? 'روپے ' : 'PKR ') + n.toLocaleString(locale(), { maximumFractionDigits: 0 });
 };
 
 export const formatNumber = (value) => Number(value || 0).toLocaleString(locale(), { maximumFractionDigits: 0 });
 
 export const formatKg = (kg) => {
   const n = Number(kg || 0);
-  if (n >= 1000) return `${(n / 1000).toLocaleString(locale(), { maximumFractionDigits: 1 })} ton`;
-  return `${n.toLocaleString(locale(), { maximumFractionDigits: 0 })} kg`;
+  const tonLabel = getLanguage() === 'ur' ? 'ٹن' : 'ton';
+  const kgLabel = getLanguage() === 'ur' ? 'کلو' : 'kg';
+  if (n >= 1000) return `${(n / 1000).toLocaleString(locale(), { maximumFractionDigits: 1 })} ${tonLabel}`;
+  return `${n.toLocaleString(locale(), { maximumFractionDigits: 0 })} ${kgLabel}`;
 };
 
 export const formatDate = (value) => {

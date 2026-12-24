@@ -7,10 +7,9 @@ import { photoField, bindPhotoField, openPhotoGallery } from '../../components/p
 import { showToast, toastError } from '../../components/toast.js';
 import { icon } from '../../utils/icons.js';
 import { esc } from '../../utils/dom.js';
-import { formatPKR, formatKg, formatDate, kgFor, todayIso } from '../../utils/format.js';
+import { formatPKR, formatKg, formatDate, todayIso } from '../../utils/format.js';
 import { PHOTOS, CROP_NAMES, UNITS, GRADES, cropImage } from '../../config/constants.js';
 import { photoOf, photosFrom } from '../../utils/photos.js';
-import { PROVINCES } from '../../data/locations.js';
 import * as harvestService from '../../services/harvestService.js';
 import { v } from '../../utils/validators.js';
 import { t } from '../../services/language.js';

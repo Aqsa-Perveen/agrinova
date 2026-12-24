@@ -61,7 +61,7 @@ export async function render({ user }) {
           actionHtml: `<a class="btn btn-primary btn-sm" href="/farmer/storage">${esc(t('Find storage'))}</a>`,
         }),
         columns: [
-          { label: t('Type'), render: (b) => `<span class="inline-flex items-center gap-1.5 font-semibold">${icon(b.kind === 'storage' ? 'warehouse' : 'truck', 'w-3.5 h-3.5 text-brand-600')} ${esc(t(b.kind))}</span>${b.sharedPlanKey ? `<span class="badge badge-plum ml-1">${esc(t('shared'))}</span>` : ''}` },
+          { label: t('Type'), render: (b) => `<span class="inline-flex items-center gap-1.5 font-semibold">${icon(b.kind === 'storage' ? 'warehouse' : 'truck', 'w-3.5 h-3.5 text-brand-600')} ${esc(t(b.kind))}</span>${b.sharedPlanKey ? `<span class="badge badge-plum ms-1">${esc(t('shared'))}</span>` : ''}` },
           { label: t('Service'), render: (b) => `<div class="flex items-center gap-2.5"><img src="${esc(photoOf({ photos: b.servicePhotos }, b.kind === 'storage' ? PHOTOS.storage : PHOTOS.transport))}" alt="" class="w-9 h-9 rounded-lg object-cover" loading="lazy" /><div><strong>${esc(b.serviceTitle)}</strong><span class="block text-[11px] text-stone-500">${esc(b.providerName)}</span></div></div>` },
           { label: t('Load'), render: (b) => `${esc(b.crop)} · ${esc(formatKg(b.quantityKg))}${b.kind === 'transport' ? `<span class="block text-[11px] text-stone-500">${esc(b.pickupLocation)} → ${esc(b.destination)}</span>` : `<span class="block text-[11px] text-stone-500">${esc(t('{n} month(s)', { n: b.durationMonths }))}</span>`}` },
           { label: t('Date'), render: (b) => esc(formatDate(b.date)) },
