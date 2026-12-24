@@ -924,6 +924,8 @@ html[dir="rtl"] .sidebar-link .count { margin-left: 0; margin-right: auto; }
 html[dir="rtl"] .sidebar-link.active { background: linear-gradient(270deg, rgba(101, 217, 39, .22), rgba(101, 217, 39, .06)); }
 html[dir="rtl"] .menu-pop { right: auto; left: 0; transform-origin: top left; }
 html[dir="rtl"] .menu-pop a, html[dir="rtl"] .menu-pop button { text-align: right; }
+/* The menu opens at the left in RTL; keep the language switch on that edge. */
+html[dir="rtl"] .menu-lang { display: flex; justify-content: flex-end; }
 html[dir="rtl"] .toast-stack { right: auto; left: 16px; }
 html[dir="rtl"] .toast { border-left: 1px solid var(--line); border-right: 3px solid #218C45; }
 html[dir="rtl"] .toast.error { border-right-color: #C2452D; }
