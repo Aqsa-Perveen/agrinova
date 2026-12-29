@@ -54,8 +54,8 @@ export function render({ params }) {
   }[role];
 
   return `
-  <section class="min-h-[calc(100vh-64px)] bg-cream">
-    <div class="grid lg:grid-cols-[1fr_1.05fr]">
+  <section class="min-h-[calc(100vh-64px)] bg-cream lg:flex lg:flex-col lg:-mb-16">
+    <div class="grid lg:grid-cols-[1fr_1.05fr] lg:flex-1">
       <div class="relative hidden lg:block overflow-hidden lg:order-1" data-video-panel>
         ${picture(`/images/${role === 'storage_provider' ? 'storage' : role === 'transport_provider' ? 'transport' : role === 'buyer' ? 'market' : 'farmer'}-banner-1280.webp`, { alt: '', className: 'absolute inset-0 w-full h-full object-cover', sizes: '(min-width: 1024px) 50vw, 100vw', loading: 'eager' })}
         ${videoLayer()}

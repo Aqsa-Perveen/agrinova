@@ -13,7 +13,7 @@ const demoIcon = (role) => (role === 'admin' ? 'shield' : role === 'buyer' ? 'ba
 
 export function render() {
   return `
-  <section class="min-h-[calc(100vh-64px)] grid lg:grid-cols-2">
+  <section class="min-h-[calc(100vh-64px)] grid lg:grid-cols-2 lg:-mb-16">
     <div class="relative hidden lg:block overflow-hidden" data-video-panel>
       ${picture(PHOTOS.farmer, { alt: t('Golden wheat field at sunset'), className: 'absolute inset-0 w-full h-full object-cover', sizes: '(min-width: 1024px) 50vw, 100vw', loading: 'eager' })}
       ${videoLayer()}
