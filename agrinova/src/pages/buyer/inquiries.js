@@ -45,7 +45,7 @@ export async function render({ user }) {
     { value: 'pending', label: t('Waiting'), count: pending.length },
     { value: 'accepted', label: t('Accepted'), count: accepted.length },
     { value: 'declined', label: t('Declined'), count: rows.filter((q) => q.status === 'declined').length },
-  ], filter)}</div>
+  ], filter, t('Filters'))}</div>
 
   <div class="grid gap-4 mt-4 lg:grid-cols-2">
     ${visible.length ? visible.map((q) => `
