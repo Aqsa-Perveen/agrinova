@@ -101,11 +101,11 @@ export async function render({ user, route }) {
       </div>
       <div>
         <label class="label" for="f-price">${kind === 'storage' ? esc(t('Max price / kg / month')) : esc(t('Max base fee'))}</label>
-        <input class="input" id="f-price" type="number" min="0" dir="ltr" placeholder="${kind === 'storage' ? 'e.g. 3' : 'e.g. 5000'}" />
+        <input class="input" id="f-price" type="number" min="0" dir="ltr" placeholder="${kind === 'storage' ? 'مثلاً 3' : 'مثلاً 5000'}" />
       </div>
       <div>
         <label class="label" for="f-capacity">${esc(t('Minimum capacity (kg)'))}</label>
-        <input class="input" id="f-capacity" type="number" min="0" dir="ltr" placeholder="e.g. 5000" />
+        <input class="input" id="f-capacity" type="number" min="0" dir="ltr" placeholder="مثلاً 5000" />
       </div>
       <div class="flex items-end">
         <button class="btn btn-outline w-full" id="f-reset">${icon('refresh', 'w-3.5 h-3.5')} ${esc(t('Reset filters'))}</button>

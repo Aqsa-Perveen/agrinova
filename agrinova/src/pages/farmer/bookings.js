@@ -51,7 +51,7 @@ export async function render({ user }) {
         { value: 'open', label: t('Open'), count: rows.filter((b) => ['pending', 'accepted'].includes(b.status)).length },
         { value: 'completed', label: t('Completed'), count: stats.completed },
         { value: 'pending', label: t('Pending'), count: stats.pending },
-      ], filter),
+      ], filter, t('Filters')),
       padded: false,
       bodyHtml: dataTable({
         rows: visible,

@@ -278,6 +278,7 @@ const phrasesUr = {
   'Types': 'اقسام',
   'All': 'سب',
   'Filters': 'فلٹر',
+  'Rules': 'قواعد',
   'Clear all': 'سب صاف کریں',
   'Mark read': 'پڑھی ہوئی کریں',
   'Mark all as read': 'سب کو پڑھا ہوا کریں',

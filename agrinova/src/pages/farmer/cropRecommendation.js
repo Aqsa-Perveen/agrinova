@@ -45,7 +45,7 @@ export async function render({ user }) {
   advisorInfo = info;
 
   const cropsModelled = info?.classes?.length ?? 15;
-  const engineLabel = info?.engine?.label ?? 'Rules';
+  const engineLabel = info?.engine?.label ?? t('Rules');
 
   return `
   ${pageHeader({
