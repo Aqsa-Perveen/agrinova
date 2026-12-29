@@ -30,11 +30,11 @@ export const META = {
   },
   '/privacy': {
     title: 'Privacy',
-    description: 'What the AgriNova demo stores, where it is kept, and what it never does. Accounts and records live on the AgriNova server; a short-lived access token stays in memory and a rotating refresh token is kept in an httpOnly cookie.',
+    description: 'What AgriNova stores, where it is kept, and what it never does. Accounts and records live on the AgriNova server; a short-lived access token stays in memory and a rotating refresh token is kept in an httpOnly cookie.',
   },
   '/terms': {
     title: 'Terms of use',
-    description: 'The terms that apply to AgriNova: sample data, demo accounts, no payments and no warranty.',
+    description: 'The terms that apply to AgriNova: accounts and listings, no payments and no warranty.',
   },
   '/404': {
     title: 'Page not found',
@@ -62,7 +62,7 @@ export const META_UR = {
   },
   '/login': {
     title: 'سائن ان',
-    description: 'اپنے AgriNova اکاؤنٹ میں سائن ان کریں یا ڈیمو ڈیش بورڈ آزما کر دیکھیں۔',
+    description: 'اپنے AgriNova اکاؤنٹ میں سائن ان کریں یا ایک کلک میں اپنا ڈیش بورڈ کھولیں۔',
   },
   '/register': {
     title: 'اکاؤنٹ بنائیں',
@@ -74,11 +74,11 @@ export const META_UR = {
   },
   '/privacy': {
     title: 'رازداری',
-    description: 'AgriNova ڈیمو کیا محفوظ کرتا ہے، کہاں رکھتا ہے اور کیا کبھی نہیں کرتا۔ اکاؤنٹ اور ریکارڈ AgriNova سرور پر رہتے ہیں؛ مختصر مدت کا access token میموری میں اور rotating refresh token httpOnly cookie میں رہتا ہے۔',
+    description: 'AgriNova کیا محفوظ کرتا ہے، کہاں رکھتا ہے اور کیا کبھی نہیں کرتا۔ اکاؤنٹ اور ریکارڈ AgriNova سرور پر رہتے ہیں؛ مختصر مدت کا access token میموری میں اور rotating refresh token httpOnly cookie میں رہتا ہے۔',
   },
   '/terms': {
     title: 'استعمال کی شرائط',
-    description: 'AgriNova پر لاگو شرائط: نمونہ ڈیٹا، ڈیمو اکاؤنٹ، کوئی ادائیگی نہیں اور کوئی وارنٹی نہیں۔',
+    description: 'AgriNova پر لاگو شرائط: اکاؤنٹ اور فہرستیں، کوئی ادائیگی نہیں اور کوئی وارنٹی نہیں۔',
   },
   '/404': {
     title: 'صفحہ نہیں ملا',

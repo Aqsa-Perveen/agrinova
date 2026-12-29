@@ -17,8 +17,8 @@ function sections() {
       body: para('AgriNova is a farm-to-market platform for Pakistani agriculture. It brings crop advice, harvest records, a marketplace, storage and transport booking into one place. It is not a trading company, a broker or a licensed warehousing operator, and it does not act as an agent for either side of a deal.'),
     },
     {
-      title: t('2. Accounts and sample data'),
-      body: para('You can create a real account. The demo accounts and part of the marketplace are seeded sample data, clearly the same examples across environments; real records you create sit alongside them. A published listing is an offer by the farmer to negotiate, not a binding contract, and an inquiry is an invitation to talk.'),
+      title: t('2. Accounts and listings'),
+      body: para('You can create a real account. Marketplace listings, harvest records and profiles are published by the farmers, buyers and service providers who use the platform, and the records you create sit alongside them. A published listing is an offer by the farmer to negotiate, not a binding contract, and an inquiry is an invitation to talk.'),
     },
     {
       title: t('3. No payments'),

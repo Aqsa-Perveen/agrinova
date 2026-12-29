@@ -42,7 +42,7 @@ function sections() {
     },
     {
       title: t('Accounts and passwords'),
-      body: para('Passwords must be at least 8 characters and are hashed before they are stored; nobody at AgriNova can read them. Repeated wrong sign-ins temporarily lock the account. Demo accounts use a published demo password and contain sample data only.'),
+      body: para('Passwords must be at least 8 characters and are hashed before they are stored; nobody at AgriNova can read them. Repeated wrong sign-ins temporarily lock the account. You can change your password in Settings at any time.'),
     },
     {
       title: t('Offline cache'),
