@@ -280,6 +280,8 @@ const phrasesUr = {
   'Filters': 'فلٹر',
   'Rules': 'قواعد',
   'Clear all': 'سب صاف کریں',
+  'Clear all notifications?': 'تمام اطلاعات صاف کریں؟',
+  'This removes every notification from your account. It cannot be undone.': 'یہ آپ کے اکاؤنٹ سے تمام اطلاعات ہٹا دے گا۔ یہ واپس نہیں ہو سکتا۔',
   'Mark read': 'پڑھی ہوئی کریں',
   'Mark all as read': 'سب کو پڑھا ہوا کریں',
   'Nothing unread': 'کچھ نہیں پڑھنا',
