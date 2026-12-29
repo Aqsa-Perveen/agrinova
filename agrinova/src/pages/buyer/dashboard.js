@@ -8,6 +8,7 @@ import { PHOTOS, cropImage } from '../../config/constants.js';
 import { getUser } from '../../services/userService.js';
 import { listInquiriesForBuyer, searchListings, marketplaceStats } from '../../services/marketplaceService.js';
 import { listNotifications, listActivities } from '../../services/notificationService.js';
+import { activityMessage } from '../../utils/activityText.js';
 import { t } from '../../services/language.js';
 
 let view = {};
@@ -128,21 +129,21 @@ export async function render({ user }) {
       ${sectionCard({ title: t('Notifications'), actionsHtml: `<a class="btn btn-ghost btn-sm" href="/notifications">${esc(t('All'))}</a>`, bodyHtml: notifications.length ? notifications.map((n) => `
         <div class="flex gap-2.5 py-2 border-b border-[#F0F2EC] last:border-0">
           ${n.read ? '' : '<span class="unread-dot"></span>'}
-          <div class="min-w-0"><div class="text-[12px] font-bold text-forest">${esc(n.title)}</div>
-          <div class="text-[11px] text-stone-500 leading-snug">${esc(n.message)}</div>
+          <div class="min-w-0"><div class="text-[12px] font-bold text-forest">${esc(t(n.title))}</div>
+          <div class="text-[11px] text-stone-500 leading-snug">${esc(activityMessage(n.message))}</div>
           <div class="text-[10px] text-stone-400 mt-0.5">${esc(n.when)}</div></div>
         </div>`).join('') : emptyState({ icon: 'bell', title: t('No notifications') }) })}
       ${sectionCard({ title: t('Marketplace activity'), bodyHtml: activities.length ? activities.map((a) => `
         <div class="flex gap-2.5 py-2 border-b border-[#F0F2EC] last:border-0">
           <span class="feed-ico">${icon('activity', 'w-4 h-4')}</span>
-          <div class="min-w-0"><div class="text-[12px] font-bold text-forest">${esc(a.title)}</div>
-          <div class="text-[11px] text-stone-500 leading-snug">${esc(a.message)}</div></div>
+          <div class="min-w-0"><div class="text-[12px] font-bold text-forest">${esc(t(a.title))}</div>
+          <div class="text-[11px] text-stone-500 leading-snug">${esc(activityMessage(a.message))}</div></div>
         </div>`).join('') : emptyState({ icon: 'activity', title: t('No activity yet') }) })}
     </aside>
   </div>`;
 }
 
 export function mount() {
-  if (view.crops?.length) barChart('buyer-crop-chart', view.crops, view.counts, { label: t('Inquiries'), colour: '#65B741' });
-  if (view.statusLabels?.length) doughnutChart('buyer-status-chart', view.statusLabels, view.statusCounts, view.statusLabels.map((s) => STATUS_COLOURS[s] ?? '#DDE7DA'));
+  if (view.crops?.length) barChart('buyer-crop-chart', view.crops.map((c) => t(c)), view.counts, { label: t('Inquiries'), colour: '#65B741' });
+  if (view.statusLabels?.length) doughnutChart('buyer-status-chart', view.statusLabels.map((s) => t(s)), view.statusCounts, view.statusLabels.map((s) => STATUS_COLOURS[s] ?? '#DDE7DA'));
 }

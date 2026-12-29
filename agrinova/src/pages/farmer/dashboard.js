@@ -15,6 +15,7 @@ import { listNotifications, listActivities } from '../../services/notificationSe
 import { historyForFarmer } from '../../services/recommendationService.js';
 import { marketplaceStats } from '../../services/marketplaceService.js';
 import { mountBgVideo, unmountBgVideo } from '../../components/bgVideo.js';
+import { activityMessage } from '../../utils/activityText.js';
 import { t } from '../../services/language.js';
 
 let chartData = { crops: [], cropKg: [], statuses: [], statusCounts: [] };
@@ -59,7 +60,7 @@ export async function render({ user }) {
   ${pageHeader({
     eyebrow: t('Farmer dashboard'),
     title: t('Assalam-o-Alaikum, {name}', { name: profile.fullName.split(' ')[0] }),
-    subtitle: esc(t('Here is your farm at a glance — {place}. Manage harvests, answer buyers and keep your logistics moving.', { place: `${profile.village ? profile.village + ', ' : ''}${profile.district}, ${profile.province}` })),
+    subtitle: esc(t('Here is your farm at a glance — {place}. Manage harvests, answer buyers and keep your logistics moving.', { place: `${profile.village ? profile.village + ', ' : ''}${profile.district}, ${t(profile.province)}` })),
     photo: PHOTOS.page.farmerDashboard,
     video: PHOTOS.harvestVideo,
     videoPoster: PHOTOS.harvestPoster,
@@ -133,7 +134,7 @@ export async function render({ user }) {
             <div class="flex items-start gap-3 py-2.5 border-b border-[#F0F2EC] last:border-0">
               ${avatar(q.buyerName)}
               <div class="min-w-0 flex-1">
-                <div class="text-[13px] font-bold text-forest">${esc(q.buyerName)} <span class="font-medium text-stone-400">· ${esc(q.buyerBusiness || 'Buyer')}</span></div>
+                <div class="text-[13px] font-bold text-forest">${esc(q.buyerName)} <span class="font-medium text-stone-400">· ${esc(q.buyerBusiness || t('Buyer'))}</span></div>
                 <div class="text-[12px] text-stone-500"><span dir="ltr">${esc(q.quantity)} ${esc(q.harvest?.unit ?? '')}</span> ${esc(t('of {crop}', { crop: t(q.crop) }))} <span dir="ltr">${esc(formatPKR(q.offeredPrice))}</span></div>
               </div>
               ${statusBadge(q.status, t(q.status))}
@@ -167,9 +168,9 @@ export async function render({ user }) {
               <div class="mt-1">${statusBadge(profile.active === false ? 'suspended' : 'approved', profile.active === false ? t('Suspended') : t('Verified farmer'))}</div>
             </div>
           </div>
-          ${metaRow(t('Farm size'), `<span dir="ltr">${esc(profile.farmSize ?? '—')} ${esc(profile.landUnit ?? 'acres')}</span>`)}
-          ${metaRow(t('Soil type'), esc(profile.soilType || '—'))}
-          ${metaRow(t('Irrigation'), esc(profile.irrigation || '—'))}
+          ${metaRow(t('Farm size'), `<span dir="ltr">${esc(profile.farmSize ?? '—')} ${esc(t(profile.landUnit || 'acre'))}</span>`)}
+          ${metaRow(t('Soil type'), esc(t(profile.soilType || '—')))}
+          ${metaRow(t('Irrigation'), esc(t(profile.irrigation || '—')))}
           ${metaRow(t('Experience'), t('{n} years', { n: profile.experienceYears ?? '—' }))}
           ${metaRow(t('Location'), esc(`${profile.village ? profile.village + ', ' : ''}${profile.district}`))}
           ${metaRow(t('Member since'), `<span dir="ltr">${esc(formatDate(profile.createdAt))}</span>`)}
@@ -200,8 +201,8 @@ export async function render({ user }) {
           <div class="flex gap-2.5 py-2 border-b border-[#F0F2EC] last:border-0">
             ${n.read ? '' : '<span class="unread-dot"></span>'}
             <div class="min-w-0">
-              <div class="text-[12px] font-bold text-forest">${esc(n.title)}</div>
-              <div class="text-[11px] text-stone-500 leading-snug">${esc(n.message)}</div>
+              <div class="text-[12px] font-bold text-forest">${esc(t(n.title))}</div>
+              <div class="text-[11px] text-stone-500 leading-snug">${esc(activityMessage(n.message))}</div>
               <div class="text-[10px] text-stone-400 mt-0.5">${esc(n.when)}</div>
             </div>
           </div>`).join('') : emptyState({ icon: 'bell', title: t('No notifications'), text: t('Updates about your harvests and bookings appear here.') }),
@@ -213,8 +214,8 @@ export async function render({ user }) {
           <div class="flex gap-2.5 py-2 border-b border-[#F0F2EC] last:border-0">
             <span class="feed-ico">${icon('activity', 'w-4 h-4')}</span>
             <div class="min-w-0">
-              <div class="text-[12px] font-bold text-forest">${esc(a.title)}</div>
-              <div class="text-[11px] text-stone-500 leading-snug">${esc(a.message)}</div>
+              <div class="text-[12px] font-bold text-forest">${esc(t(a.title))}</div>
+              <div class="text-[11px] text-stone-500 leading-snug">${esc(activityMessage(a.message))}</div>
               <div class="text-[10px] text-stone-400 mt-0.5">${esc(a.when)}</div>
             </div>
           </div>`).join('') : emptyState({ icon: 'activity', title: t('No activity yet') }),
@@ -226,10 +227,10 @@ export async function render({ user }) {
 export function mount({ root }) {
   mountBgVideo(root, { src: PHOTOS.harvestVideo, poster: PHOTOS.harvestPoster });
   if (chartData.crops.length) {
-    barChart('farmer-crop-chart', chartData.crops, chartData.cropKg, { label: t('Tonnes'), colour: '#218C45' });
+    barChart('farmer-crop-chart', chartData.crops.map((c) => t(c)), chartData.cropKg, { label: t('Tonnes'), colour: '#218C45' });
   }
   if (chartData.statuses.length) {
-    doughnutChart('farmer-booking-chart', chartData.statuses, chartData.statusCounts, chartData.statuses.map((s) => STATUS_COLOURS[s] ?? '#DDE7DA'));
+    doughnutChart('farmer-booking-chart', chartData.statuses.map((s) => t(s)), chartData.statusCounts, chartData.statuses.map((s) => STATUS_COLOURS[s] ?? '#DDE7DA'));
   }
 }
 
