@@ -185,6 +185,10 @@ export function mount({ root }) {
   // optional clip decides whether to load.
   stopRotator = startHeroRotator(root);
 
+  // The language switch rebuilds the page. Slide the hero media in from the
+  // old side so the dashboard panels visibly move between right and left.
+  animateLanguageSwitch(root);
+
   const hero = root.querySelector('[data-hero]');
   const video = root.querySelector('[data-hero-video]');
   const toggle = root.querySelector('[data-video-toggle]');
@@ -277,6 +281,25 @@ export function mount({ root }) {
 export function unmount() {
   detachVideo();
   stopRotator();
+}
+
+// A language switch re-renders the homepage, so the new hero starts in its
+// final position. Start the media on the old side, force the start frame, then
+// clear the inline style so the CSS transition carries it home. Runs only on
+// the render that follows the switch; first load and navigation are untouched.
+function animateLanguageSwitch(root) {
+  const html = document.documentElement;
+  if (html.dataset.langSwitch !== '1') return;
+  delete html.dataset.langSwitch;
+  const media = root.querySelector('.hero-media');
+  if (!media) return;
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  const from = html.dir === 'rtl' ? '24%' : '-24%';
+  media.style.transition = 'none';
+  media.style.transform = `translateX(${from})`;
+  void media.offsetWidth;
+  media.style.transition = '';
+  media.style.transform = '';
 }
 
 // --------------------------------------------------------------- hero headline

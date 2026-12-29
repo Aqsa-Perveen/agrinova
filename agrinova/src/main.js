@@ -55,7 +55,11 @@ document.addEventListener('click', async (event) => {
     const saved = captureFormState();
     const changed = setLanguage(langButton.dataset.setLang);
     if (changed) {
+      // Tell the homepage hero that this render comes from a language switch,
+      // so its panels slide to the new side instead of jumping.
+      document.documentElement.dataset.langSwitch = '1';
       await refresh();
+      delete document.documentElement.dataset.langSwitch;
       restoreFormState(saved);
       showToast(t('language.switched'), 'success');
     }
