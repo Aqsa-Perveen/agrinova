@@ -7,6 +7,7 @@ import { esc } from '../../utils/dom.js';
 import { formatDate } from '../../utils/format.js';
 import { PHOTOS } from '../../config/constants.js';
 import { t } from '../../services/language.js';
+import { activityMessage } from '../../utils/activityText.js';
 import * as notifications from '../../services/notificationService.js';
 
 let filter = 'all';
@@ -50,7 +51,7 @@ export async function render() {
                 <span class="text-[13px] font-extrabold text-forest">${esc(t(n.title))}</span>
                 ${n.read ? '' : '<span class="w-1.5 h-1.5 rounded-full bg-[#65D927]"></span>'}
               </div>
-              <div class="text-[12px] text-stone-600 leading-relaxed mt-0.5">${esc(t(n.message))}</div>
+              <div class="text-[12px] text-stone-600 leading-relaxed mt-0.5">${esc(activityMessage(n.message))}</div>
               <div class="text-[11px] text-stone-400 mt-1">${esc(n.when)} · <span dir="ltr">${esc(formatDate(n.createdAt))}</span></div>
             </div>
             ${n.read ? '' : `<button class="btn btn-ghost btn-sm shrink-0" data-read="${esc(n.id)}">${esc(t('Mark read'))}</button>`}

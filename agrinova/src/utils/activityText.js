@@ -65,6 +65,14 @@ const PATTERNS = [
   [/^(.+) requested ([\d.,]+) kg of (.+) (storage|transport)\.$/, (m) => `${m[1]} نے ${tc(m[3])} کے لیے ${m[2]} کلو کی ${t(m[4])} درخواست کی۔`],
   // Transport request notification (provider)
   [/^(.+) needs a (.+) from (.+) to (.+)\.$/, (m) => `${m[1]} کو ${m[3]} سے ${m[4]} تک ${t(m[2])} چاہیے۔`],
+  // Buyer offered price for a listing (notification)
+  [/^(.+) offered PKR ([\d.,]+) per (maund|kg|ton) for your (.+) listing\.$/, (m) => `${m[1]} نے آپ کی ${tc(m[4])} فہرست کے لیے PKR ${m[2]} فی ${t(m[3])} پیش کی۔`],
+  // Storage cost tip (notification)
+  [/^(.+) storage costs at (.+) are PKR ([\d.,]+)\/kg\/month this month\.$/, (m) => `${m[2]} پر ${tc(m[1])} کی ذخیرہ قیمت اس ماہ PKR ${m[3]}/kg/ماہ ہے۔`],
+  // Provider accepted storage/transport request (notification)
+  [/^(.+) accepted your (storage|transport) request for ([\d.,]+) kg (.+)\.$/, (m) => `${m[1]} نے ${tc(m[4])} کے ${m[3]} کلو کی آپ کی ${t(m[2])} درخواست قبول کر لی۔`],
+  // Account verified (notification)
+  [/^Your farmer account is active\. Publish a harvest to reach buyers\.$/, () => `آپ کا کسان اکاؤنٹ فعال ہے۔ خریداروں تک پہنچنے کے لیے فصل شائع کریں۔`],
 ];
 
 export function activityMessage(message) {

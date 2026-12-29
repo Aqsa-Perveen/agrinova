@@ -1493,6 +1493,8 @@ const phrasesUr = {
   'Shared': 'مشترکہ',
   'Account': 'اکاؤنٹ',
   'Booking accepted': 'بکنگ قبول ہو گئی',
+  'Sell or store tip': 'بیچنے یا ذخیرہ کرنے کا مشورہ',
+  'Account verified': 'اکاؤنٹ تصدیق شدہ',
   'Booking rejected': 'بکنگ مسترد ہو گئی',
   'storage provider': 'اسٹوریج فراہم کنندہ',
   'transport provider': 'ٹرانسپورٹ فراہم کنندہ',
