@@ -106,7 +106,7 @@ const en = {
   footer: {
     tagline: 'Grow Smart • Farm Better',
     blurb: 'A farm-to-market platform built for Pakistani farmers: crop guidance, harvest management, storage, transport and a live marketplace in one place.',
-    note: 'Demo project · sample data is stored on the AgriNova server.',
+    note: 'Built for farmers, buyers, storage and transport across Pakistan.',
     platform: 'Platform',
     forLabel: 'For',
     farmers: 'Farmers',
@@ -116,7 +116,7 @@ const en = {
     about: 'About',
     privacy: 'Privacy',
     terms: 'Terms',
-    copyright: '© {year} AgriNova. Demo project.',
+    copyright: '© {year} AgriNova. All rights reserved.',
   },
 };
 
