@@ -45,7 +45,7 @@ export async function render({ user }) {
   advisorInfo = info;
 
   const cropsModelled = info?.classes?.length ?? 15;
-  const engineLabel = info?.engine?.label ?? t('Rules');
+  const engineLabel = t(info?.engine?.label ?? 'Rules');
 
   return `
   ${pageHeader({
@@ -66,11 +66,11 @@ export async function render({ user }) {
   <div class="mt-5">${info?.available
     ? banner({
       tone: 'blue', iconName: 'flask',
-      title: t('Trained model {name} v{version}', { name: info.engine.label, version: info.modelVersion }),
+      title: t('Trained model {name} v{version}', { name: t(info.engine.label), version: info.modelVersion }),
       text: [
         trainedRows(info),
         accuracyText(info),
-        info.syntheticCrops?.length ? t('Four crops ({crops}) are trained on synthetic rows only.', { crops: info.syntheticCrops.join(', ') }) : '',
+        info.syntheticCrops?.length ? t('Four crops ({crops}) are trained on synthetic rows only.', { crops: info.syntheticCrops.map((c) => t(c.charAt(0).toUpperCase() + c.slice(1))).join(', ') }) : '',
       ].filter(Boolean).join(' · '),
     })
     : banner({
@@ -142,7 +142,7 @@ function factorHtml(factor) {
   if (Number.isFinite(Number(factor.score))) {
     return `
       <div>
-        <div class="flex justify-between text-[12px] mb-1"><span class="font-semibold text-forest">${esc(factor.label)}</span><span class="text-stone-500">${esc(factor.detail)}</span></div>
+        <div class="flex justify-between text-[12px] mb-1"><span class="font-semibold text-forest">${esc(t(factor.label))}</span><span class="text-stone-500">${esc(t(factor.detail))}</span></div>
         ${progressBar(factor.score, 100, factor.score >= 70 ? 'green' : factor.score >= 40 ? 'gold' : 'red')}
       </div>`;
   }
@@ -154,7 +154,7 @@ function factorHtml(factor) {
   return `
     <div class="flex items-center justify-between gap-3 rounded-xl border border-[#EDF0E7] px-3 py-2">
       <div class="min-w-0">
-        <div class="text-[12px] font-semibold text-forest">${esc(factor.label)}</div>
+        <div class="text-[12px] font-semibold text-forest">${esc(t(factor.label))}</div>
         <div class="text-[11px] text-stone-500">${esc(t('Your {value} · typical {range}', { value: factor.value, range }))}</div>
       </div>
       <span class="badge ${factor.inRange ? 'badge-green' : 'badge-amber'}">${esc(factor.inRange ? t('in range') : t('outside'))}</span>
@@ -165,11 +165,11 @@ function modelPanel() {
   if (!advisorInfo) return '';
   const accuracy = advisorInfo.models?.full?.headlineMetrics?.accuracy;
   const rows = [
-    [t('Model'), advisorInfo.engine?.label ?? '—'],
+    [t('Model'), t(advisorInfo.engine?.label ?? '—')],
     [t('Version'), advisorInfo.modelVersion ?? '—'],
     [t('Trained on'), trainedRows(advisorInfo) ?? '—'],
     [t('Test accuracy'), Number.isFinite(accuracy) ? t('{n}% on held-out rows', { n: Math.round(accuracy * 100) }) : '—'],
-    [t('Synthetic-only crops'), advisorInfo.syntheticCrops?.length ? advisorInfo.syntheticCrops.join(', ') : t('None')],
+    [t('Synthetic-only crops'), advisorInfo.syntheticCrops?.length ? advisorInfo.syntheticCrops.map((c) => t(c.charAt(0).toUpperCase() + c.slice(1))).join(', ') : t('None')],
   ];
 
   return sectionCard({
@@ -180,7 +180,7 @@ function modelPanel() {
         ${rows.map(([label, value]) => `<div class="flex justify-between gap-3 text-[12px]"><span class="text-stone-500">${esc(label)}</span><span class="font-semibold text-forest text-right">${esc(value)}</span></div>`).join('')}
       </div>
       <ul class="mt-3 space-y-1 text-[11px] text-stone-500 leading-relaxed list-disc ps-4">
-        ${(advisorInfo.notes ?? []).map((note) => `<li>${esc(note)}</li>`).join('')}
+        ${(advisorInfo.notes ?? []).map((note) => `<li>${esc(t(note))}</li>`).join('')}
         <li>${esc(t('Rainfall is read as mm per month during the growing season; the unit is an assumption from the training data, not a confirmed fact.'))}</li>
         <li>${esc(t("The probability is the model's class probability, not a guarantee that the crop will succeed."))}</li>
       </ul>`,
@@ -197,13 +197,13 @@ function resultHtml(res) {
   <div class="space-y-5">
     <section class="card overflow-hidden reveal in">
       <div class="relative" style="height:170px">
-        <img src="${cropImage(res.recommended.crop)}" alt="${esc(res.recommended.crop)}" class="w-full h-full object-cover" loading="lazy" decoding="async" />
+        <img src="${cropImage(res.recommended.crop)}" alt="${esc(t(res.recommended.crop))}" class="w-full h-full object-cover" loading="lazy" decoding="async" />
         <div class="absolute inset-0" style="background:linear-gradient(to top,rgba(9,34,23,.9),transparent 65%)"></div>
         <div class="absolute inset-x-4 bottom-3 text-white">
           <div class="text-[11px] uppercase tracking-[.16em] text-[#A8F06A] font-bold">${esc(t('Best match'))}</div>
           <div class="text-[26px] font-extrabold leading-tight">${esc(t(res.recommended.crop))}</div>
           ${res.recommended.specificCrop && res.recommended.specificCrop.toLowerCase() !== String(res.recommended.crop).toLowerCase()
-            ? `<div class="text-[12px] text-white/70">${esc(res.recommended.specificCrop)}</div>` : ''}
+            ? `<div class="text-[12px] text-white/70">${esc(t(res.recommended.specificCrop.charAt(0).toUpperCase() + res.recommended.specificCrop.slice(1)))}</div>` : ''}
         </div>
         <div class="absolute end-4 top-4 rounded-xl bg-white/95 px-3 py-1.5 text-center">
           <div class="text-[20px] font-extrabold text-forest leading-none">${percent(res.recommended)}%</div>
@@ -213,7 +213,7 @@ function resultHtml(res) {
       <div class="card-body">
         <div class="flex flex-wrap items-center gap-2 mb-4">
           <span class="badge ${confidence.cls}">${esc(t(confidence.label))}</span>
-          <span class="badge ${trained ? 'badge-blue' : 'badge-stone'}">${trained ? `${esc(res.engine.label)} v${esc(res.engine.version)}` : esc(res.engine.label)}</span>
+          <span class="badge ${trained ? 'badge-blue' : 'badge-stone'}">${trained ? `${esc(t(res.engine.label))} v${esc(res.engine.version)}` : esc(t(res.engine.label))}</span>
           <span class="badge badge-stone">${esc(res.modelUsed === 'weather_only' ? t('weather-only model') : res.modelUsed === 'full' ? t('full model') : t('rules'))}</span>
         </div>
 
@@ -229,7 +229,7 @@ function resultHtml(res) {
             ${ranked.map((item, index) => `
               <div>
                 <div class="flex justify-between text-[12px] mb-1">
-                  <span class="font-semibold text-forest">${esc(t(item.crop))}${item.specificCrop && item.specificCrop.toLowerCase() !== String(item.crop).toLowerCase() ? ` <span class="text-stone-400 font-normal">· ${esc(item.specificCrop)}</span>` : ''}</span>
+                  <span class="font-semibold text-forest">${esc(t(item.crop))}${item.specificCrop && item.specificCrop.toLowerCase() !== String(item.crop).toLowerCase() ? ` <span class="text-stone-400 font-normal">· ${esc(t(item.specificCrop.charAt(0).toUpperCase() + item.specificCrop.slice(1)))}</span>` : ''}</span>
                   <span class="text-stone-500">${percent(item)}%</span>
                 </div>
                 ${progressBar(percent(item), 100, index === 0 ? 'green' : 'gold')}
@@ -239,7 +239,7 @@ function resultHtml(res) {
 
         ${(res.inputWarnings ?? []).length ? `
           <div class="mt-4 rounded-xl bg-[#FEF7E4] border border-[#F5E3B0] px-3 py-2 text-[11px] text-[#7A5510] leading-relaxed">
-            ${res.inputWarnings.map((warning) => `<div>${esc(warning)}</div>`).join('')}
+            ${res.inputWarnings.map((warning) => `<div>${esc(t(warning))}</div>`).join('')}
           </div>` : ''}
 
         <div class="mt-5">
@@ -251,11 +251,11 @@ function resultHtml(res) {
 
         ${(res.notes ?? []).length ? `
           <ul class="mt-4 space-y-1 text-[11px] text-stone-500 leading-relaxed list-disc ps-4">
-            ${res.notes.map((note) => `<li>${esc(note)}</li>`).join('')}
+            ${res.notes.map((note) => `<li>${esc(t(note))}</li>`).join('')}
           </ul>` : ''}
 
         <div class="mt-4 rounded-xl bg-[#F8FAF5] border border-[#EDF0E7] px-3 py-2 text-[12px] text-stone-600 leading-relaxed">
-          ${icon('info', 'w-3.5 h-3.5 inline')} ${esc(res.engine.note)}
+          ${icon('info', 'w-3.5 h-3.5 inline')} ${esc(t(res.engine.note))}
         </div>
         <a class="btn btn-primary w-full mt-3" href="/farmer/harvests">${icon('plus')} ${esc(t('Plan this harvest'))}</a>
       </div>
