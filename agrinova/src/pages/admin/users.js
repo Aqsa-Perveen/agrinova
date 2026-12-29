@@ -51,7 +51,7 @@ export async function render() {
         { value: 'storage_provider', label: t('Storage') },
         { value: 'transport_provider', label: t('Transport') },
         { value: 'admin', label: t('Admins') },
-      ], filter)}
+      ], filter, t('Filters'))}
       <div class="search-wrap" style="min-width:240px">
         ${icon('search')}
         <input class="input" id="user-search" placeholder="${esc(t('Search name, email or district…'))}" value="${esc(query)}" />

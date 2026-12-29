@@ -57,7 +57,7 @@ export async function render() {
   <div class="mt-4">${tabs([
     { value: 'all', label: t('All'), count: all.length },
     ...statusKeys.map((s) => ({ value: s, label: t(s[0].toUpperCase() + s.slice(1)), count: all.filter((b) => b.status === s).length })),
-  ], filter)}</div>
+  ], filter, t('Filters'))}</div>
 
   <div class="mt-4">
     ${sectionCard({

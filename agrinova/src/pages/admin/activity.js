@@ -33,7 +33,7 @@ export async function render() {
     ],
   })}
 
-  <div class="mt-4">${tabs([{ value: 'all', label: t('All'), count: all.length }, ...types.map((x) => ({ value: x, label: t(x[0].toUpperCase() + x.slice(1)) }))], filter)}</div>
+  <div class="mt-4">${tabs([{ value: 'all', label: t('All'), count: all.length }, ...types.map((x) => ({ value: x, label: t(x[0].toUpperCase() + x.slice(1)) }))], filter, t('Filters'))}</div>
 
   <div class="mt-4">
     ${sectionCard({

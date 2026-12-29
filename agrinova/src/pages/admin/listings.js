@@ -50,7 +50,7 @@ export async function render() {
     { value: 'approved', label: t('Approved'), count: approved.length },
     { value: 'rejected', label: t('Rejected'), count: rejected.length },
     { value: 'all', label: t('All'), count: all.length },
-  ], filter)}</div>
+  ], filter, t('Filters'))}</div>
 
   <div class="mt-4">
     ${sectionCard({

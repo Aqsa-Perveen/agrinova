@@ -50,7 +50,7 @@ export async function render() {
     { value: 'approved', label: t('Approved'), count: approved.length },
     { value: 'rejected', label: t('Rejected'), count: rejected.length },
     { value: 'all', label: t('All'), count: providers.length },
-  ], filter)}</div>
+  ], filter, t('Filters'))}</div>
 
   <div class="grid gap-4 mt-4 lg:grid-cols-2">
     ${visible.length ? visible.map((p) => `

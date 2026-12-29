@@ -50,7 +50,7 @@ export async function render({ user, route }) {
     { value: 'accepted', label: t('Accepted'), count: stats.accepted },
     { value: 'history', label: t('History'), count: stats.completed + stats.rejected + stats.cancelled },
     { value: 'all', label: t('All'), count: all.length },
-  ], filter)}</div>
+  ], filter, t('Filters'))}</div>
 
   <div class="mt-4">
     ${sectionCard({

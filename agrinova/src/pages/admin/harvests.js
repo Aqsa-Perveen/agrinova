@@ -47,7 +47,7 @@ export async function render() {
   </div>
 
   <div class="card card-pad mt-5 flex flex-wrap items-center gap-3 justify-between">
-    ${tabs([{ value: 'published', label: t('Published'), count: all.filter((h) => h.listingStatus === 'published').length }, { value: 'draft', label: t('Drafts') }, { value: 'sold', label: t('Sold') }, { value: 'all', label: t('All'), count: all.length }], filter)}
+    ${tabs([{ value: 'published', label: t('Published'), count: all.filter((h) => h.listingStatus === 'published').length }, { value: 'draft', label: t('Drafts') }, { value: 'sold', label: t('Sold') }, { value: 'all', label: t('All'), count: all.length }], filter, t('Filters'))}
     <div class="search-wrap" style="min-width:240px">${icon('search')}<input class="input" id="harvest-search" placeholder="${esc(t('Search crop, farmer or district…'))}" value="${esc(query)}" /></div>
   </div>
 
