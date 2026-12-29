@@ -93,7 +93,7 @@ const en = {
       admin: { title: 'Administrators', text: 'Approve providers and listings, monitor bookings and resolve reports.' },
     },
     demoTitle: 'Try it in one click',
-    demoText: 'Open any demo dashboard — no sign-up needed. Every account uses the password {password}.',
+    demoText: 'Open any dashboard in one click — no sign-up needed.',
     demoCardLabel: 'Farmer',
   },
   closing: {
@@ -101,7 +101,7 @@ const en = {
     title: 'Your next harvest deserves a better market.',
     text: 'Join as a farmer, list your harvest, and let buyers come to you. Storage and transport are one click away when you are ready to move it.',
     joinFarmer: 'Join as a farmer',
-    exploreDemo: 'Explore a demo dashboard',
+    exploreDemo: 'Explore a dashboard',
   },
   footer: {
     tagline: 'Grow Smart • Farm Better',

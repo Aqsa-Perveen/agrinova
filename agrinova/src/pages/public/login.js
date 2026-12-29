@@ -1,6 +1,6 @@
 // Sign in page with one-click demo accounts.
 import { login, loginAsDemo } from '../../services/authService.js';
-import { ROLE_HOME, PASSWORD, DEMO_ACCOUNTS, PHOTOS } from '../../config/constants.js';
+import { ROLE_HOME, DEMO_ACCOUNTS, PHOTOS } from '../../config/constants.js';
 import { inputField, applyFieldErrors } from '../../components/forms.js';
 import { showToast, toastError } from '../../components/toast.js';
 import { icon } from '../../utils/icons.js';
@@ -42,19 +42,19 @@ export function render() {
       <div class="w-full max-w-[420px]">
         <a href="/" class="inline-flex items-center gap-2 text-[12px] font-semibold text-brand-700 mb-6">${icon('arrowRight', 'w-4 h-4 rtl-flip')} ${esc(t('Back to homepage'))}</a>
         <h1 class="text-[30px] text-forest leading-tight">${esc(t('Sign in to AgriNova'))}</h1>
-        <p class="text-[13px] text-stone-500 mt-1.5 mb-6">${esc(t('Use a demo account below, or your own registration.'))}</p>
+        <p class="text-[13px] text-stone-500 mt-1.5 mb-6">${esc(t('Sign in with your account, or use a quick sign-in below.'))}</p>
 
         <div class="card card-pad">
           <form id="login-form" novalidate>
-            ${inputField({ name: 'email', label: t('Email address'), type: 'email', placeholder: 'farmer@agrinova.demo', required: true, attrs: 'autocomplete="email" aria-describedby="login-error"' })}
-            ${inputField({ name: 'password', label: t('Password'), type: 'password', placeholder: PASSWORD, required: true, attrs: 'autocomplete="current-password" aria-describedby="login-error"' })}
+            ${inputField({ name: 'email', label: t('Email address'), type: 'email', placeholder: 'you@example.com', required: true, attrs: 'autocomplete="email" aria-describedby="login-error"' })}
+            ${inputField({ name: 'password', label: t('Password'), type: 'password', required: true, attrs: 'autocomplete="current-password" aria-describedby="login-error"' })}
             <div class="err hidden" id="login-error" data-login-error role="alert" tabindex="-1"></div>
             <button class="btn btn-primary w-full mt-2" type="submit">${icon('lock')} ${esc(t('Sign in'))}</button>
           </form>
 
           <div class="flex items-center gap-3 my-5">
             <div class="h-px flex-1 bg-[#EDEFE6]"></div>
-            <span class="text-[11px] font-bold uppercase tracking-widest text-stone-400">${esc(t('One-click demo'))}</span>
+            <span class="text-[11px] font-bold uppercase tracking-widest text-stone-400">${esc(t('Quick sign in'))}</span>
             <div class="h-px flex-1 bg-[#EDEFE6]"></div>
           </div>
           <div class="grid grid-cols-2 gap-2">
@@ -64,7 +64,6 @@ export function render() {
                 ${esc(t(a.label))}
               </button>`).join('')}
           </div>
-          <p class="text-[11px] text-stone-500 mt-3">${esc(t('Every demo account uses the password'))} <strong dir="ltr">${esc(PASSWORD)}</strong>.</p>
         </div>
 
         <p class="text-[13px] text-stone-600 mt-5 text-center">
