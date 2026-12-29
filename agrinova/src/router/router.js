@@ -81,8 +81,7 @@ async function renderCurrent() {
           ${emptyState({ icon: 'mapPin', title: 'Page not found', text: `“${path}” does not exist in AgriNova.`, actionHtml: '<a class="btn btn-primary" href="/">Back to homepage</a>' })}
         </div>`);
     }
-    document.title = 'Page not found — AgriNova';
-    applyMeta({ path: '/404', title: 'Page not found', noindex: true });
+    applyMeta({ path: '/404', noindex: true });
     window.scrollTo({ top: 0 });
     return;
   }

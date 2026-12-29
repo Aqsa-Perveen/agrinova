@@ -11,6 +11,10 @@ import { videoLayer, videoToggle, mountBgVideo, unmountBgVideo } from '../../com
 
 const demoIcon = (role) => (role === 'admin' ? 'shield' : role === 'buyer' ? 'basket' : role === 'storage_provider' ? 'warehouse' : role === 'transport_provider' ? 'truck' : 'sprout');
 
+export function meta() {
+  return { title: t('Sign in'), path: '/login' };
+}
+
 export function render() {
   return `
   <section class="min-h-[calc(100vh-64px)] grid lg:grid-cols-2 lg:-mb-16">

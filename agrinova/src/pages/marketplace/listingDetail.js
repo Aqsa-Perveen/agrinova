@@ -39,7 +39,7 @@ export function meta() {
   }
   const place = [current.village, current.district, current.province].filter(Boolean).join(', ');
   return {
-    title: `${current.crop} in ${current.district} — ${formatKg(current.quantityKg)} available`,
+    title: `${t('{crop} in {district}', { crop: t(current.crop), district: current.district })} — ${t('{qty} available', { qty: formatKg(current.quantityKg) })}`,
     description: `Grade ${current.grade ?? 'A'} ${current.crop} from ${place}. ${formatKg(current.quantityKg)} at ${formatPKR(current.pricePerUnit)} per ${current.unit}, direct from a verified farmer on AgriNova.`,
     image: current.photos?.length && !String(current.photos[0]).startsWith('data:') ? current.photos[0] : cropImage(current.crop),
     path: `/marketplace/${currentId}`,

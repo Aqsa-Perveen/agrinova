@@ -60,6 +60,10 @@ function sections() {
   ];
 }
 
+export function meta() {
+  return { title: t('Terms of use'), path: '/terms' };
+}
+
 export async function render() {
   return `
   <div class="max-w-[820px] mx-auto px-6 pt-14 pb-20">

@@ -114,7 +114,7 @@ export async function render({ query, user }) {
         <label class="sr-only" for="province">${esc(t('Filter by province'))}</label>
         <select class="select" id="province">
           <option value="">${esc(t('All provinces'))}</option>
-          ${Object.keys(PROVINCES).map((p) => `<option value="${esc(p)}" ${filters.province === p ? 'selected' : ''}>${esc(p)}</option>`).join('')}
+          ${Object.keys(PROVINCES).map((p) => `<option value="${esc(p)}" ${filters.province === p ? 'selected' : ''}>${esc(t(p))}</option>`).join('')}
         </select>
       </div>
       <div>

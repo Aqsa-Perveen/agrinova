@@ -63,6 +63,10 @@ function sections() {
   ];
 }
 
+export function meta() {
+  return { title: t('Privacy'), path: '/privacy' };
+}
+
 export async function render() {
   return `
   <div class="max-w-[820px] mx-auto px-6 pt-14 pb-20">

@@ -18,6 +18,10 @@ const FACTS = [
   { value: 'Voice-ready', label: 'large tap targets and a mobile-first layout' },
 ];
 
+export function meta() {
+  return { title: t('About'), path: '/about' };
+}
+
 export async function render() {
   return `
   <section class="max-w-[1240px] mx-auto px-6 pt-16 pb-10">

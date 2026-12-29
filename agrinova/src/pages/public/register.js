@@ -26,6 +26,10 @@ const HEADINGS = {
 
 const slugFor = (role) => (ROLE_TABS.some((item) => item.role === role) ? role : ROLES.FARMER);
 
+export function meta() {
+  return { title: t('Create account'), path: '/register' };
+}
+
 export function render({ params }) {
   const role = slugFor(params.role);
   const heading = HEADINGS[role];
