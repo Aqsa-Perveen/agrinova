@@ -1459,6 +1459,7 @@ const phrasesUr = {
   'A neighbour joined your shared plan': 'ایک ساتھی آپ کے مشترکہ پلان میں شامل ہو گیا',
   'Shared plan accepted': 'مشترکہ پلان قبول ہو گیا',
   'New booking request': 'نئی بکنگ درخواست',
+  'New transport request': 'نئی ٹرانسپورٹ درخواست',
   'Booking request sent': 'بکنگ درخواست بھیج دی گئی',
   'Booking requested': 'بکنگ کی درخواست ہو گئی',
   'Booking cancelled': 'بکنگ منسوخ ہو گئی',
@@ -1503,6 +1504,9 @@ const phrasesUr = {
   'Provider registration rejected': 'فراہم کنندہ کی رجسٹریشن مسترد ہو گئی',
   'Service listing approved': 'سروس فہرست منظور ہو گئی',
   'Service listing rejected': 'سروس فہرست مسترد ہو گئی',
+  'Harvest published': 'فصل شائع ہو گئی',
+  'Delivery completed': 'ڈیلیوری مکمل ہو گئی',
+  'Shared logistics match': 'مشترکہ لاجسٹکس میچ',
 };
 
 export default phrasesUr;

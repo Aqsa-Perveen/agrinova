@@ -12,6 +12,7 @@ import { listNotifications, listActivities } from '../../services/notificationSe
 import { promptDialog, confirmDialog } from '../../components/modal.js';
 import { showToast, toastError } from '../../components/toast.js';
 import { t } from '../../services/language.js';
+import { activityMessage } from '../../utils/activityText.js';
 
 let view = {};
 
@@ -87,8 +88,8 @@ export async function render({ user, route }) {
               <div class="px-4 py-3 flex flex-wrap items-center gap-3">
                 ${avatar(b.farmerName)}
                 <div class="min-w-0 flex-1">
-                  <div class="text-[13px] font-extrabold text-forest">${esc(b.farmerName)} <span class="text-[11px] font-medium text-stone-400">· ${esc(b.farmerLocation || b.crop)}</span></div>
-                  <div class="text-[12px] text-stone-500">${esc(b.crop)} · ${esc(formatKg(b.quantityKg))} · ${esc(formatDate(b.date))} · ${esc(formatPKR(b.estimatedCost))}</div>
+                  <div class="text-[13px] font-extrabold text-forest">${esc(b.farmerName)} <span class="text-[11px] font-medium text-stone-400">· ${esc(b.farmerLocation || t(b.crop))}</span></div>
+                  <div class="text-[12px] text-stone-500">${esc(t(b.crop))} · ${esc(formatKg(b.quantityKg))} · ${esc(formatDate(b.date))} · ${esc(formatPKR(b.estimatedCost))}</div>
                   ${b.providerNote ? `<div class="text-[11px] text-brand-700 mt-0.5">${esc(t('Your note'))}: ${esc(b.providerNote)}</div>` : ''}
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
@@ -152,15 +153,15 @@ export async function render({ user, route }) {
       ${sectionCard({ title: t('Notifications'), actionsHtml: `<a class="btn btn-ghost btn-sm" href="/notifications">${esc(t('All'))}</a>`, bodyHtml: notifications.length ? notifications.map((n) => `
         <div class="flex gap-2.5 py-2 border-b border-[#F0F2EC] last:border-0">
           ${n.read ? '' : '<span class="unread-dot"></span>'}
-          <div class="min-w-0"><div class="text-[12px] font-bold text-forest">${esc(n.title)}</div>
-          <div class="text-[11px] text-stone-500 leading-snug">${esc(n.message)}</div>
+          <div class="min-w-0"><div class="text-[12px] font-bold text-forest">${esc(t(n.title))}</div>
+          <div class="text-[11px] text-stone-500 leading-snug">${esc(activityMessage(n.message))}</div>
           <div class="text-[10px] text-stone-400 mt-0.5">${esc(n.when)}</div></div>
         </div>`).join('') : emptyState({ icon: 'bell', title: t('No notifications') }) })}
       ${sectionCard({ title: t('Recent activity'), bodyHtml: activities.length ? activities.map((a) => `
         <div class="flex gap-2.5 py-2 border-b border-[#F0F2EC] last:border-0">
           <span class="feed-ico">${icon('activity', 'w-4 h-4')}</span>
-          <div class="min-w-0"><div class="text-[12px] font-bold text-forest">${esc(a.title)}</div>
-          <div class="text-[11px] text-stone-500 leading-snug">${esc(a.message)}</div></div>
+          <div class="min-w-0"><div class="text-[12px] font-bold text-forest">${esc(t(a.title))}</div>
+          <div class="text-[11px] text-stone-500 leading-snug">${esc(activityMessage(a.message))}</div></div>
         </div>`).join('') : emptyState({ icon: 'activity', title: t('No activity yet') }) })}
     </aside>
   </div>`;

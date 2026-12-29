@@ -4,14 +4,18 @@
 // as they are. Unknown text is returned unchanged.
 import { getLanguage, t } from '../services/language.js';
 
+// Crop names are stored capitalised in the phrase dictionary, but activity and
+// notification sentences use them in lower case, so capitalise before lookup.
+const tc = (value) => t(String(value).charAt(0).toUpperCase() + String(value).slice(1));
+
 const PATTERNS = [
   // Buyer inquiry received
-  [/^(.+) sent an inquiry for ([\d.,]+) (kg|maund|ton) of (.+)\.$/, (m) => `${m[1]} نے ${t(m[4])} کے لیے ${m[2]} ${t(m[3])} کی پوچھ گچھ بھیجی۔`],
+  [/^(.+) sent an inquiry for ([\d.,]+) (kg|maund|ton) of (.+)\.$/, (m) => `${m[1]} نے ${tc(m[4])} کے لیے ${m[2]} ${t(m[3])} کی پوچھ گچھ بھیجی۔`],
   [/^(.+) accepted (.+?)['’]s inquiry for (.+)\.$/, (m) => `${m[1]} نے ${m[2]} کی ${t(m[3])} کے بارے میں پوچھ گچھ قبول کر لی۔`],
   [/^(.+) declined (.+?)['’]s inquiry for (.+)\.$/, (m) => `${m[1]} نے ${m[2]} کی ${t(m[3])} کے بارے میں پوچھ گچھ مسترد کر دی۔`],
   [/^(.+) withdrew their inquiry for (.+)\.$/, (m) => `${m[1]} نے ${t(m[2])} کے بارے میں اپنی پوچھ گچھ واپس لے لی۔`],
   // Offer made on a listing (notification)
-  [/^(.+) offered PKR ([\d.,]+) for ([\d.,]+) (kg|maund|ton) of (.+)\.$/, (m) => `${m[1]} نے ${t(m[5])} کے لیے ${m[3]} ${t(m[4])} کی قیمت PKR ${m[2]} پیش کی۔`],
+  [/^(.+) offered PKR ([\d.,]+) for ([\d.,]+) (kg|maund|ton) of (.+)\.$/, (m) => `${m[1]} نے ${tc(m[5])} کے لیے ${m[3]} ${t(m[4])} کی قیمت PKR ${m[2]} پیش کی۔`],
   // Farmer replied to an inquiry (notification)
   [/^(.+) accepted your offer for (.+)\. Contact: (.+)\.$/, (m) => `${m[1]} نے ${t(m[2])} کے لیے آپ کی پیشکش قبول کر لی۔ رابطہ: ${m[3]}۔`],
   [/^(.+) declined your offer for (.+)\.$/, (m) => `${m[1]} نے ${t(m[2])} کے لیے آپ کی پیشکش مسترد کر دی۔`],
@@ -45,6 +49,22 @@ const PATTERNS = [
   // Shared logistics plan accepted.
   [/^(.+) agreed to share the (.+) transport plan from (.+)\.$/, (m) => `${m[1]} نے ${m[3]} سے ${t(m[2])} کا مشترکہ ٹرانسپورٹ پلان شیئر کرنے پر رضامندی ظاہر کی۔`],
   [/^(.+) agreed to share the (.+) truck from (.+)\.$/, (m) => `${m[1]} نے ${m[3]} سے ${t(m[2])} کا مشترکہ ٹرک شیئر کرنے پر رضامندی ظاہر کی۔`],
+  // Harvest published (activity)
+  [/^(.+) published ([\d.,]+) (maund|kg|ton) of (.+) in (.+)\.$/, (m) => `${m[1]} نے ${m[5]} میں ${tc(m[4])} کے ${m[2]} ${t(m[3])} شائع کیے۔`],
+  // Service approved for marketplace (activity)
+  [/^(.+) was approved for the marketplace\.$/, (m) => `${m[1]} کو مارکیٹ پلیس کے لیے منظور کر دیا گیا۔`],
+  // Provider verification completed (activity)
+  [/^(.+) completed verification\.$/, (m) => `${m[1]} نے تصدیق مکمل کی۔`],
+  // Inquiry agreed (activity)
+  [/^(.+) and (.+) agreed on ([\d.,]+) (maund|kg|ton) of (.+)\.$/, (m) => `${m[1]} اور ${m[2]} نے ${tc(m[5])} کے ${m[3]} ${t(m[4])} پر اتفاق کیا۔`],
+  // Delivery completed (activity)
+  [/^(.+) completed a ([\d.,]+) kg (.+) delivery to (.+)\.$/, (m) => `${m[1]} نے ${m[4]} کو ${tc(m[3])} کی ${m[2]} کلو ڈیلیوری مکمل کی۔`],
+  // Shared logistics match (activity)
+  [/^(Three|\d+) (.+) farmers near (.+) can share one (.+)-ton truck\.$/, (m) => `${m[3]} کے قریب ${m[1] === 'Three' ? 'تین' : m[1]} ${tc(m[2])} کسان ایک ${m[4]}-ٹن ٹرک شیئر کر سکتے ہیں۔`],
+  // Booking request notification (provider)
+  [/^(.+) requested ([\d.,]+) kg of (.+) (storage|transport)\.$/, (m) => `${m[1]} نے ${tc(m[3])} کے لیے ${m[2]} کلو کی ${t(m[4])} درخواست کی۔`],
+  // Transport request notification (provider)
+  [/^(.+) needs a (.+) from (.+) to (.+)\.$/, (m) => `${m[1]} کو ${m[3]} سے ${m[4]} تک ${t(m[2])} چاہیے۔`],
 ];
 
 export function activityMessage(message) {
