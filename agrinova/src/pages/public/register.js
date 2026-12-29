@@ -38,22 +38,22 @@ export function render({ params }) {
 
   const roleFields = {
     farmer: `
-      ${inputField({ name: 'village', label: t('Village / Chak'), placeholder: 'e.g. Harappa' })}
-      ${inputField({ name: 'farmSize', label: t('Farm size'), type: 'number', min: 0, step: 'any', placeholder: 'e.g. 12' })}
+      ${inputField({ name: 'village', label: t('Village / Chak'), placeholder: t('e.g. Harappa') })}
+      ${inputField({ name: 'farmSize', label: t('Farm size'), type: 'number', min: 0, step: 'any', placeholder: t('e.g. 12') })}
       ${selectField({ name: 'landUnit', label: t('Land unit'), options: LAND_UNITS, value: 'acre', includeBlank: false })}
       ${selectField({ name: 'soilType', label: t('Soil type'), options: SOIL_TYPES })}
       ${selectField({ name: 'irrigation', label: t('Irrigation'), options: IRRIGATION })}
       ${inputField({ name: 'experienceYears', label: t('Farming experience (years)'), type: 'number', min: 0, step: 1 })}`,
     buyer: `
-      ${inputField({ name: 'businessName', label: t('Business name'), required: true, placeholder: 'e.g. Lahore Fresh Mart' })}
-      ${inputField({ name: 'address', label: t('Business address'), placeholder: 'Market / area' })}`,
+      ${inputField({ name: 'businessName', label: t('Business name'), required: true, placeholder: t('e.g. Lahore Fresh Mart') })}
+      ${inputField({ name: 'address', label: t('Business address'), placeholder: t('Market / area') })}`,
     storage_provider: `
-      ${inputField({ name: 'businessName', label: t('Business name'), required: true, placeholder: 'e.g. Punjab Cold Chain' })}
-      ${inputField({ name: 'address', label: t('Business address'), placeholder: 'Road / area' })}
+      ${inputField({ name: 'businessName', label: t('Business name'), required: true, placeholder: t('e.g. Punjab Cold Chain') })}
+      ${inputField({ name: 'address', label: t('Business address'), placeholder: t('Road / area') })}
       ${textareaField({ name: 'description', label: t('What do you store?'), placeholder: t('Capacity, crops, facilities…') })}`,
     transport_provider: `
-      ${inputField({ name: 'businessName', label: t('Business name'), required: true, placeholder: 'e.g. Rehmat Goods Transport' })}
-      ${inputField({ name: 'address', label: t('Business address'), placeholder: 'Truck adda / area' })}
+      ${inputField({ name: 'businessName', label: t('Business name'), required: true, placeholder: t('e.g. Rehmat Goods Transport') })}
+      ${inputField({ name: 'address', label: t('Business address'), placeholder: t('Truck adda / area') })}
       ${textareaField({ name: 'description', label: t('Fleet description'), placeholder: t('Vehicles, routes, capacity…') })}`,
   }[role];
 
