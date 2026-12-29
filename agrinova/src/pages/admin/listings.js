@@ -86,7 +86,7 @@ function openReview(service, user, refresh) {
     ${row(t('Provider'), esc(service.providerName))}
     ${row(t('Type'), `<span class="badge ${service.kind === 'storage' ? 'badge-green' : 'badge-blue'}">${esc(t(service.kind))}</span>`)}
     ${row(t('Category'), esc(t(service.kind === 'storage' ? service.storageType : service.vehicleType)))}
-    ${row(t('Location'), `${esc(service.district)}, ${esc(service.province)}`)}
+    ${row(t('Location'), `${esc(service.district)}, ${esc(t(service.province))}`)}
     ${row(t('Capacity'), esc(formatKg(service.capacityKg)))}
     ${row(t('Price'), service.kind === 'storage' ? `${esc(formatPKR(service.pricePerKgPerMonth))} / ${esc(t('kg / month'))}` : `${esc(formatPKR(service.baseFee))} + ${esc(formatPKR(service.pricePerKm))} / ${esc(t('km'))}`)}
     ${row(t('Approval status'), statusBadge(service.listingStatus, t(service.listingStatus)))}

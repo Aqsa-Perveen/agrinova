@@ -8,6 +8,7 @@ import { PHOTOS } from '../../config/constants.js';
 import * as adminService from '../../services/adminService.js';
 import { listActivities } from '../../services/notificationService.js';
 import { t } from '../../services/language.js';
+import { activityMessage } from '../../utils/activityText.js';
 
 let view = {};
 
@@ -68,9 +69,9 @@ export async function render() {
     ${statCard({ label: t('Pending bookings'), value: counts.pendingBookings, icon: 'package', tone: 'plum', hint: t('Awaiting provider response'), href: '/admin/bookings' })}
   </div>
 
-  <div class="grid gap-5 mt-5 xl:grid-cols-[1.55fr_1fr]">
+  <div class="grid grid-cols-1 gap-5 mt-5 xl:grid-cols-[1.55fr_1fr]">
     <div class="space-y-5">
-      <div class="grid gap-5 sm:grid-cols-2">
+      <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
         ${sectionCard({ title: t('Registered users by role'), bodyHtml: chartBox('admin-role-chart', { height: 'h-56', label: t('Users by role') }) })}
         ${sectionCard({ title: t('Booking pipeline'), bodyHtml: chartBox('admin-status-chart', { height: 'h-56', label: t('Bookings by status') }) })}
       </div>
@@ -85,7 +86,7 @@ export async function render() {
             <span class="stat-ico">${icon(u.role === 'storage_provider' ? 'warehouse' : 'truck')}</span>
             <div class="min-w-0 flex-1">
               <div class="text-[13px] font-extrabold text-forest">${esc(u.businessName || u.fullName)}</div>
-              <div class="text-[12px] text-stone-500">${esc(u.fullName)} · ${esc(u.district)}, ${esc(u.province)} · ${esc(u.phone)}</div>
+              <div class="text-[12px] text-stone-500">${esc(u.fullName)} · ${esc(u.district)}, ${esc(t(u.province))} · ${esc(u.phone)}</div>
             </div>
             ${statusBadge(u.registrationStatus, t(u.registrationStatus))}
             <a class="btn btn-sm btn-outline" href="/admin/registrations">${esc(t('Review'))}</a>
@@ -148,7 +149,7 @@ export async function render() {
         actionsHtml: `<a class="btn btn-ghost btn-sm" href="/admin/reports">${esc(t('All'))}</a>`,
         bodyHtml: openReports.length ? openReports.slice(0, 3).map((r) => `
           <div class="py-2 border-b border-[#F0F2EC] last:border-0">
-            <div class="text-[12px] font-bold text-forest">${esc(r.targetType)}: ${esc(r.targetLabel)}</div>
+            <div class="text-[12px] font-bold text-forest">${esc(t(r.targetType))}: ${esc(r.targetLabel)}</div>
             <div class="text-[11px] text-stone-500 leading-snug">${esc(r.reason)}</div>
             <div class="text-[10px] text-stone-400 mt-0.5">${esc(t('by {name}', { name: r.reporterName }))} · ${esc(timeAgo(r.createdAt))}</div>
           </div>`).join('') : emptyState({ icon: 'check', title: t('No open reports') }),
@@ -159,8 +160,8 @@ export async function render() {
         bodyHtml: activities.length ? activities.slice(0, 5).map((a) => `
           <div class="flex gap-2.5 py-2 border-b border-[#F0F2EC] last:border-0">
             <span class="feed-ico">${icon('activity', 'w-4 h-4')}</span>
-            <div class="min-w-0"><div class="text-[12px] font-bold text-forest">${esc(a.title)}</div>
-            <div class="text-[11px] text-stone-500 leading-snug">${esc(a.message)}</div>
+            <div class="min-w-0"><div class="text-[12px] font-bold text-forest">${esc(t(a.title))}</div>
+            <div class="text-[11px] text-stone-500 leading-snug">${esc(activityMessage(a.message))}</div>
             <div class="text-[10px] text-stone-400 mt-0.5">${esc(a.when)}</div></div>
           </div>`).join('') : emptyState({ icon: 'activity', title: t('No activity') }),
       })}

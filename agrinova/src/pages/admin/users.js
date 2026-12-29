@@ -70,7 +70,7 @@ export async function render() {
         columns: [
           { label: t('User'), render: (u) => `<div class="flex items-center gap-2.5">${avatar(u.fullName)}<div><strong>${esc(u.fullName)}</strong><span class="block text-[11px] text-stone-500">${esc(u.email)}</span></div></div>` },
           { label: t('Role'), render: (u) => `<span class="badge ${u.role === 'admin' ? 'badge-plum' : u.role === 'buyer' ? 'badge-blue' : 'badge-green'}">${esc(t(ROLE_LABELS[u.role]))}</span>` },
-          { label: t('Location'), render: (u) => `${esc(u.district || '—')}<span class="block text-[11px] text-stone-500">${esc(u.province || '')}</span>` },
+          { label: t('Location'), render: (u) => `${esc(u.district || '—')}<span class="block text-[11px] text-stone-500">${esc(u.province ? t(u.province) : '')}</span>` },
           { label: t('Contact'), render: (u) => `${esc(u.phone || '—')}${u.businessName ? `<span class="block text-[11px] text-stone-500">${esc(u.businessName)}</span>` : ''}` },
           { label: t('Status'), render: (u) => `${statusBadge(u.active === false ? 'suspended' : 'active', u.active === false ? t('Suspended') : t('Active'))}${['storage_provider', 'transport_provider'].includes(u.role) ? `<span class="block mt-1">${statusBadge(u.registrationStatus, t(u.registrationStatus))}</span>` : ''}` },
           { label: t('Joined'), render: (u) => esc(formatDate(u.createdAt)) },

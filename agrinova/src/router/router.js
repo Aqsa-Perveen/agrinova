@@ -10,6 +10,7 @@ import { renderPublicLayout } from '../layouts/publicLayout.js';
 import { renderAppLayout } from '../layouts/appLayout.js';
 import { routes } from './routes.js';
 import { applyMeta } from '../utils/seo.js';
+import { t } from '../services/language.js';
 
 let renderToken = 0;
 let pageUnmount = null;
@@ -121,7 +122,7 @@ async function renderCurrent() {
     const pageMeta = typeof page.meta === 'function' ? page.meta(ctx) : null;
     applyMeta({
       path,
-      title: pageMeta?.title ?? pageTitle ?? route.title,
+      title: pageMeta?.title ?? pageTitle ?? (route.title ? t(route.title) : undefined),
       description: pageMeta?.description ?? route.meta?.description,
       image: pageMeta?.image,
       noindex: pageMeta?.noindex ?? route.noindex ?? useAppLayout,

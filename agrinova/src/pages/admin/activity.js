@@ -6,6 +6,7 @@ import { formatDate } from '../../utils/format.js';
 import { PHOTOS } from '../../config/constants.js';
 import { listActivities } from '../../services/notificationService.js';
 import { t } from '../../services/language.js';
+import { activityMessage } from '../../utils/activityText.js';
 
 let filter = 'all';
 
@@ -42,8 +43,8 @@ export async function render() {
         <div class="flex items-start gap-3 py-3 border-b border-[#F0F2EC] last:border-0">
           <span class="feed-ico">${icon(ICONS[a.type] ?? 'activity', 'w-4 h-4')}</span>
           <div class="min-w-0 flex-1">
-            <div class="text-[13px] font-extrabold text-forest">${esc(a.title)}</div>
-            <div class="text-[12px] text-stone-600 leading-snug">${esc(a.message)}</div>
+            <div class="text-[13px] font-extrabold text-forest">${esc(t(a.title))}</div>
+            <div class="text-[12px] text-stone-600 leading-snug">${esc(activityMessage(a.message))}</div>
           </div>
           <div class="text-right shrink-0">
             <div class="text-[11px] text-stone-400">${esc(a.when)}</div>
