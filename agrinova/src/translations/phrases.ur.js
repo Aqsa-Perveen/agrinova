@@ -368,9 +368,9 @@ const phrasesUr = {
   // ------------------------------------------------------------ harvests
   'Unit': 'اکائی',
   'Description': 'تفصیل',
-  'Kilogram (kg)': 'کلوگرام (kg)',
-  'Maund (40 kg)': 'من (40 kg)',
-  'Ton (1000 kg)': 'ٹن (1000 kg)',
+  'Kilogram (kg)': 'کلوگرام',
+  'Maund (40 kg)': 'من (40 کلوگرام)',
+  'Ton (1000 kg)': 'ٹن (1000 کلوگرام)',
   'Price per unit (PKR)': 'فی اکائی قیمت (روپے)',
   'Photos of this crop': 'اس فصل کی تصاویر',
   'Upload up to 6 real photos of the crop. Drag them in or pick from your gallery — the first photo is the cover shown on your marketplace listing.': 'فصل کی زیادہ سے زیادہ 6 اصلی تصاویر لگائیں۔ انہیں یہاں لائیں یا اپنی گیلری سے چنیں — پہلی تصویر مارکیٹ میں کور بنتی ہے۔',
