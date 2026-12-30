@@ -764,6 +764,8 @@ const phrasesUr = {
   'Enter a title': 'عنوان لکھیں',
   'Enter a valid email address.': 'درست ای میل لکھیں۔',
   'Enter a value for {label}.': '{label} کے لیے نمبر لکھیں۔',
+  'Enter a valid number': 'درست نمبر لکھیں',
+  'Loss must be between 0 and 100%': 'نقصان 0 سے 100% کے درمیان ہونا چاہیے',
   'Enter available capacity': 'دستیاب جگہ لکھیں',
   'Enter capacity': 'جگہ لکھیں',
   'Enter the destination': 'منزل لکھیں',

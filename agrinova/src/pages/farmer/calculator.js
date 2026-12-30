@@ -75,7 +75,7 @@ function paint() {
   invalid.forEach((name) => {
     form.querySelector(`[name="${name}"]`)?.setAttribute('aria-invalid', 'true');
     const slot = form.querySelector(`[data-calc-error="${name}"]`);
-    if (slot) { slot.textContent = errors[name]; slot.classList.remove('hidden'); }
+    if (slot) { slot.textContent = t(errors[name]); slot.classList.remove('hidden'); }
   });
   if (invalid.length) {
     result.innerHTML = `<div class="text-[13px] text-[#B83A25] flex items-center gap-2" role="alert">${icon('alert', 'w-4 h-4')} ${invalid.length === 1 ? esc(t('Please check the highlighted field.')) : esc(t('Please check the {n} highlighted fields.', { n: invalid.length }))}</div>`;
