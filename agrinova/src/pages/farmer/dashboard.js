@@ -116,7 +116,7 @@ export async function render({ user }) {
                 <img src="${esc(photoOf(h, cropImage(h.crop)))}" alt="${esc(h.crop)}" class="w-14 h-14 rounded-xl object-cover" loading="lazy" />
                 <div class="min-w-0 flex-1">
                   <div class="text-[13px] font-extrabold text-forest">${esc(t(h.crop))} <span class="text-[11px] font-medium text-stone-400">· ${esc(t('Grade'))} ${esc(h.grade ?? 'A')}</span></div>
-                  <div class="text-[12px] text-stone-500"><span dir="ltr">${esc(formatKg(h.quantityKg))} · ${esc(formatPKR(h.pricePerUnit))} / ${esc(h.unit)}</span> · ${esc(h.village || t(h.district))}</div>
+                  <div class="text-[12px] text-stone-500"><span dir="ltr">${esc(formatKg(h.quantityKg))} · ${esc(formatPKR(h.pricePerUnit))} / ${esc(t(h.unit))}</span> · ${esc(h.village || t(h.district))}</div>
                 </div>
                 <div class="text-end">
                   ${statusBadge(h.availability, t(h.availability))}
@@ -135,7 +135,7 @@ export async function render({ user }) {
               ${avatar(q.buyerName)}
               <div class="min-w-0 flex-1">
                 <div class="text-[13px] font-bold text-forest">${esc(q.buyerName)} <span class="font-medium text-stone-400">· ${esc(q.buyerBusiness || t('Buyer'))}</span></div>
-                <div class="text-[12px] text-stone-500"><span dir="ltr">${esc(q.quantity)} ${esc(q.harvest?.unit ?? '')}</span> ${esc(t('of {crop}', { crop: t(q.crop) }))} <span dir="ltr">${esc(formatPKR(q.offeredPrice))}</span></div>
+                <div class="text-[12px] text-stone-500"><span dir="ltr">${esc(q.quantity)} ${esc(t(q.harvest?.unit ?? ''))}</span> ${esc(t('of {crop}', { crop: t(q.crop) }))} <span dir="ltr">${esc(formatPKR(q.offeredPrice))}</span></div>
               </div>
               ${statusBadge(q.status, t(q.status))}
             </div>`).join('') : emptyState({ icon: 'inbox', title: t('No inquiries yet'), text: t('Buyers will appear here when they bid on your harvests.') }),

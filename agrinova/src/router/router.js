@@ -10,6 +10,7 @@ import { renderPublicLayout } from '../layouts/publicLayout.js';
 import { renderAppLayout } from '../layouts/appLayout.js';
 import { routes } from './routes.js';
 import { applyMeta } from '../utils/seo.js';
+import { esc } from '../utils/dom.js';
 import { t } from '../services/language.js';
 
 let renderToken = 0;
@@ -79,7 +80,7 @@ async function renderCurrent() {
     } catch {
       app.innerHTML = renderPublicLayout(user, `
         <div class="max-w-lg mx-auto px-6 py-24">
-          ${emptyState({ icon: 'mapPin', title: 'Page not found', text: `“${path}” does not exist in AgriNova.`, actionHtml: '<a class="btn btn-primary" href="/">Back to homepage</a>' })}
+          ${emptyState({ icon: 'mapPin', title: t('Page not found'), text: t('“{path}” does not exist in AgriNova.', { path }), actionHtml: `<a class="btn btn-primary" href="/">${esc(t('Back to homepage'))}</a>` })}
         </div>`);
     }
     applyMeta({ path: '/404', noindex: true });
@@ -139,8 +140,8 @@ async function renderCurrent() {
     console.error(error);
     const box = document.querySelector('[data-page-content]') ?? app;
     box.innerHTML = `<div class="max-w-lg mx-auto py-16">${emptyState({
-      icon: 'alert', title: 'Something went wrong', text: error.message || 'This page could not be loaded.',
-      actionHtml: '<a class="btn btn-primary" href="/">Back to homepage</a>',
+      icon: 'alert', title: t('Something went wrong'), text: error.message || t('This page could not be loaded.'),
+      actionHtml: `<a class="btn btn-primary" href="/">${esc(t('Back to homepage'))}</a>`,
     })}</div>`;
   }
 }

@@ -101,11 +101,11 @@ export async function render({ user, route }) {
       </div>
       <div>
         <label class="label" for="f-price">${kind === 'storage' ? esc(t('Max price / kg / month')) : esc(t('Max base fee'))}</label>
-        <input class="input" id="f-price" type="number" min="0" dir="ltr" placeholder="${kind === 'storage' ? 'مثلاً 3' : 'مثلاً 5000'}" />
+        <input class="input" id="f-price" type="number" min="0" dir="ltr" placeholder="${kind === 'storage' ? esc(t('e.g. 3')) : esc(t('e.g. 5000'))}" />
       </div>
       <div>
         <label class="label" for="f-capacity">${esc(t('Minimum capacity (kg)'))}</label>
-        <input class="input" id="f-capacity" type="number" min="0" dir="ltr" placeholder="مثلاً 5000" />
+        <input class="input" id="f-capacity" type="number" min="0" dir="ltr" placeholder="${esc(t('e.g. 5000'))}" />
       </div>
       <div class="flex items-end">
         <button class="btn btn-outline w-full" id="f-reset">${icon('refresh', 'w-3.5 h-3.5')} ${esc(t('Reset filters'))}</button>
@@ -192,9 +192,9 @@ function openBookingModal(service, user, refresh) {
       </div>
       <div class="grid gap-x-4 sm:grid-cols-2">
         ${selectField({ name: 'crop', label: t('Crop'), options: cropOptions, required: true })}
-        ${inputField({ name: 'quantityKg', label: t('Quantity (kg)'), type: 'number', required: true, min: 1, step: 'any', placeholder: 'e.g. 5000' })}
+        ${inputField({ name: 'quantityKg', label: t('Quantity (kg)'), type: 'number', required: true, min: 1, step: 'any', placeholder: t('e.g. 5000') })}
         ${inputField({ name: 'date', label: isStorage ? t('Storage start date') : t('Pickup date'), type: 'date', value: todayIso(), required: true })}
-        ${isStorage ? inputField({ name: 'durationMonths', label: t('Duration (months)'), type: 'number', min: 1, step: 1, value: 1, required: true }) : inputField({ name: 'distanceKm', label: t('Distance (km)'), type: 'number', min: 1, step: 1, placeholder: 'e.g. 120', required: true })}
+        ${isStorage ? inputField({ name: 'durationMonths', label: t('Duration (months)'), type: 'number', min: 1, step: 1, value: 1, required: true }) : inputField({ name: 'distanceKm', label: t('Distance (km)'), type: 'number', min: 1, step: 1, placeholder: t('e.g. 120'), required: true })}
       </div>
       ${isStorage ? '' : `<div class="grid gap-x-4 sm:grid-cols-2">
         ${inputField({ name: 'pickupLocation', label: t('Pickup location'), required: true, placeholder: t('Village / district') })}

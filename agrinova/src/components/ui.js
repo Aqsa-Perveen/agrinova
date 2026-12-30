@@ -5,6 +5,7 @@ import { TONE } from '../config/constants.js';
 import { initials } from '../utils/format.js';
 import { picture } from '../utils/media.js';
 import { videoToggle } from './bgVideo.js';
+import { t } from '../services/language.js';
 
 export const avatar = (name, cls = '') => `<span class="avatar ${cls}">${esc(initials(name))}</span>`;
 
@@ -84,7 +85,7 @@ export function emptyState({ icon: iconName = 'inbox', title, text = '', actionH
 }
 
 // A group of filter buttons: real buttons with aria-pressed, no fake tab semantics.
-export function tabs(items, active, label = 'Filters') {
+export function tabs(items, active, label = t('Filters')) {
   return `<div class="tabs" role="group" aria-label="${esc(label)}">${items.map((t) => `
     <button class="tab ${t.value === active ? 'active' : ''}" data-tab="${esc(t.value)}" aria-pressed="${t.value === active}">
       ${esc(t.label)}${t.count !== undefined ? `<span class="n">${esc(t.count)}</span>` : ''}
@@ -104,7 +105,7 @@ export const progressBar = (value, total, tone = 'green') => {
 };
 
 export const loadingSkeleton = () => `
-  <div class="page space-y-5" role="status" aria-label="Loading page content">
+  <div class="page space-y-5" role="status" aria-label="${t('Loading page content')}">
     <div class="skeleton" style="height:190px"></div>
     <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       ${'<div class="skeleton" style="height:104px"></div>'.repeat(4)}

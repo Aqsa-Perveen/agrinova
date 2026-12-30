@@ -300,7 +300,7 @@ export function mount({ root, user }) {
       result = res;
       target.innerHTML = resultHtml(res);
       if ((res.recommended.factors ?? []).every((f) => Number.isFinite(Number(f.score)))) {
-        radarChart('reco-radar', res.recommended.factors.map((f) => f.label), res.recommended.factors.map((f) => f.score));
+        radarChart('reco-radar', res.recommended.factors.map((f) => t(f.label)), res.recommended.factors.map((f) => f.score));
       }
       showToast(t('{crop} looks like the best fit for your field.', { crop: t(res.recommended.crop) }));
       history = await historyForFarmer(user.id);

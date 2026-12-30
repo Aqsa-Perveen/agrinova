@@ -32,9 +32,9 @@ function harvestForm(h = {}, profile = {}) {
     <div class="grid gap-x-4 sm:grid-cols-2">
       ${selectField({ name: 'crop', label: t('Crop'), options: CROP_NAMES.map((c) => ({ value: c, label: t(c) })), value: h.crop, required: true })}
       ${selectField({ name: 'grade', label: t('Grade'), options: GRADES, value: h.grade ?? 'A', includeBlank: false })}
-      ${inputField({ name: 'quantity', label: t('Quantity'), type: 'number', value: h.quantity, required: true, min: 0, step: 'any', placeholder: 'e.g. 300' })}
+      ${inputField({ name: 'quantity', label: t('Quantity'), type: 'number', value: h.quantity, required: true, min: 0, step: 'any', placeholder: t('e.g. 300') })}
       ${selectField({ name: 'unit', label: t('Unit'), options: Object.entries(UNITS).map(([value, label]) => ({ value, label: t(label) })), value: h.unit ?? 'maund', required: true, includeBlank: false })}
-      ${inputField({ name: 'pricePerUnit', label: t('Price per unit (PKR)'), type: 'number', value: h.pricePerUnit, required: true, min: 0, step: 'any', placeholder: 'e.g. 3900' })}
+      ${inputField({ name: 'pricePerUnit', label: t('Price per unit (PKR)'), type: 'number', value: h.pricePerUnit, required: true, min: 0, step: 'any', placeholder: t('e.g. 3900') })}
       ${inputField({ name: 'harvestDate', label: t('Harvest date'), type: 'date', value: h.harvestDate ?? todayIso(), required: true })}
     </div>
     ${provinceDistrictFields({ province: h.province ?? profile.province ?? 'Punjab', district: h.district ?? profile.district ?? '' })}
@@ -105,8 +105,8 @@ export async function render({ user }) {
         }),
         columns: [
           { label: t('Crop'), render: (h) => `<div class="flex items-center gap-2.5"><img src="${photoOf(h, cropImage(h.crop))}" alt="" class="w-10 h-10 rounded-lg object-cover" loading="lazy" /><div><strong>${esc(t(h.crop))}</strong><span class="block text-[11px] text-stone-500">${esc(t('Grade'))} ${esc(h.grade ?? 'A')} · ${esc(h.village || t(h.district))}</span></div></div>` },
-          { label: t('Quantity'), render: (h) => `<span dir="ltr">${esc(h.quantity)} ${esc(h.unit)}</span><span class="block text-[11px] text-stone-500" dir="ltr">${esc(formatKg(h.quantityKg))}</span>` },
-          { label: t('Price'), render: (h) => `<span dir="ltr">${esc(formatPKR(h.pricePerUnit))}</span><span class="block text-[11px] text-stone-500">${esc(t('per {unit}', { unit: h.unit }))}</span>` },
+          { label: t('Quantity'), render: (h) => `<span dir="ltr">${esc(h.quantity)} ${esc(t(h.unit))}</span><span class="block text-[11px] text-stone-500" dir="ltr">${esc(formatKg(h.quantityKg))}</span>` },
+          { label: t('Price'), render: (h) => `<span dir="ltr">${esc(formatPKR(h.pricePerUnit))}</span><span class="block text-[11px] text-stone-500">${esc(t('per {unit}', { unit: t(h.unit) }))}</span>` },
           { label: t('Harvest date'), render: (h) => `<span dir="ltr">${esc(formatDate(h.harvestDate))}</span>` },
           { label: t('Status'), render: (h) => `${statusBadge(h.listingStatus, t(h.listingStatus))}<span class="block mt-1">${h.listingStatus === 'published' ? statusBadge(h.availability, t(h.availability)) : ''}</span>` },
           { label: t('Actions'), render: (h) => actionButtons([

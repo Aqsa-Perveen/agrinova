@@ -82,7 +82,7 @@ export async function render({ params, user }) {
           <div class="absolute inset-x-4 bottom-4 flex flex-wrap items-end justify-between gap-3 text-white">
             <div>
               <div class="text-[11px] uppercase tracking-[.16em] text-[#A8F06A] font-bold">${esc(t('Asking price'))}</div>
-              <div class="text-[28px] font-extrabold leading-tight"><span dir="ltr">${esc(formatPKR(listing.pricePerUnit))} / ${esc(listing.unit)}</span></div>
+              <div class="text-[28px] font-extrabold leading-tight"><span dir="ltr">${esc(formatPKR(listing.pricePerUnit))} / ${esc(t(listing.unit))}</span></div>
               <div class="text-[12px] text-[#CFE3D5]">${esc(t('≈ {price} per kg', { price: formatPKR(Math.round(listing.pricePerKg)) }))}</div>
             </div>
             <div class="text-end text-[12px] text-[#CFE3D5]">
@@ -98,9 +98,9 @@ export async function render({ params, user }) {
           <div class="grid gap-x-6 sm:grid-cols-2 mt-4">
             ${metaRow(t('Crop'), esc(t(listing.crop)))}
             ${metaRow(t('Category'), esc(listing.category ? t(listing.category) : '—'))}
-            ${metaRow(t('Quantity'), `<span dir="ltr">${esc(listing.quantity)} ${esc(listing.unit)}</span> <span class="text-stone-400">(<span dir="ltr">${esc(formatKg(listing.quantityKg))}</span>)</span>`)}
+            ${metaRow(t('Quantity'), `<span dir="ltr">${esc(listing.quantity)} ${esc(t(listing.unit))}</span> <span class="text-stone-400">(<span dir="ltr">${esc(formatKg(listing.quantityKg))}</span>)</span>`)}
             ${metaRow(t('Grade'), esc(listing.grade ?? 'A'))}
-            ${metaRow(t('Asking price'), `<span dir="ltr">${esc(formatPKR(listing.pricePerUnit))} / ${esc(listing.unit)}</span>`)}
+            ${metaRow(t('Asking price'), `<span dir="ltr">${esc(formatPKR(listing.pricePerUnit))} / ${esc(t(listing.unit))}</span>`)}
             ${metaRow(t('Price per kg'), `<span dir="ltr">${esc(formatPKR(Math.round(listing.pricePerKg)))}</span>`)}
             ${metaRow(t('Harvest date'), `<span dir="ltr">${esc(formatDate(listing.harvestDate))}</span>`)}
             ${metaRow(t('Listed'), `<span dir="ltr">${esc(timeAgo(listing.createdAt))}</span>`)}
@@ -203,10 +203,10 @@ export function mount({ root, user, params, refresh }) {
       bodyHtml: `
         <div class="grid gap-3 sm:grid-cols-2">
           <div class="sm:col-span-2 rounded-xl bg-brand-50 border border-brand-200 px-3 py-2 text-[12px] text-brand-900">
-            ${esc(current?.crop ?? 'Harvest')} in ${esc(current?.district ? t(current.district) : '')} — ${esc(current?.quantity ?? '')} ${esc(current?.unit ?? '')} available at ${esc(formatPKR(current?.pricePerUnit ?? 0))} per ${esc(current?.unit ?? 'unit')}.
+            ${esc(t('{crop} in {district} — {qty} {unit} available at {price} per {unit}.', { crop: t(current?.crop ?? 'Harvest'), district: current?.district ? t(current.district) : '', qty: current?.quantity ?? '', unit: t(current?.unit ?? 'unit'), price: formatPKR(current?.pricePerUnit ?? 0) }))}
           </div>
-          ${inputField({ name: 'quantity', label: t('Quantity you want ({unit})', { unit: current?.unit ?? 'unit' }), type: 'number', required: true, min: 1, max: current?.quantity, step: 'any', placeholder: 'e.g. 50', cls: 'sm:col-span-2' })}
-          ${inputField({ name: 'offeredPrice', label: t('Your offered price per {unit} (PKR)', { unit: current?.unit ?? 'unit' }), type: 'number', required: true, min: 1, step: 'any', placeholder: `e.g. ${Math.round(current?.pricePerUnit ?? 0)}`, cls: 'sm:col-span-2' })}
+          ${inputField({ name: 'quantity', label: t('Quantity you want ({unit})', { unit: t(current?.unit ?? 'unit') }), type: 'number', required: true, min: 1, max: current?.quantity, step: 'any', placeholder: t('e.g. 50'), cls: 'sm:col-span-2' })}
+          ${inputField({ name: 'offeredPrice', label: t('Your offered price per {unit} (PKR)', { unit: t(current?.unit ?? 'unit') }), type: 'number', required: true, min: 1, step: 'any', placeholder: t('e.g. {n}', { n: Math.round(current?.pricePerUnit ?? 0) }), cls: 'sm:col-span-2' })}
           ${textareaField({ name: 'message', label: t('Message to the farmer'), placeholder: t('Delivery preference, payment terms, questions…'), cls: 'sm:col-span-2' })}
         </div>`,
       schema: {

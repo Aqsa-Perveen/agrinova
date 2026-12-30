@@ -85,7 +85,7 @@ export async function render({ user }) {
             <img src="${cropImage(q.crop)}" alt="${esc(q.crop)}" class="w-12 h-12 rounded-xl object-cover" loading="lazy" />
             <div class="min-w-0 flex-1">
               <div class="text-[13px] font-extrabold text-forest">${esc(t(q.crop))} <span class="text-[11px] font-medium text-stone-400">· ${esc(q.farmerName)}</span></div>
-              <div class="text-[12px] text-stone-500"><span dir="ltr">${esc(q.quantity)} ${esc(q.harvest?.unit ?? '')}</span> · <span dir="ltr">${esc(formatPKR(q.offeredPrice))} · ${esc(formatDate(q.createdAt))}</span></div>
+              <div class="text-[12px] text-stone-500"><span dir="ltr">${esc(q.quantity)} ${esc(t(q.harvest?.unit ?? ''))}</span> · <span dir="ltr">${esc(formatPKR(q.offeredPrice))} · ${esc(formatDate(q.createdAt))}</span></div>
             </div>
             <div class="text-end">${statusBadge(q.status, t(q.status))}${q.status === 'accepted' && q.harvest ? `<div class="text-[11px] text-brand-700 mt-1">${esc(t('{name} accepted', { name: q.farmerName }))}</div>` : ''}</div>
           </div>`).join('')}</div>`
