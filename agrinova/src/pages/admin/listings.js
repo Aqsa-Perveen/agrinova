@@ -60,7 +60,7 @@ export async function render() {
         rows: visible,
         emptyHtml: emptyState({ icon: 'layers', title: t('Nothing in this tab'), text: t('New listings appear here when providers submit them.') }),
         columns: [
-          { label: t('Listing'), render: (s) => `<div class="flex items-center gap-2.5"><img src="${esc(photoOf(s, s.kind === 'storage' ? PHOTOS.storage : PHOTOS.transport))}" alt="" class="w-10 h-10 rounded-lg object-cover" loading="lazy" /><div><strong>${esc(s.title)}</strong><span class="block text-[11px] text-stone-500">${esc(s.providerName)} · ${esc(s.district)}</span><span class="block text-[11px] text-stone-400">${esc(t('{n} uploaded photos', { n: photosFrom(s.photos).length }))}</span></div></div>` },
+          { label: t('Listing'), render: (s) => `<div class="flex items-center gap-2.5"><img src="${esc(photoOf(s, s.kind === 'storage' ? PHOTOS.storage : PHOTOS.transport))}" alt="" class="w-10 h-10 rounded-lg object-cover" loading="lazy" /><div><strong>${esc(s.title)}</strong><span class="block text-[11px] text-stone-500">${esc(s.providerName)} · ${esc(t(s.district))}</span><span class="block text-[11px] text-stone-400">${esc(t('{n} uploaded photos', { n: photosFrom(s.photos).length }))}</span></div></div>` },
           { label: t('Type'), render: (s) => `<span class="badge ${s.kind === 'storage' ? 'badge-green' : 'badge-blue'}">${esc(t(s.kind))}</span><span class="block text-[11px] text-stone-500 mt-1">${esc(t(s.kind === 'storage' ? s.storageType : s.vehicleType))}</span>` },
           { label: t('Capacity'), render: (s) => esc(formatKg(s.capacityKg)) },
           { label: t('Price'), render: (s) => (s.kind === 'storage' ? `${esc(formatPKR(s.pricePerKgPerMonth))} / ${esc(t('kg / mo'))}` : `${esc(formatPKR(s.baseFee))} + ${esc(formatPKR(s.pricePerKm))} / ${esc(t('km'))}`) },
@@ -86,7 +86,7 @@ function openReview(service, user, refresh) {
     ${row(t('Provider'), esc(service.providerName))}
     ${row(t('Type'), `<span class="badge ${service.kind === 'storage' ? 'badge-green' : 'badge-blue'}">${esc(t(service.kind))}</span>`)}
     ${row(t('Category'), esc(t(service.kind === 'storage' ? service.storageType : service.vehicleType)))}
-    ${row(t('Location'), `${esc(service.district)}, ${esc(t(service.province))}`)}
+    ${row(t('Location'), `${esc(t(service.district))}, ${esc(t(service.province))}`)}
     ${row(t('Capacity'), esc(formatKg(service.capacityKg)))}
     ${row(t('Price'), service.kind === 'storage' ? `${esc(formatPKR(service.pricePerKgPerMonth))} / ${esc(t('kg / month'))}` : `${esc(formatPKR(service.baseFee))} + ${esc(formatPKR(service.pricePerKm))} / ${esc(t('km'))}`)}
     ${row(t('Approval status'), statusBadge(service.listingStatus, t(service.listingStatus)))}

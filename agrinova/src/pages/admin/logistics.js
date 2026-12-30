@@ -36,7 +36,7 @@ export async function render() {
         <div class="flex items-start justify-between gap-3">
           <div>
             <div class="text-[11px] uppercase tracking-[.16em] font-bold text-brand-700">${esc(t('Shared {crop} truck', { crop: t(p.crop) }))}</div>
-            <div class="text-[18px] font-extrabold text-forest leading-tight mt-0.5">${esc(p.district)} · ${esc(formatKg(p.totalKg))}</div>
+            <div class="text-[18px] font-extrabold text-forest leading-tight mt-0.5">${esc(t(p.district))} · ${esc(formatKg(p.totalKg))}</div>
             <div class="text-[12px] text-stone-500">${esc(t('{n} farmers · earliest harvest {date}', { n: p.participants.length, date: formatDate(p.earliestDate) }))}</div>
           </div>
           <span class="badge badge-green">${icon('route', 'w-3 h-3')} ${esc(t('plan'))}</span>
@@ -46,7 +46,7 @@ export async function render() {
             <div class="flex items-center gap-2 text-[12px]">
               <span class="w-1.5 h-1.5 rounded-full bg-brand-500"></span>
               <span class="font-semibold text-forest">${esc(f.farmerName)}</span>
-              <span class="text-stone-500">${esc(f.village || f.district)} · ${esc(formatKg(f.quantityKg))}</span>
+              <span class="text-stone-500">${esc(f.village || t(f.district))} · ${esc(formatKg(f.quantityKg))}</span>
               <span class="ms-auto text-[11px] ${p.responses[f.farmerId] === 'accepted' ? 'text-brand-700 font-bold' : 'text-stone-400'}">${esc(p.responses[f.farmerId] === 'accepted' ? t('joined') : t('invited'))}</span>
             </div>`).join('')}
         </div>

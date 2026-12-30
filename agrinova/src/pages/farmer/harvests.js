@@ -104,7 +104,7 @@ export async function render({ user }) {
           actionHtml: `<button class="btn btn-primary btn-sm" data-add>${esc(t('Add harvest'))}</button>`,
         }),
         columns: [
-          { label: t('Crop'), render: (h) => `<div class="flex items-center gap-2.5"><img src="${photoOf(h, cropImage(h.crop))}" alt="" class="w-10 h-10 rounded-lg object-cover" loading="lazy" /><div><strong>${esc(t(h.crop))}</strong><span class="block text-[11px] text-stone-500">${esc(t('Grade'))} ${esc(h.grade ?? 'A')} · ${esc(h.village || h.district)}</span></div></div>` },
+          { label: t('Crop'), render: (h) => `<div class="flex items-center gap-2.5"><img src="${photoOf(h, cropImage(h.crop))}" alt="" class="w-10 h-10 rounded-lg object-cover" loading="lazy" /><div><strong>${esc(t(h.crop))}</strong><span class="block text-[11px] text-stone-500">${esc(t('Grade'))} ${esc(h.grade ?? 'A')} · ${esc(h.village || t(h.district))}</span></div></div>` },
           { label: t('Quantity'), render: (h) => `<span dir="ltr">${esc(h.quantity)} ${esc(h.unit)}</span><span class="block text-[11px] text-stone-500" dir="ltr">${esc(formatKg(h.quantityKg))}</span>` },
           { label: t('Price'), render: (h) => `<span dir="ltr">${esc(formatPKR(h.pricePerUnit))}</span><span class="block text-[11px] text-stone-500">${esc(t('per {unit}', { unit: h.unit }))}</span>` },
           { label: t('Harvest date'), render: (h) => `<span dir="ltr">${esc(formatDate(h.harvestDate))}</span>` },

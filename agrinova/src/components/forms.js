@@ -120,6 +120,6 @@ export function bindProvinceDistrict(root) {
   if (!province || !district) return;
   province.addEventListener('change', () => {
     const list = districtsFor(province.value);
-    district.innerHTML = `<option value="">${esc(t('Select…'))}</option>${list.map((d) => `<option value="${esc(d)}">${esc(d)}</option>`).join('')}`;
+    district.innerHTML = `<option value="">${esc(t('Select…'))}</option>${list.map((d) => `<option value="${esc(d)}">${esc(t(d))}</option>`).join('')}`;
   });
 }

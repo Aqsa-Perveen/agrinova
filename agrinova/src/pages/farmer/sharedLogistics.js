@@ -47,7 +47,7 @@ export async function render({ user }) {
           <div class="absolute inset-x-4 bottom-3 flex flex-wrap items-end justify-between gap-2 text-white">
             <div>
               <div class="text-[11px] uppercase tracking-[.16em] text-[#A8F06A] font-bold">${esc(t('Shared {crop} truck', { crop: t(p.crop) }))}</div>
-              <div class="text-[22px] font-extrabold leading-tight">${esc(p.district)} · ${esc(formatKg(p.totalKg))}</div>
+              <div class="text-[22px] font-extrabold leading-tight">${esc(t(p.district))} · ${esc(formatKg(p.totalKg))}</div>
               <div class="text-[12px] text-[#CFE3D5]">${esc(t('{n} farmers · harvest from {date}', { n: p.participants.length, date: formatDate(p.earliestDate) }))}</div>
             </div>
             ${p.transport?.saving ? `<div class="rounded-xl bg-white/95 px-3 py-1.5 text-center text-forest">
@@ -65,7 +65,7 @@ export async function render({ user }) {
                   <span class="w-7 h-7 rounded-full grid place-items-center text-[10px] font-extrabold text-white" style="background:linear-gradient(135deg,#218C45,#65D927)">${esc(f.farmerName.split(' ').map((x) => x[0]).slice(0, 2).join(''))}</span>
                   <div class="min-w-0 flex-1">
                     <div class="text-[12px] font-bold text-forest truncate">${esc(f.farmerName)} ${f.farmerId === user.id ? `<span class="text-brand-700">${esc(t('(you)'))}</span>` : ''}</div>
-                    <div class="text-[11px] text-stone-500">${esc(f.village || f.district)} · ${esc(formatKg(f.quantityKg))}</div>
+                    <div class="text-[11px] text-stone-500">${esc(f.village || t(f.district))} · ${esc(formatKg(f.quantityKg))}</div>
                   </div>
                   ${f.farmerId === user.id ? '' : (p.responses[f.farmerId] === 'accepted' ? statusBadge('accepted', t('joined')) : `<span class="text-[10px] text-stone-400">${esc(t('invited'))}</span>`)}
                 </div>`).join('')}

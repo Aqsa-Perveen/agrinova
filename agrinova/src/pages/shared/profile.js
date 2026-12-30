@@ -50,7 +50,7 @@ export async function render({ user }) {
       ? [{ label: t('Farm size'), value: `${profile.farmSize ?? '—'} ${profile.landUnit ?? ''}` }, { label: t('Harvests'), value: summary.total }, { label: t('Bookings'), value: bookings.length }, { label: t('Inquiries'), value: inquiries.length }]
       : isProvider
         ? [{ label: t('Listings'), value: services.length }, { label: t('Approved'), value: services.filter((s) => s.listingStatus === 'approved').length }, { label: t('Member since'), value: formatDate(profile.createdAt), display: formatDate(profile.createdAt) }, { label: t('Status'), value: t(profile.registrationStatus) }]
-        : [{ label: t('Inquiries sent'), value: inquiries.length }, { label: t('Accepted'), value: inquiries.filter((q) => q.status === 'accepted').length }, { label: t('District'), value: profile.district || '—' }, { label: t('Member since'), value: formatDate(profile.createdAt), display: formatDate(profile.createdAt) }],
+        : [{ label: t('Inquiries sent'), value: inquiries.length }, { label: t('Accepted'), value: inquiries.filter((q) => q.status === 'accepted').length }, { label: t('District'), value: profile.district ? t(profile.district) : '—' }, { label: t('Member since'), value: formatDate(profile.createdAt), display: formatDate(profile.createdAt) }],
   })}
 
   ${profile.role === 'storage_provider' || profile.role === 'transport_provider'
@@ -118,8 +118,8 @@ export async function render({ user }) {
             </div>
           </div>
           ${metaRow(t('Phone'), esc(profile.phone || '—'))}
-          ${metaRow(t('Province'), esc(profile.province || '—'))}
-          ${metaRow(t('District'), esc(profile.district || '—'))}
+          ${metaRow(t('Province'), esc(profile.province ? t(profile.province) : '—'))}
+          ${metaRow(t('District'), esc(profile.district ? t(profile.district) : '—'))}
           ${isFarmer ? metaRow(t('Farm size'), `<span dir="ltr">${esc(profile.farmSize ?? '—')} ${esc(profile.landUnit ?? '')}</span>`) : ''}
           ${isProvider ? metaRow(t('Registration'), statusBadge(profile.registrationStatus, t(profile.registrationStatus))) : ''}
           ${metaRow(t('Member since'), `<span dir="ltr">${esc(formatDate(profile.createdAt))}</span>`)}`,

@@ -61,7 +61,7 @@ export async function render() {
         emptyHtml: emptyState({ icon: 'wheat', title: t('No harvests in this tab'), text: t('Try another tab or clear the search.') }),
         columns: [
           { label: t('Crop'), render: (h) => `<div class="flex items-center gap-2.5"><img src="${esc(photoOf(h, cropImage(h.crop)))}" alt="" class="w-10 h-10 rounded-lg object-cover" loading="lazy" /><div><strong>${esc(t(h.crop))}</strong><span class="block text-[11px] text-stone-500">${esc(t('Grade {g}', { g: h.grade ?? 'A' }))}</span></div></div>` },
-          { label: t('Farmer'), render: (h) => `${esc(h.farmerName)}<span class="block text-[11px] text-stone-500">${esc(h.village || h.district)}, ${esc(h.district)}</span>` },
+          { label: t('Farmer'), render: (h) => `${esc(h.farmerName)}<span class="block text-[11px] text-stone-500">${esc(h.village || t(h.district))}, ${esc(t(h.district))}</span>` },
           { label: t('Quantity'), render: (h) => `${esc(formatKg(h.quantityKg))}<span class="block text-[11px] text-stone-500">${esc(h.quantity)} ${esc(t(h.unit))}</span>` },
           { label: t('Price'), render: (h) => `${esc(formatPKR(h.pricePerUnit))}<span class="block text-[11px] text-stone-500">${esc(t('per {unit}', { unit: t(h.unit) }))}</span>` },
           { label: t('Harvest date'), render: (h) => esc(formatDate(h.harvestDate)) },
@@ -107,7 +107,7 @@ export function mount({ root, user, refresh }) {
         const row = (label, value) => `<div class="flex items-start justify-between gap-3 border-b border-[#EDF1E8] py-1.5 text-[12px]"><span class="text-stone-500">${esc(label)}</span><span class="font-semibold text-forest text-right">${value}</span></div>`;
         openPhotoGallery({
           title: t('{crop} harvest photos', { crop: t(harvest.crop) }),
-          subtitle: `${harvest.farmerName} · ${harvest.district} · ${t('{n} uploaded photos', { n: photosFrom(harvest.photos).length })}`,
+          subtitle: `${harvest.farmerName} · ${t(harvest.district)} · ${t('{n} uploaded photos', { n: photosFrom(harvest.photos).length })}`,
           photos: photosFrom(harvest.photos),
           detailsHtml: `<div class="grid gap-x-5 sm:grid-cols-2 mb-4">
             ${row(t('Farmer'), esc(harvest.farmerName))}

@@ -69,7 +69,7 @@ export async function render({ user }) {
                 <span class="chip">${esc(t(l.crop))}</span><span class="price" dir="ltr">${esc(formatPKR(Math.round(l.pricePerKg)))}/kg</span></div>
               <div class="market-body">
                 <div class="market-name">${esc(l.farmerName)}</div>
-                <div class="market-meta"><span>${icon('mapPin', 'w-3 h-3')} ${esc(l.district)}</span><span>${icon('package', 'w-3 h-3')} ${esc(formatKg(l.quantityKg))}</span></div>
+                <div class="market-meta"><span>${icon('mapPin', 'w-3 h-3')} ${esc(t(l.district))}</span><span>${icon('package', 'w-3 h-3')} ${esc(formatKg(l.quantityKg))}</span></div>
               </div>
             </a>`).join('')}
         </div>`,
@@ -112,7 +112,7 @@ export async function render({ user }) {
             </div>
           </div>
           <div class="text-[12px] text-stone-600 leading-relaxed">${esc(profile.description || t('Add a short description of what you buy so farmers recognise your business.'))}</div>
-          <div class="mt-3 text-[12px] text-stone-500 flex items-center gap-1.5">${icon('mapPin', 'w-3.5 h-3.5')} ${esc(profile.address || profile.district)}</div>
+          <div class="mt-3 text-[12px] text-stone-500 flex items-center gap-1.5">${icon('mapPin', 'w-3.5 h-3.5')} ${esc(profile.address || (profile.district ? t(profile.district) : ''))}</div>
           <a class="btn btn-primary w-full mt-3" href="/marketplace">${icon('basket')} ${esc(t('Find produce'))}</a>`,
       })}
 

@@ -60,7 +60,7 @@ export async function render({ user }) {
   ${pageHeader({
     eyebrow: t('Farmer dashboard'),
     title: t('Assalam-o-Alaikum, {name}', { name: profile.fullName.split(' ')[0] }),
-    subtitle: esc(t('Here is your farm at a glance — {place}. Manage harvests, answer buyers and keep your logistics moving.', { place: `${profile.village ? profile.village + ', ' : ''}${profile.district}, ${t(profile.province)}` })),
+    subtitle: esc(t('Here is your farm at a glance — {place}. Manage harvests, answer buyers and keep your logistics moving.', { place: `${profile.village ? profile.village + ', ' : ''}${t(profile.district)}, ${t(profile.province)}` })),
     photo: PHOTOS.page.farmerDashboard,
     video: PHOTOS.harvestVideo,
     videoPoster: PHOTOS.harvestPoster,
@@ -116,7 +116,7 @@ export async function render({ user }) {
                 <img src="${esc(photoOf(h, cropImage(h.crop)))}" alt="${esc(h.crop)}" class="w-14 h-14 rounded-xl object-cover" loading="lazy" />
                 <div class="min-w-0 flex-1">
                   <div class="text-[13px] font-extrabold text-forest">${esc(t(h.crop))} <span class="text-[11px] font-medium text-stone-400">· ${esc(t('Grade'))} ${esc(h.grade ?? 'A')}</span></div>
-                  <div class="text-[12px] text-stone-500"><span dir="ltr">${esc(formatKg(h.quantityKg))} · ${esc(formatPKR(h.pricePerUnit))} / ${esc(h.unit)}</span> · ${esc(h.village || h.district)}</div>
+                  <div class="text-[12px] text-stone-500"><span dir="ltr">${esc(formatKg(h.quantityKg))} · ${esc(formatPKR(h.pricePerUnit))} / ${esc(h.unit)}</span> · ${esc(h.village || t(h.district))}</div>
                 </div>
                 <div class="text-end">
                   ${statusBadge(h.availability, t(h.availability))}
@@ -172,7 +172,7 @@ export async function render({ user }) {
           ${metaRow(t('Soil type'), esc(t(profile.soilType || '—')))}
           ${metaRow(t('Irrigation'), esc(t(profile.irrigation || '—')))}
           ${metaRow(t('Experience'), t('{n} years', { n: profile.experienceYears ?? '—' }))}
-          ${metaRow(t('Location'), esc(`${profile.village ? profile.village + ', ' : ''}${profile.district}`))}
+          ${metaRow(t('Location'), esc(`${profile.village ? profile.village + ', ' : ''}${t(profile.district)}`))}
           ${metaRow(t('Member since'), `<span dir="ltr">${esc(formatDate(profile.createdAt))}</span>`)}
           <a class="btn btn-primary w-full mt-3" href="/farmer/profile">${icon('user')} ${esc(t('Update farm profile'))}</a>`,
       })}

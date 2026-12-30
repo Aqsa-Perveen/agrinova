@@ -81,7 +81,7 @@ export async function render({ user }) {
           </div>
           ${metaRow(t('Role'), esc(t(ROLE_LABELS[profile.role])))}
           ${metaRow(t('Phone'), esc(profile.phone || '—'))}
-          ${metaRow(t('District'), esc(profile.district || '—'))}
+          ${metaRow(t('District'), esc(profile.district ? t(profile.district) : '—'))}
           <a class="btn btn-outline w-full mt-3" href="${settingsProfilePath(profile.role)}">${icon('user')} ${esc(t('Edit profile details'))}</a>`,
       })}
       ${sectionCard({ title: t('Security notes'), bodyHtml: `

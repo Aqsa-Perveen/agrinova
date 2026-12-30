@@ -60,7 +60,7 @@ export async function render() {
           <div class="min-w-0 flex-1">
             <div class="text-[14px] font-extrabold text-forest">${esc(p.businessName || p.fullName)}</div>
             <div class="text-[12px] text-stone-500">${esc(p.fullName)} · ${esc(t(ROLE_LABELS[p.role]))}</div>
-            <div class="text-[12px] text-stone-500">${esc(p.address ? p.address + ', ' : '')}${esc(p.district)}, ${esc(t(p.province))}</div>
+            <div class="text-[12px] text-stone-500">${esc(p.address ? p.address + ', ' : '')}${esc(t(p.district))}, ${esc(t(p.province))}</div>
           </div>
           ${statusBadge(p.registrationStatus, t(p.registrationStatus))}
         </div>

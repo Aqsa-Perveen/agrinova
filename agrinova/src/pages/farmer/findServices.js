@@ -31,7 +31,7 @@ const serviceCard = (s) => {
       <div class="absolute inset-0 pointer-events-none" style="background:linear-gradient(to top,rgba(9,34,23,.82),transparent 70%)"></div>
       <div class="absolute inset-x-3 bottom-3 text-white pointer-events-none">
         <div class="text-[14px] font-extrabold leading-tight">${esc(s.title)}</div>
-        <div class="text-[11px] text-[#CFE3D5]">${esc(s.district)}, ${esc(s.province)} · ${esc(s.providerName)}</div>
+        <div class="text-[11px] text-[#CFE3D5]">${esc(t(s.district))}, ${esc(t(s.province))} · ${esc(s.providerName)}</div>
       </div>
       <span class="absolute end-3 top-3 badge badge-green pointer-events-none">${icon('shield', 'w-3 h-3')} ${esc(t('verified'))}</span>
       ${photos.length > 1 ? `<span class="absolute start-3 top-3 badge badge-stone pointer-events-none">${esc(t('{n} photos', { n: photos.length }))}</span>` : ''}
@@ -97,7 +97,7 @@ export async function render({ user, route }) {
     <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       <div>
         <label class="label" for="f-district">${esc(t('District'))}</label>
-        <select class="select" id="f-district"><option value="">${esc(t('All districts'))}</option>${districts.map((d) => `<option value="${esc(d)}">${esc(d)}</option>`).join('')}</select>
+        <select class="select" id="f-district"><option value="">${esc(t('All districts'))}</option>${districts.map((d) => `<option value="${esc(d)}">${esc(t(d))}</option>`).join('')}</select>
       </div>
       <div>
         <label class="label" for="f-price">${kind === 'storage' ? esc(t('Max price / kg / month')) : esc(t('Max base fee'))}</label>
@@ -155,7 +155,7 @@ export function mount(ctx) {
       const row = (label, value) => `<div class="flex items-start justify-between gap-3 border-b border-[#EDF1E8] py-1.5 text-[12px]"><span class="text-stone-500">${esc(label)}</span><span class="font-semibold text-forest text-right">${value}</span></div>`;
       openPhotoGallery({
         title: service.title,
-        subtitle: `${service.providerName} · ${service.district}, ${service.province}`,
+        subtitle: `${service.providerName} · ${esc(t(service.district))}, ${esc(t(service.province))}`,
         photos: photosFrom(service.photos),
         detailsHtml: `<div class="grid gap-x-5 sm:grid-cols-2 mb-4">
           ${row(kind === 'storage' ? t('Storage type') : t('Vehicle type'), esc(t(kind === 'storage' ? service.storageType : service.vehicleType)))}
@@ -180,7 +180,7 @@ function openBookingModal(service, user, refresh) {
   const cropOptions = isStorage ? service.supportedCrops.map((c) => ({ value: c, label: t(c) })) : CROP_NAMES.map((c) => ({ value: c, label: t(c) }));
   openFormModal({
     title: t('Book {name}', { name: service.title }),
-    subtitle: `${service.providerName} · ${service.district}`,
+    subtitle: `${service.providerName} · ${esc(t(service.district))}`,
     submitText: t('Send booking request'),
     wide: true,
     bodyHtml: `

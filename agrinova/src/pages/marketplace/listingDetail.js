@@ -18,10 +18,10 @@ import { t } from '../../services/language.js';
 // WhatsApp is where most grain deals in Pakistan are actually agreed, so every
 // listing gets a prefilled share message with a link back to this page.
 function whatsappShareUrl(listing) {
-  const place = [listing.village, listing.district].filter(Boolean).join(', ');
+  const place = [listing.village, listing.district && t(listing.district)].filter(Boolean).join(', ');
   const text = [
     `${listing.crop} · Grade ${listing.grade ?? 'A'} — ${formatKg(listing.quantityKg)} available`,
-    `${formatPKR(listing.pricePerUnit)} per ${listing.unit} at ${place}, ${listing.province}`,
+    `${formatPKR(listing.pricePerUnit)} per ${listing.unit} at ${place}, ${t(listing.province)}`,
     `Direct from a verified farmer on AgriNova: ${SITE_URL}/marketplace/${listing.id}`,
   ].join('\n');
   return `https://wa.me/?text=${encodeURIComponent(text)}`;
@@ -37,9 +37,9 @@ export function meta() {
   if (!current) {
     return { title: t('Listing not found'), description: t('This harvest may have been sold or removed. Browse the AgriNova marketplace for more.'), noindex: true, path: `/marketplace/${currentId}` };
   }
-  const place = [current.village, current.district, current.province].filter(Boolean).join(', ');
+  const place = [current.village, current.district && t(current.district), current.province && t(current.province)].filter(Boolean).join(', ');
   return {
-    title: `${t('{crop} in {district}', { crop: t(current.crop), district: current.district })} — ${t('{qty} available', { qty: formatKg(current.quantityKg) })}`,
+    title: `${t('{crop} in {district}', { crop: t(current.crop), district: current.district ? t(current.district) : '' })} — ${t('{qty} available', { qty: formatKg(current.quantityKg) })}`,
     description: `Grade ${current.grade ?? 'A'} ${current.crop} from ${place}. ${formatKg(current.quantityKg)} at ${formatPKR(current.pricePerUnit)} per ${current.unit}, direct from a verified farmer on AgriNova.`,
     image: current.photos?.length && !String(current.photos[0]).startsWith('data:') ? current.photos[0] : cropImage(current.crop),
     path: `/marketplace/${currentId}`,
@@ -66,7 +66,7 @@ export async function render({ params, user }) {
   <div class="mb-4 text-[12px] text-stone-500 flex items-center gap-2">
     <a href="/" class="hover:text-brand-700">${esc(t('Home'))}</a><span class="opacity-40">/</span>
     <a href="/marketplace" class="hover:text-brand-700">${esc(t('Marketplace'))}</a><span class="opacity-40">/</span>
-    <span class="text-forest font-semibold">${esc(t('{crop} in {district}', { crop: t(listing.crop), district: listing.district }))}</span>
+    <span class="text-forest font-semibold">${esc(t('{crop} in {district}', { crop: t(listing.crop), district: t(listing.district) }))}</span>
   </div>
 
   <div class="grid gap-5 lg:grid-cols-[1.45fr_1fr]">
@@ -93,7 +93,7 @@ export async function render({ params, user }) {
         </div>
         ${gallery.length > 1 ? `<div class="photo-strip" data-photo-strip>${gallery.map((src, i) => `<button type="button" class="${i === 0 ? 'active' : ''}" data-gallery-src="${esc(src)}"><img src="${esc(src)}" alt="${esc(t('Photo {n} of this harvest', { n: i + 1 }))}" loading="lazy" decoding="async" /></button>`).join('')}</div>` : ''}
         <div class="card-body">
-          <h1 class="text-[24px] text-forest leading-tight">${esc(t('{crop} from {place}', { crop: t(listing.crop), place: `${listing.village || listing.district}, ${listing.province}` }))}</h1>
+          <h1 class="text-[24px] text-forest leading-tight">${esc(t('{crop} from {place}', { crop: t(listing.crop), place: `${listing.village || t(listing.district)}, ${t(listing.province)}` }))}</h1>
           <p class="text-[13px] text-stone-600 mt-2 leading-relaxed">${esc(listing.description || t('No additional description was added for this harvest.'))}</p>
           <div class="grid gap-x-6 sm:grid-cols-2 mt-4">
             ${metaRow(t('Crop'), esc(t(listing.crop)))}
@@ -115,7 +115,7 @@ export async function render({ params, user }) {
             ${avatar(listing.farmer.fullName, 'avatar-lg')}
             <div class="min-w-0 flex-1">
               <div class="text-[15px] font-extrabold text-forest">${esc(listing.farmer.fullName)}</div>
-              <div class="text-[12px] text-stone-500">${esc(listing.farmer.village ? listing.farmer.village + ', ' : '')}${esc(listing.farmer.district)}, ${esc(listing.farmer.province)}</div>
+              <div class="text-[12px] text-stone-500">${esc(listing.farmer.village ? listing.farmer.village + ', ' : '')}${esc(t(listing.farmer.district))}, ${esc(t(listing.farmer.province))}</div>
               <div class="text-[12px] text-stone-500 mt-1">${esc(t('{years} years of farming experience · on AgriNova since {date}', { years: listing.farmer.experienceYears ?? '—', date: formatDate(listing.farmer.memberSince) }))}</div>
             </div>
             ${statusBadge('approved', t('Verified farmer'))}
@@ -133,7 +133,7 @@ export async function render({ params, user }) {
           <a href="/marketplace/${esc(s.id)}" class="flex items-center gap-3 no-underline card card-hover p-2.5">
             ${picture(photoOf(s, cropImage(s.crop)), { alt: '', className: 'w-14 h-14 rounded-xl object-cover', sizes: '56px' })}
             <span class="min-w-0">
-              <span class="block text-[13px] font-bold text-forest truncate">${esc(s.farmerName)} · ${esc(s.district)}</span>
+              <span class="block text-[13px] font-bold text-forest truncate">${esc(s.farmerName)} · ${esc(t(s.district))}</span>
               <span class="block text-[12px] text-stone-500">${esc(formatKg(s.quantityKg))} · ${esc(formatPKR(Math.round(s.pricePerKg)))}/kg</span>
             </span>
           </a>`).join('')}</div>`,
@@ -167,7 +167,7 @@ export async function render({ params, user }) {
           <div class="grid grid-cols-2 gap-2">
             <div class="rounded-xl bg-[#F7FAF5] p-3"><div class="text-[10px] uppercase tracking-wider text-stone-400 font-bold">${esc(t('Quantity'))}</div><div class="text-[15px] font-extrabold text-forest" dir="ltr">${esc(formatKg(listing.quantityKg))}</div></div>
             <div class="rounded-xl bg-[#F7FAF5] p-3"><div class="text-[10px] uppercase tracking-wider text-stone-400 font-bold">${esc(t('Price / kg'))}</div><div class="text-[15px] font-extrabold text-forest">PKR ${Math.round(listing.pricePerKg)}</div></div>
-            <div class="rounded-xl bg-[#F7FAF5] p-3"><div class="text-[10px] uppercase tracking-wider text-stone-400 font-bold">${esc(t('District'))}</div><div class="text-[13px] font-bold text-forest">${esc(listing.district)}</div></div>
+            <div class="rounded-xl bg-[#F7FAF5] p-3"><div class="text-[10px] uppercase tracking-wider text-stone-400 font-bold">${esc(t('District'))}</div><div class="text-[13px] font-bold text-forest">${esc(t(listing.district))}</div></div>
             <div class="rounded-xl bg-[#F7FAF5] p-3"><div class="text-[10px] uppercase tracking-wider text-stone-400 font-bold">${esc(t('Harvest'))}</div><div class="text-[13px] font-bold text-forest" dir="ltr">${esc(formatDate(listing.harvestDate))}</div></div>
           </div>
           <div class="mt-3 text-[12px] text-stone-500 leading-relaxed">${icon('truck', 'w-3.5 h-3.5 inline')} ${esc(t('Need it moved? Book transport from your farmer dashboard after the deal is agreed.'))}</div>`,
@@ -203,7 +203,7 @@ export function mount({ root, user, params, refresh }) {
       bodyHtml: `
         <div class="grid gap-3 sm:grid-cols-2">
           <div class="sm:col-span-2 rounded-xl bg-brand-50 border border-brand-200 px-3 py-2 text-[12px] text-brand-900">
-            ${esc(current?.crop ?? 'Harvest')} in ${esc(current?.district ?? '')} — ${esc(current?.quantity ?? '')} ${esc(current?.unit ?? '')} available at ${esc(formatPKR(current?.pricePerUnit ?? 0))} per ${esc(current?.unit ?? 'unit')}.
+            ${esc(current?.crop ?? 'Harvest')} in ${esc(current?.district ? t(current.district) : '')} — ${esc(current?.quantity ?? '')} ${esc(current?.unit ?? '')} available at ${esc(formatPKR(current?.pricePerUnit ?? 0))} per ${esc(current?.unit ?? 'unit')}.
           </div>
           ${inputField({ name: 'quantity', label: t('Quantity you want ({unit})', { unit: current?.unit ?? 'unit' }), type: 'number', required: true, min: 1, max: current?.quantity, step: 'any', placeholder: 'e.g. 50', cls: 'sm:col-span-2' })}
           ${inputField({ name: 'offeredPrice', label: t('Your offered price per {unit} (PKR)', { unit: current?.unit ?? 'unit' }), type: 'number', required: true, min: 1, step: 'any', placeholder: `e.g. ${Math.round(current?.pricePerUnit ?? 0)}`, cls: 'sm:col-span-2' })}

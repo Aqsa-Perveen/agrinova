@@ -113,7 +113,7 @@ export async function render({ user, route }) {
                 <span class="stat-ico">${icon(kind === 'storage' ? 'warehouse' : 'truck')}</span>
                 <div class="min-w-0 flex-1">
                   <div class="text-[13px] font-extrabold text-forest truncate">${esc(s.title)}</div>
-                  <div class="text-[12px] text-stone-500">${esc(s.district)} · ${kind === 'storage' ? `${esc(formatKg(s.availableCapacityKg))} ${esc(t('free of'))} ${esc(formatKg(s.capacityKg))}` : `${esc(formatKg(s.capacityKg))} · ${esc(formatPKR(s.baseFee))} + ${esc(formatPKR(s.pricePerKm))}/km`}</div>
+                  <div class="text-[12px] text-stone-500">${esc(t(s.district))} · ${kind === 'storage' ? `${esc(formatKg(s.availableCapacityKg))} ${esc(t('free of'))} ${esc(formatKg(s.capacityKg))}` : `${esc(formatKg(s.capacityKg))} · ${esc(formatPKR(s.baseFee))} + ${esc(formatPKR(s.pricePerKm))}/km`}</div>
                 </div>
                 ${statusBadge(s.listingStatus, t(s.listingStatus))}
               </div>`).join('')}</div>`
@@ -144,7 +144,7 @@ export async function render({ user, route }) {
               <div class="mt-1">${statusBadge(profile.registrationStatus, profile.registrationStatus === 'approved' ? t('Verified provider') : t(profile.registrationStatus))}</div>
             </div>
           </div>
-          ${metaRow(t('Location'), esc(`${profile.address ? profile.address + ', ' : ''}${profile.district}`))}
+          ${metaRow(t('Location'), esc(`${profile.address ? profile.address + ', ' : ''}${t(profile.district)}`))}
           ${metaRow(t('Phone'), esc(profile.phone))}
           ${metaRow(t('Services'), String(services.length))}
           ${metaRow(t('Member since'), esc(formatDate(profile.createdAt)))}

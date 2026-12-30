@@ -86,7 +86,7 @@ export async function render() {
             <span class="stat-ico">${icon(u.role === 'storage_provider' ? 'warehouse' : 'truck')}</span>
             <div class="min-w-0 flex-1">
               <div class="text-[13px] font-extrabold text-forest">${esc(u.businessName || u.fullName)}</div>
-              <div class="text-[12px] text-stone-500">${esc(u.fullName)} · ${esc(u.district)}, ${esc(t(u.province))} · ${esc(u.phone)}</div>
+              <div class="text-[12px] text-stone-500">${esc(u.fullName)} · ${esc(t(u.district))}, ${esc(t(u.province))} · ${esc(u.phone)}</div>
             </div>
             ${statusBadge(u.registrationStatus, t(u.registrationStatus))}
             <a class="btn btn-sm btn-outline" href="/admin/registrations">${esc(t('Review'))}</a>
@@ -104,7 +104,7 @@ export async function render() {
             <span class="stat-ico gold">${icon(s.kind === 'storage' ? 'warehouse' : 'truck')}</span>
             <div class="min-w-0 flex-1">
               <div class="text-[13px] font-extrabold text-forest">${esc(s.title)}</div>
-              <div class="text-[12px] text-stone-500">${esc(s.providerName)} · ${esc(s.district)} · ${esc(formatKg(s.capacityKg))}</div>
+              <div class="text-[12px] text-stone-500">${esc(s.providerName)} · ${esc(t(s.district))} · ${esc(formatKg(s.capacityKg))}</div>
             </div>
             <a class="btn btn-sm btn-primary" href="/admin/listings">${esc(t('Review'))}</a>
           </div>`).join('')}</div>`

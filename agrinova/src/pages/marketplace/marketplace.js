@@ -18,7 +18,7 @@ const cardFor = (l) => `
   <article class="market-card reveal">
     <a href="/marketplace/${esc(l.id)}" class="block relative">
       <div class="market-media">
-        ${picture(photoOf(l, cropImage(l.crop)), { alt: `${l.crop} — ${l.district}`, sizes: '(min-width: 1240px) 280px, (min-width: 640px) 33vw, 50vw' })}
+        ${picture(photoOf(l, cropImage(l.crop)), { alt: `${t(l.crop)} — ${t(l.district)}`, sizes: '(min-width: 1240px) 280px, (min-width: 640px) 33vw, 50vw' })}
         <span class="chip">${esc(t(l.crop))}</span>
         <span class="price" dir="ltr">PKR ${Math.round(l.pricePerKg).toLocaleString()} / kg</span>
       </div>
@@ -28,7 +28,7 @@ const cardFor = (l) => `
         <a href="/marketplace/${esc(l.id)}" class="market-name no-underline">${esc(t(l.crop))} · ${esc(t('Grade'))} ${esc(l.grade ?? 'A')}</a>
       </div>
       <div class="market-meta">
-        <span>${icon('mapPin', 'w-3 h-3')} ${esc(l.village ? l.village + ', ' : '')}${esc(l.district)}</span>
+        <span>${icon('mapPin', 'w-3 h-3')} ${esc(l.village ? l.village + ', ' : '')}${esc(t(l.district))}</span>
         <span>${icon('package', 'w-3 h-3')} <span dir="ltr">${esc(formatKg(l.quantityKg))}</span></span>
         <span>${icon('calendar', 'w-3 h-3')} <span dir="ltr">${esc(formatDate(l.harvestDate))}</span></span>
       </div>

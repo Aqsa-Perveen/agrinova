@@ -54,7 +54,7 @@ export async function render({ user }) {
           <img src="${cropImage(q.crop)}" alt="${esc(t(q.crop))}" class="w-14 h-14 rounded-xl object-cover" loading="lazy" />
           <div class="min-w-0 flex-1">
             <div class="text-[14px] font-extrabold text-forest">${esc(t(q.crop))} <span class="text-[11px] font-medium text-stone-400">· ${esc(q.farmerName)}</span></div>
-            <div class="text-[12px] text-stone-500">${esc(q.harvest?.district ?? '')} · ${esc(t('sent {when}', { when: timeAgo(q.createdAt) }))}</div>
+            <div class="text-[12px] text-stone-500">${esc(q.harvest?.district ? t(q.harvest.district) : '')} · ${esc(t('sent {when}', { when: timeAgo(q.createdAt) }))}</div>
           </div>
           ${statusBadge(q.status, t(q.status))}
         </div>
