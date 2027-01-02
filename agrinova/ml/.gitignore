@@ -19,3 +19,8 @@ models/*
 !models/MODEL_CARD.md
 reports/*
 !reports/.gitkeep
+
+# Required trained models for deployment
+!models/crop_model_full.joblib
+!models/crop_model_weather.joblib
+!models/metadata.json
