@@ -1,0 +1,705 @@
+{
+  "modelVersion": "1.0.0",
+  "trainedAt": "2026-12-03",
+  "refitOnAllData": true,
+  "seed": 42,
+  "python": "3.14.7",
+  "libraries": {
+    "scikit-learn": "1.9.1",
+    "pandas": "3.1.2",
+    "numpy": "2.5.5",
+    "joblib": "1.6.0"
+  },
+  "classes": [
+    "banana",
+    "cotton",
+    "grapes",
+    "maize",
+    "mango",
+    "muskmelon",
+    "orange",
+    "papaya",
+    "pomegranate",
+    "potato",
+    "rice",
+    "sugarcane",
+    "vegetables",
+    "watermelon",
+    "wheat"
+  ],
+  "features": {
+    "full": [
+      "nitrogen",
+      "phosphorus",
+      "potassium",
+      "temperature",
+      "humidity",
+      "ph",
+      "rainfall"
+    ],
+    "weather_only": [
+      "temperature",
+      "humidity",
+      "rainfall"
+    ]
+  },
+  "cropMap": {
+    "banana": {
+      "appCrop": "Fruits",
+      "source": "kaggle"
+    },
+    "cotton": {
+      "appCrop": "Cotton",
+      "source": "kaggle"
+    },
+    "grapes": {
+      "appCrop": "Fruits",
+      "source": "kaggle"
+    },
+    "maize": {
+      "appCrop": "Maize",
+      "source": "kaggle"
+    },
+    "mango": {
+      "appCrop": "Fruits",
+      "source": "kaggle"
+    },
+    "muskmelon": {
+      "appCrop": "Fruits",
+      "source": "kaggle"
+    },
+    "orange": {
+      "appCrop": "Citrus",
+      "source": "kaggle"
+    },
+    "papaya": {
+      "appCrop": "Fruits",
+      "source": "kaggle"
+    },
+    "pomegranate": {
+      "appCrop": "Fruits",
+      "source": "kaggle"
+    },
+    "potato": {
+      "appCrop": "Potato",
+      "source": "synthetic"
+    },
+    "rice": {
+      "appCrop": "Rice",
+      "source": "kaggle"
+    },
+    "sugarcane": {
+      "appCrop": "Sugarcane",
+      "source": "synthetic"
+    },
+    "vegetables": {
+      "appCrop": "Vegetables",
+      "source": "synthetic"
+    },
+    "watermelon": {
+      "appCrop": "Fruits",
+      "source": "kaggle"
+    },
+    "wheat": {
+      "appCrop": "Wheat",
+      "source": "synthetic"
+    }
+  },
+  "syntheticCrops": [
+    "potato",
+    "sugarcane",
+    "vegetables",
+    "wheat"
+  ],
+  "data": {
+    "rows": 1500,
+    "kaggleRows": 1100,
+    "syntheticRows": 400,
+    "rowsPerCrop": {
+      "banana": 100,
+      "cotton": 100,
+      "grapes": 100,
+      "maize": 100,
+      "mango": 100,
+      "muskmelon": 100,
+      "orange": 100,
+      "papaya": 100,
+      "pomegranate": 100,
+      "potato": 100,
+      "rice": 100,
+      "sugarcane": 100,
+      "vegetables": 100,
+      "watermelon": 100,
+      "wheat": 100
+    },
+    "duplicatesRemoved": 0,
+    "rainfallUnit": "mm per month during the growing season",
+    "rainfallUnitVerified": false,
+    "rainfallUnitNote": "The Kaggle page describes rainfall in mm but does not say whether it is monthly or seasonal. Phase 1's ranges (about 20 to 300) match mm per month, so the model treats it as mm per month. This is an assumption, not a confirmed fact."
+  },
+  "models": {
+    "full": {
+      "algorithm": "logistic_regression",
+      "calibrated": false,
+      "features": [
+        "nitrogen",
+        "phosphorus",
+        "potassium",
+        "temperature",
+        "humidity",
+        "ph",
+        "rainfall"
+      ],
+      "modelFile": "crop_model_full.joblib",
+      "trainedOn": {
+        "kaggle": 1100,
+        "synthetic": 400,
+        "total": 1500
+      },
+      "headlineMetrics": {
+        "evaluatedOn": "300 held-out rows from Phase 3 (not seen while fitting)",
+        "split": "80/20 stratified, seed 42, duplicates removed first",
+        "accuracy": 0.97,
+        "macroF1": 0.9702,
+        "top3Accuracy": 0.9967,
+        "kaggleCropsOnly": {
+          "rows": 220,
+          "accuracy": 0.9864,
+          "macroF1": 0.9081
+        },
+        "syntheticCropsOnly": {
+          "rows": 80,
+          "accuracy": 0.925,
+          "macroF1": 0.7533
+        }
+      },
+      "confidenceThresholds": {
+        "high": 0.7,
+        "medium": 0.5,
+        "chosenFromTestSet": true
+      },
+      "sanityCheck": {
+        "riceLikeRowTop3": [
+          {
+            "crop": "rice",
+            "probability": 0.967
+          },
+          {
+            "crop": "vegetables",
+            "probability": 0.02
+          },
+          {
+            "crop": "potato",
+            "probability": 0.005
+          }
+        ]
+      }
+    },
+    "weather_only": {
+      "algorithm": "random_forest",
+      "calibrated": false,
+      "features": [
+        "temperature",
+        "humidity",
+        "rainfall"
+      ],
+      "modelFile": "crop_model_weather.joblib",
+      "trainedOn": {
+        "kaggle": 1100,
+        "synthetic": 400,
+        "total": 1500
+      },
+      "headlineMetrics": {
+        "evaluatedOn": "300 held-out rows from Phase 3 (not seen while fitting)",
+        "split": "80/20 stratified, seed 42, duplicates removed first",
+        "accuracy": 0.8867,
+        "macroF1": 0.8856,
+        "top3Accuracy": 0.9867,
+        "kaggleCropsOnly": {
+          "rows": 220,
+          "accuracy": 0.9364,
+          "macroF1": 0.7439
+        },
+        "syntheticCropsOnly": {
+          "rows": 80,
+          "accuracy": 0.75,
+          "macroF1": 0.4467
+        }
+      },
+      "confidenceThresholds": {
+        "high": 0.75,
+        "medium": 0.4,
+        "chosenFromTestSet": true
+      },
+      "sanityCheck": {
+        "riceLikeRowTop3": [
+          {
+            "crop": "rice",
+            "probability": 0.99
+          },
+          {
+            "crop": "vegetables",
+            "probability": 0.007
+          },
+          {
+            "crop": "grapes",
+            "probability": 0.003
+          }
+        ]
+      }
+    }
+  },
+  "percentiles": {
+    "banana": {
+      "nitrogen": {
+        "p10": 85.0,
+        "p90": 117.0
+      },
+      "phosphorus": {
+        "p10": 72.0,
+        "p90": 92.1
+      },
+      "potassium": {
+        "p10": 45.0,
+        "p90": 55.0
+      },
+      "temperature": {
+        "p10": 25.36,
+        "p90": 29.22
+      },
+      "humidity": {
+        "p10": 76.53,
+        "p90": 84.18
+      },
+      "ph": {
+        "p10": 5.63,
+        "p90": 6.33
+      },
+      "rainfall": {
+        "p10": 91.46,
+        "p90": 117.61
+      }
+    },
+    "cotton": {
+      "nitrogen": {
+        "p10": 102.0,
+        "p90": 133.0
+      },
+      "phosphorus": {
+        "p10": 37.0,
+        "p90": 57.1
+      },
+      "potassium": {
+        "p10": 15.0,
+        "p90": 24.0
+      },
+      "temperature": {
+        "p10": 22.45,
+        "p90": 25.53
+      },
+      "humidity": {
+        "p10": 75.87,
+        "p90": 84.15
+      },
+      "ph": {
+        "p10": 6.13,
+        "p90": 7.81
+      },
+      "rainfall": {
+        "p10": 64.98,
+        "p90": 93.66
+      }
+    },
+    "grapes": {
+      "nitrogen": {
+        "p10": 6.0,
+        "p90": 39.0
+      },
+      "phosphorus": {
+        "p10": 121.9,
+        "p90": 142.0
+      },
+      "potassium": {
+        "p10": 195.0,
+        "p90": 204.0
+      },
+      "temperature": {
+        "p10": 11.17,
+        "p90": 39.04
+      },
+      "humidity": {
+        "p10": 80.28,
+        "p90": 83.48
+      },
+      "ph": {
+        "p10": 5.62,
+        "p90": 6.42
+      },
+      "rainfall": {
+        "p10": 65.9,
+        "p90": 74.04
+      }
+    },
+    "maize": {
+      "nitrogen": {
+        "p10": 61.9,
+        "p90": 95.1
+      },
+      "phosphorus": {
+        "p10": 37.0,
+        "p90": 59.0
+      },
+      "potassium": {
+        "p10": 16.0,
+        "p90": 24.0
+      },
+      "temperature": {
+        "p10": 18.64,
+        "p90": 25.7
+      },
+      "humidity": {
+        "p10": 57.8,
+        "p90": 72.81
+      },
+      "ph": {
+        "p10": 5.72,
+        "p90": 6.8
+      },
+      "rainfall": {
+        "p10": 64.74,
+        "p90": 107.24
+      }
+    },
+    "mango": {
+      "nitrogen": {
+        "p10": 2.9,
+        "p90": 37.0
+      },
+      "phosphorus": {
+        "p10": 17.0,
+        "p90": 37.0
+      },
+      "potassium": {
+        "p10": 26.0,
+        "p90": 34.0
+      },
+      "temperature": {
+        "p10": 27.69,
+        "p90": 35.38
+      },
+      "humidity": {
+        "p10": 46.16,
+        "p90": 53.75
+      },
+      "ph": {
+        "p10": 4.76,
+        "p90": 6.78
+      },
+      "rainfall": {
+        "p10": 90.3,
+        "p90": 98.87
+      }
+    },
+    "muskmelon": {
+      "nitrogen": {
+        "p10": 83.0,
+        "p90": 117.0
+      },
+      "phosphorus": {
+        "p10": 7.0,
+        "p90": 26.0
+      },
+      "potassium": {
+        "p10": 46.0,
+        "p90": 54.1
+      },
+      "temperature": {
+        "p10": 27.42,
+        "p90": 29.79
+      },
+      "humidity": {
+        "p10": 90.53,
+        "p90": 94.55
+      },
+      "ph": {
+        "p10": 6.08,
+        "p90": 6.7
+      },
+      "rainfall": {
+        "p10": 21.02,
+        "p90": 28.71
+      }
+    },
+    "orange": {
+      "nitrogen": {
+        "p10": 4.9,
+        "p90": 37.0
+      },
+      "phosphorus": {
+        "p10": 7.0,
+        "p90": 28.1
+      },
+      "potassium": {
+        "p10": 6.0,
+        "p90": 14.0
+      },
+      "temperature": {
+        "p10": 11.9,
+        "p90": 32.33
+      },
+      "humidity": {
+        "p10": 90.31,
+        "p90": 94.36
+      },
+      "ph": {
+        "p10": 6.25,
+        "p90": 7.8
+      },
+      "rainfall": {
+        "p10": 102.12,
+        "p90": 117.66
+      }
+    },
+    "papaya": {
+      "nitrogen": {
+        "p10": 34.0,
+        "p90": 68.0
+      },
+      "phosphorus": {
+        "p10": 48.0,
+        "p90": 68.0
+      },
+      "potassium": {
+        "p10": 46.0,
+        "p90": 54.0
+      },
+      "temperature": {
+        "p10": 24.86,
+        "p90": 42.41
+      },
+      "humidity": {
+        "p10": 90.55,
+        "p90": 94.45
+      },
+      "ph": {
+        "p10": 6.55,
+        "p90": 6.97
+      },
+      "rainfall": {
+        "p10": 62.21,
+        "p90": 234.53
+      }
+    },
+    "pomegranate": {
+      "nitrogen": {
+        "p10": 4.0,
+        "p90": 38.1
+      },
+      "phosphorus": {
+        "p10": 7.9,
+        "p90": 27.1
+      },
+      "potassium": {
+        "p10": 36.0,
+        "p90": 44.0
+      },
+      "temperature": {
+        "p10": 18.91,
+        "p90": 24.64
+      },
+      "humidity": {
+        "p10": 86.08,
+        "p90": 94.26
+      },
+      "ph": {
+        "p10": 5.77,
+        "p90": 7.06
+      },
+      "rainfall": {
+        "p10": 103.57,
+        "p90": 111.28
+      }
+    },
+    "potato": {
+      "nitrogen": {
+        "p10": 60.9,
+        "p90": 101.1
+      },
+      "phosphorus": {
+        "p10": 40.9,
+        "p90": 72.1
+      },
+      "potassium": {
+        "p10": 61.9,
+        "p90": 94.0
+      },
+      "temperature": {
+        "p10": 11.98,
+        "p90": 19.36
+      },
+      "humidity": {
+        "p10": 62.23,
+        "p90": 74.83
+      },
+      "ph": {
+        "p10": 5.24,
+        "p90": 6.13
+      },
+      "rainfall": {
+        "p10": 91.55,
+        "p90": 150.81
+      }
+    },
+    "rice": {
+      "nitrogen": {
+        "p10": 62.9,
+        "p90": 95.0
+      },
+      "phosphorus": {
+        "p10": 36.0,
+        "p90": 58.0
+      },
+      "potassium": {
+        "p10": 36.0,
+        "p90": 44.0
+      },
+      "temperature": {
+        "p10": 20.87,
+        "p90": 26.47
+      },
+      "humidity": {
+        "p10": 80.35,
+        "p90": 84.05
+      },
+      "ph": {
+        "p10": 5.38,
+        "p90": 7.48
+      },
+      "rainfall": {
+        "p10": 191.6,
+        "p90": 283.98
+      }
+    },
+    "sugarcane": {
+      "nitrogen": {
+        "p10": 91.0,
+        "p90": 128.1
+      },
+      "phosphorus": {
+        "p10": 33.9,
+        "p90": 63.2
+      },
+      "potassium": {
+        "p10": 46.0,
+        "p90": 76.0
+      },
+      "temperature": {
+        "p10": 28.01,
+        "p90": 35.5
+      },
+      "humidity": {
+        "p10": 64.23,
+        "p90": 81.2
+      },
+      "ph": {
+        "p10": 6.34,
+        "p90": 7.65
+      },
+      "rainfall": {
+        "p10": 78.69,
+        "p90": 134.92
+      }
+    },
+    "vegetables": {
+      "nitrogen": {
+        "p10": 55.0,
+        "p90": 86.3
+      },
+      "phosphorus": {
+        "p10": 30.0,
+        "p90": 59.0
+      },
+      "potassium": {
+        "p10": 31.9,
+        "p90": 68.0
+      },
+      "temperature": {
+        "p10": 17.06,
+        "p90": 27.15
+      },
+      "humidity": {
+        "p10": 57.11,
+        "p90": 75.8
+      },
+      "ph": {
+        "p10": 6.34,
+        "p90": 7.26
+      },
+      "rainfall": {
+        "p10": 81.42,
+        "p90": 139.06
+      }
+    },
+    "watermelon": {
+      "nitrogen": {
+        "p10": 83.0,
+        "p90": 118.0
+      },
+      "phosphorus": {
+        "p10": 7.0,
+        "p90": 27.0
+      },
+      "potassium": {
+        "p10": 45.0,
+        "p90": 55.0
+      },
+      "temperature": {
+        "p10": 24.41,
+        "p90": 26.75
+      },
+      "humidity": {
+        "p10": 80.99,
+        "p90": 89.14
+      },
+      "ph": {
+        "p10": 6.11,
+        "p90": 6.88
+      },
+      "rainfall": {
+        "p10": 42.83,
+        "p90": 57.99
+      }
+    },
+    "wheat": {
+      "nitrogen": {
+        "p10": 63.9,
+        "p90": 93.0
+      },
+      "phosphorus": {
+        "p10": 45.9,
+        "p90": 78.0
+      },
+      "potassium": {
+        "p10": 24.9,
+        "p90": 56.1
+      },
+      "temperature": {
+        "p10": 14.38,
+        "p90": 22.87
+      },
+      "humidity": {
+        "p10": 43.92,
+        "p90": 63.3
+      },
+      "ph": {
+        "p10": 6.28,
+        "p90": 7.67
+      },
+      "rainfall": {
+        "p10": 62.34,
+        "p90": 131.35
+      }
+    }
+  },
+  "percentileNote": "Per crop and per input: the 10th and 90th percentile across every training row of that crop, Kaggle and synthetic together. Used for range warnings, not as an ideal target."
+}
