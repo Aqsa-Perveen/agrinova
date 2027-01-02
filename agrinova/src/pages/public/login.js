@@ -1,6 +1,6 @@
 // Sign in page with one-click demo accounts.
-import { login, loginAsDemo } from '../../services/authService.js';
-import { ROLE_HOME, DEMO_ACCOUNTS, PHOTOS } from '../../config/constants.js';
+import { login } from '../../services/authService.js';
+import { ROLE_HOME, PHOTOS } from '../../config/constants.js';
 import { inputField, applyFieldErrors } from '../../components/forms.js';
 import { showToast, toastError } from '../../components/toast.js';
 import { icon } from '../../utils/icons.js';
@@ -8,8 +8,6 @@ import { esc } from '../../utils/dom.js';
 import { picture } from '../../utils/media.js';
 import { t } from '../../services/language.js';
 import { videoLayer, videoToggle, mountBgVideo, unmountBgVideo } from '../../components/bgVideo.js';
-
-const demoIcon = (role) => (role === 'admin' ? 'shield' : role === 'buyer' ? 'basket' : role === 'storage_provider' ? 'warehouse' : role === 'transport_provider' ? 'truck' : 'sprout');
 
 export function meta() {
   return { title: t('Sign in'), path: '/login' };
@@ -46,7 +44,7 @@ export function render() {
       <div class="w-full max-w-[420px]">
         <a href="/" class="inline-flex items-center gap-2 text-[12px] font-semibold text-brand-700 mb-6">${icon('arrowRight', 'w-4 h-4 rtl-flip')} ${esc(t('Back to homepage'))}</a>
         <h1 class="text-[30px] text-forest leading-tight">${esc(t('Sign in to AgriNova'))}</h1>
-        <p class="text-[13px] text-stone-500 mt-1.5 mb-6">${esc(t('Sign in with your account, or use a quick sign-in below.'))}</p>
+        <p class="text-[13px] text-stone-500 mt-1.5 mb-6">${esc(t('Sign in with your account.'))}</p>
 
         <div class="card card-pad">
           <form id="login-form" novalidate>
@@ -56,18 +54,6 @@ export function render() {
             <button class="btn btn-primary w-full mt-2" type="submit">${icon('lock')} ${esc(t('Sign in'))}</button>
           </form>
 
-          <div class="flex items-center gap-3 my-5">
-            <div class="h-px flex-1 bg-[#EDEFE6]"></div>
-            <span class="text-[11px] font-bold uppercase tracking-widest text-stone-400">${esc(t('Quick sign in'))}</span>
-            <div class="h-px flex-1 bg-[#EDEFE6]"></div>
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            ${DEMO_ACCOUNTS.map((a) => `
-              <button type="button" class="btn btn-outline btn-sm justify-start" data-demo="${esc(a.role)}">
-                ${icon(demoIcon(a.role))}
-                ${esc(t(a.label))}
-              </button>`).join('')}
-          </div>
         </div>
 
         <p class="text-[13px] text-stone-600 mt-5 text-center">
@@ -117,13 +103,7 @@ export function mount({ root }) {
     go(result.user);
   });
 
-  root.querySelectorAll('[data-demo]').forEach((button) => {
-    button.addEventListener('click', async () => {
-      const result = await loginAsDemo(button.dataset.demo);
-      if (!result.ok) return toastError(new Error(result.error));
-      go(result.user);
-    });
-  });
+
 }
 
 export function unmount() {

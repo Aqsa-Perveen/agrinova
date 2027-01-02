@@ -43,7 +43,7 @@ WHAT IS NEW IN 2.1.0
 MAIN FEATURES (ALL WORKING IN THIS VERSION)
 -------------------------------------------
 - Five roles: farmer, buyer, storage provider, transport provider, administrator.
-- Sign in and registration with one-click demo accounts (demo passwords only).
+- Sign in and registration with normal email and password accounts.
 - Farmer: dashboard, farm profile, crop advisor, harvest records, buyer inquiries, find storage,
   find transport, bookings, shared logistics, sell-or-store calculator.
 - Buyer: dashboard, inquiry tracking, buyer profile.
@@ -79,8 +79,8 @@ BUG FIXES
 
 KNOWN LIMITATIONS (PLEASE READ)
 ------------------------------
-- This is a demonstration with real accounts on an AgriNova server. Demo accounts use a
-  published demo password and contain sample data only; never use a real password for them.
+- This is a demonstration with real accounts on an AgriNova server. Demo account credentials
+  are shared privately and the accounts contain sample data only.
 - No payments, no SMS, no email delivery, and no real document or business verification.
 - The crop advisor runs a small trained model (logistic regression). Four crops are trained on
   synthetic rows only and rainfall unit is unverified; see the model card and KNOWN_ISSUES.md.
@@ -111,8 +111,6 @@ Other commands:
    npm run preview      preview the production build
    npm run test:logic   run the services tests
    npm run test:pages   render every page and check for errors
-
-Demo sign-in: any of the demo accounts on the sign-in page, password DemoTest@2026.
 
 
 CHECKED ON RELEASE DAY (24 December 2026)

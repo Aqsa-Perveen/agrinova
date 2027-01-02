@@ -11,7 +11,7 @@ const { kgFor, formatKg, formatPKR, todayIso, timeAgo, initials } = await import
 const { isSafePhoto, photosFrom, photoOf, galleryOf } = await import('../src/utils/photos.js');
 const { v, validate } = await import('../src/utils/validators.js');
 const { distanceKm, districtsFor } = await import('../src/data/locations.js');
-const { CROP_NAMES, cropCategory, cropImage, DEMO_PASSWORD } = await import('../src/config/constants.js');
+const { CROP_NAMES, cropCategory, cropImage } = await import('../src/config/constants.js');
 
 let passed = 0;
 let failed = 0;
@@ -77,7 +77,6 @@ check('Lahore to Karachi is far', distanceKm('Lahore', 'Karachi') > 500);
 check('crop list includes Wheat', CROP_NAMES.includes('Wheat'));
 check('Wheat is a grain', cropCategory('Wheat') === 'Grains');
 check('unknown crop has fallback image', cropImage('Dragonfruit').includes('/images/'));
-check('demo password is the seeded one', DEMO_PASSWORD === 'DemoTest@2026');
 
 section('Crop advisor input validation');
 const good = { ph: 7, nitrogen: 90, phosphorus: 45, potassium: 45, temperature: 20, humidity: 55, rainfall: 450, soilType: 'Loam', water: 'Medium', season: 'Rabi (Oct-Mar)' };

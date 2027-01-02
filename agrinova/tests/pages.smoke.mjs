@@ -30,7 +30,14 @@ globalThis.requestAnimationFrame = (fn) => setTimeout(fn, 0);
 window.requestAnimationFrame = globalThis.requestAnimationFrame;
 
 const mock = installMockApi();
-const { loginAsDemo, getCurrentUser, logout } = await import('../src/services/authService.js');
+const { login, getCurrentUser, logout } = await import('../src/services/authService.js');
+const DEMO_EMAILS = {
+  farmer: 'farmer@agrinova.demo',
+  buyer: 'buyer@agrinova.demo',
+  storage_provider: 'storage@agrinova.demo',
+  transport_provider: 'transport@agrinova.demo',
+  admin: 'admin@agrinova.demo',
+};
 const { routes } = await import('../src/router/routes.js');
 
 const paramsFor = (path) => {
@@ -44,7 +51,7 @@ let checked = 0;
 let failures = 0;
 
 for (const role of roles) {
-  await loginAsDemo(role);
+  await login(DEMO_EMAILS[role], 'unused');
   const user = await getCurrentUser();
   for (const route of routes) {
     if (route.roles && !route.roles.includes(user.role)) continue;
@@ -81,7 +88,7 @@ for (const route of routes.filter((r) => !r.roles)) {
 
 // Crop advisor: submit the form once against the mock API, so the result view
 // (probabilities, model badge, factors) actually runs, not just the empty state.
-await loginAsDemo('farmer');
+await login(DEMO_EMAILS.farmer, 'unused');
 const advisorUser = await getCurrentUser();
 try {
   const route = routes.find((r) => r.path === '/farmer/crop-recommendation');

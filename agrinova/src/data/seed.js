@@ -1,14 +1,12 @@
 // Demo data for AgriNova Stage 2.
-// Everything here is sample data kept in the browser. Passwords are plain text
-// because this is a front-end demonstration, not a real login system.
-import { PASSWORD } from '../config/constants.js';
+// Everything here is sample data kept in the browser for the page smoke test.
 
 const iso = (d) => d.toISOString();
 const daysAgo = (n) => iso(new Date(Date.now() - n * 86400000));
 const inDays = (n) => iso(new Date(Date.now() + n * 86400000)).slice(0, 10);
 
 const base = (over = {}) => ({
-  password: PASSWORD, active: true, registrationStatus: 'approved', registrationNote: '',
+  active: true, registrationStatus: 'approved', registrationNote: '',
   createdAt: daysAgo(120), ...over,
 });
 

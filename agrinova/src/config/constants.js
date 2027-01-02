@@ -45,10 +45,6 @@ export const HERO_ROTATING_PHRASES = [
   'Farm with Confidence.',
 ];
 
-// Demo accounts are created by the backend seed with this password.
-export const DEMO_PASSWORD = 'DemoTest@2026';
-export const PASSWORD = DEMO_PASSWORD;
-
 // ---------------------------------------------------------------- crops
 // `image` points to a real photograph bundled in public/images.
 export const CROPS = [
@@ -162,10 +158,3 @@ export const TONE = {
   cancelled: 'stone', draft: 'stone', withdrawn: 'stone', closed: 'stone', sold: 'blue',
 };
 
-export const DEMO_ACCOUNTS = [
-  { role: 'farmer', email: 'farmer@agrinova.demo', label: 'Farmer' },
-  { role: 'storage_provider', email: 'storage@agrinova.demo', label: 'Storage provider' },
-  { role: 'transport_provider', email: 'transport@agrinova.demo', label: 'Transport provider' },
-  { role: 'buyer', email: 'buyer@agrinova.demo', label: 'Buyer' },
-  { role: 'admin', email: 'admin@agrinova.demo', label: 'Admin' },
-];

@@ -4,17 +4,9 @@
 // access token is kept in memory by api.js, so a page refresh asks
 // /auth/refresh (once) and then /auth/me — that is why the session survives.
 import { request, setToken, refreshSession } from './api.js';
-import { ROLES, DEMO_PASSWORD } from '../config/constants.js';
+import { ROLES } from '../config/constants.js';
 
 const ALLOWED_SIGNUP = [ROLES.FARMER, ROLES.BUYER, ROLES.STORAGE, ROLES.TRANSPORT];
-
-export const DEMO_ACCOUNTS = [
-  { role: ROLES.FARMER, email: 'farmer@agrinova.demo', label: 'Farmer' },
-  { role: ROLES.STORAGE, email: 'storage@agrinova.demo', label: 'Storage' },
-  { role: ROLES.TRANSPORT, email: 'transport@agrinova.demo', label: 'Transport' },
-  { role: ROLES.BUYER, email: 'buyer@agrinova.demo', label: 'Buyer' },
-  { role: ROLES.ADMIN, email: 'admin@agrinova.demo', label: 'Admin' },
-];
 
 let cachedUser = null;
 let loaded = false;
@@ -53,12 +45,6 @@ export async function login(email, password) {
   } catch (error) {
     return { ok: false, error: error.message };
   }
-}
-
-export async function loginAsDemo(role) {
-  const account = DEMO_ACCOUNTS.find((a) => a.role === role);
-  if (!account) return { ok: false, error: 'Unknown demo role.' };
-  return login(account.email, DEMO_PASSWORD);
 }
 
 export async function register(role, data) {

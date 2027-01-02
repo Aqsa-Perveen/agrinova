@@ -54,13 +54,9 @@ kar kamyab hui.
 Seed **idempotent** hai: jitni baar chalao, duplicate records nahi bante. Dhyan rahe ke
 seed dobara chalane par admin ka password `.env` wali value par wapas set ho jata hai.
 
-Demo login ke liye misal: `farmer@agrinova.demo`, `buyer@agrinova.demo`,
-`storage@agrinova.demo`, `transport@agrinova.demo`.
-
-Frontend ke one-click demo buttons aur sign-in page par likha password `DemoTest@2026` hai
-(`src/config/constants.js`). Seed wahi password deta hai jo `.env` ke `DEMO_PASSWORD` mein ho,
-is liye seed chalane se pehle `DEMO_PASSWORD="DemoTest@2026"` set karein. Password badalna ho
-to frontend ka constant bhi badlein aur frontend dobara build karein.
+Demo data sirf development mein banta hai. Demo accounts ka email aur password public
+documentation mein nahi hote; inhe project owner se privately maangen. Seed ka password
+`.env` ke `DEMO_PASSWORD` se aata hai.
 
 Tables dekhne ke liye (browser mein database viewer khulta hai):
 

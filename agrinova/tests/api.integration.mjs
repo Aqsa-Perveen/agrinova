@@ -31,8 +31,14 @@ if (health?.status !== 'ok') {
   process.exit(2);
 }
 
+const demoPassword = process.env.DEMO_PASSWORD;
+if (!demoPassword) {
+  console.error('DEMO_PASSWORD is required to run this test.');
+  process.exit(2);
+}
+
 console.log('# farmer');
-const farmer = await auth.loginAsDemo('farmer');
+const farmer = await auth.login('farmer@agrinova.demo', demoPassword);
 check('demo farmer signs in', farmer.ok, farmer.error);
 check('current user is a farmer', (await auth.getCurrentUser())?.role === 'farmer');
 
@@ -88,7 +94,7 @@ check('harvest delete removes it', !afterDelete.some((h) => h.id === created.id)
 await auth.logout();
 
 console.log('# admin');
-const adminLogin = await auth.loginAsDemo('admin');
+const adminLogin = await auth.login('admin@agrinova.demo', demoPassword);
 check('demo admin signs in', adminLogin.ok, adminLogin.error);
 const overview = await admin.getOverview();
 check('overview counts users', Number(overview.counts.users) > 0);
@@ -101,7 +107,7 @@ check('admin shared logistics list', Array.isArray(await logistics.listPlansForA
 await auth.logout();
 
 console.log('# storage provider');
-const providerLogin = await auth.loginAsDemo('storage_provider');
+const providerLogin = await auth.login('storage@agrinova.demo', demoPassword);
 check('demo provider signs in', providerLogin.ok, providerLogin.error);
 check('provider services list', Array.isArray(await providers.listServices({ providerId: true })));
 const providerStats = await providers.providerStats();
@@ -110,7 +116,7 @@ check('provider bookings list', Array.isArray(await bookings.listForProvider()))
 await auth.logout();
 
 console.log('# buyer');
-const buyerLogin = await auth.loginAsDemo('buyer');
+const buyerLogin = await auth.login('buyer@agrinova.demo', demoPassword);
 check('demo buyer signs in', buyerLogin.ok, buyerLogin.error);
 check('buyer inquiries list', Array.isArray(await market.listInquiriesForBuyer()));
 await auth.logout();

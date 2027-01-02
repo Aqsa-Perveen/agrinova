@@ -224,23 +224,12 @@ The frontend is a static build; the API is a separate Node app. They can live on
 
 ## Demo accounts
 
-Password for every account: **`DemoTest@2026`**. The sign-in page also has one-click demo buttons.
+Demo accounts are created only in development by `npm run db:seed`. Their emails and passwords
+are not published; obtain them from the project owner. The seed reads the demo password from
+`DEMO_PASSWORD` in `backend/.env`.
 
-The backend seed reads this password from `DEMO_PASSWORD` in `backend/.env`. Set
-`DEMO_PASSWORD="DemoTest@2026"` before `npm run db:seed`, or the demo buttons will fail. If you
-change the password, change `DEMO_PASSWORD` in `src/config/constants.js` too and rebuild.
-
-| Role | Email |
-|---|---|
-| Farmer — Muhammad Aslam, Sahiwal | `farmer@agrinova.demo` |
-| Buyer — Zubair Ahmed, Lahore Fresh Mart | `buyer@agrinova.demo` |
-| Storage provider — Punjab Cold Chain | `storage@agrinova.demo` |
-| Transport provider — Rehmat Goods Transport | `transport@agrinova.demo` |
-| Administrator | `admin@agrinova.demo` |
-
-Pending provider registrations for testing admin approvals: `ihsan.ullah@agrinova.demo`
-(storage) and `asif.memon@agrinova.demo` (transport). A listing is also waiting for level-2
-approval (`Sahiwal Open Shed`).
+Pending provider registrations for testing admin approvals, plus one service listing waiting
+for level-2 approval (`Sahiwal Open Shed`), are included in the seed data.
 
 The sample data comes from the backend seed. To load it again, run `npm run db:seed` in the `backend` folder (see Backend setup above). The seed does not create duplicates.
 
